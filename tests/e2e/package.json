@@ -22,14 +22,14 @@
     "@eventuras/fides-auth": "1.0.0-beta.11",
     "@eventuras/google-api": "workspace:*",
     "@eventuras/logger": "^0.9.2",
-    "@playwright/test": "1.65.0",
+    "@playwright/test": "1.65.2",
     "allure-playwright": "^3.15.0",
     "tsx": "^4.23.15"
   },
   "devDependencies": {
     "@eventuras/eslint-config": "^1.0.6",
     "@eventuras/typescript-config": "^1.1.1",
-    "googleapis": "^189.0.0"
+    "googleapis": "^190.0.0"
   },
   "readme": "README.md"
 }
