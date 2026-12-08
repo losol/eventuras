@@ -1,5 +1,11 @@
 # @eventuras/web
 
+## 3.15.1
+
+### Patch Changes
+
+- 2123db4: Update dependencies, among them ratio-ui 2.42.0, Sentry 11.19.0 and next-intl 4.15.3.
+
 ## 3.15.0
 
 ### Minor Changes
