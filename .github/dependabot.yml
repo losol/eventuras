@@ -44,6 +44,9 @@ updates:
       - dependency-name: "@types/node"
       # Must match the image in tests/e2e/Dockerfile — bump both by hand.
       - dependency-name: "@playwright/test"
+      # 0.16.2 uses React context, which breaks Server Components. Lift when fixed upstream.
+      - dependency-name: "@eventuras/markdown"
+        versions: ["0.16.1", "0.16.2"]
     groups:
       # Order matters: a dependency joins the FIRST group it matches.
       # Keep the specific groups above the catch-all minor/patch group, and
