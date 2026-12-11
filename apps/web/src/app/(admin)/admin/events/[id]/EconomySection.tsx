@@ -13,10 +13,12 @@ import { Stack } from '@eventuras/ratio-ui/layout/Stack';
 
 import { RegistrationDto, RegistrationStatus } from '@/lib/eventuras-sdk';
 
+import { InvoiceWizard } from './invoicing/InvoiceWizard';
 import { computeOrderStatistics } from './orderStatistics';
 import Registration from '../../registrations/Registration';
 
 type EconomySectionProps = {
+  eventId: number;
   participants: RegistrationDto[];
 };
 
@@ -34,7 +36,7 @@ const STATUS_GROUP_CONFIG: {
   { status: 'Cancelled', translationKey: 'common.registrations.labels.cancelled' },
 ];
 
-const EconomySection: React.FC<EconomySectionProps> = ({ participants }) => {
+const EconomySection: React.FC<EconomySectionProps> = ({ eventId, participants }) => {
   const t = useTranslations();
 
   const statistics = useMemo(() => computeOrderStatistics(participants), [participants]);
@@ -61,6 +63,10 @@ const EconomySection: React.FC<EconomySectionProps> = ({ participants }) => {
 
   return (
     <Stack gap="xl" className="py-8">
+      <div>
+        <InvoiceWizard eventId={eventId} />
+      </div>
+
       {/* Summary */}
       <Grid cols={{ sm: 2, md: 2 }}>
         <Card transparent border className="text-center">

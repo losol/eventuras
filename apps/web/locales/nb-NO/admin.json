@@ -62,6 +62,39 @@
       "totalOrders": "Totale ordre",
       "totalRevenue": "Total inntekt",
       "verifiedOrders": "Verifisert"
+    },
+    "invoicing": {
+      "open": "Fakturer",
+      "title": "Fakturering",
+      "loading": "Henter ordre …",
+      "nothingToInvoice": "Ingen verifiserte ordre å fakturere.",
+      "selectIntro": "Velg hvilke ordre som skal faktureres. Hver ordre blir en faktura.",
+      "selectAll": "Alle ({count})",
+      "start": "Gå videre med {count} ordre",
+      "progress": "Faktura {current} av {total}",
+      "lookingUp": "Ser etter kunden i regnskapssystemet …",
+      "noCustomers": "Denne betalingsmåten har ingen kunderegister. Fakturaen sendes som den er.",
+      "newCustomer": "Kunden finnes ikke i regnskapssystemet og blir opprettet.",
+      "noDifferences": "Kunden finnes, og opplysningene stemmer.",
+      "overwriteAll": "Overskriv alt med ny informasjon",
+      "field": "Felt",
+      "accountingValue": "Regnskapssystemet",
+      "eventurasValue": "Eventuras",
+      "choice": "Valg",
+      "keep": "Behold",
+      "update": "Oppdater",
+      "filledIn": "Fylles ut",
+      "send": "Send faktura",
+      "skip": "Hopp over",
+      "sendFailed": "Kunne ikke sende fakturaen. Prøv igjen.",
+      "summary": "Sendt: {sent}. Hoppet over: {skipped}. Feilet: {failed}.",
+      "close": "Lukk",
+      "fields": {
+        "Name": "Navn",
+        "Email": "E-post",
+        "Address": "Adresse",
+        "Delivery": "Levering"
+      }
     }
   },
   "editEvent": {
