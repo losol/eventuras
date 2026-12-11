@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Eventuras.Services.Invoicing;
+using Eventuras.Services.Invoicing.Customers;
 using Eventuras.Services.Organizations.Settings;
 using GoApi;
 using GoApi.Common;
@@ -55,8 +56,12 @@ public class PowerOfficeService : IInvoicingProvider
             }
 
             var result = new InvoiceResult();
-            var customer = await CreateCustomerIfNotExistsAsync(info, result);
-            _logger.LogDebug("Using customer id {CustomerId}", customer.Id);
+            var sync = await CustomerSynchronizer.SyncAsync(
+                new PowerOfficeCustomerStore(api), CustomerDetails.FromInvoice(info), CustomerSyncPolicy.Default);
+            result.CustomerSync = sync;
+            _logger.LogInformation(
+                "PowerOffice customer {CustomerCode}: created {Created}, differing fields {Fields}",
+                sync.Customer.Id, sync.Created, string.Join(", ", sync.Changes.Select(c => c.Field)));
 
             await CreateProductsIfNotExistsAsync(info);
 
@@ -67,7 +72,7 @@ public class PowerOfficeService : IInvoicingProvider
                 ContractNo = info.OrderId,
                 // "Deres ref." on the invoice: the reference the payer gave, else their contact person.
                 CustomerReference = NullIfEmpty(info.CustomerInvoiceReference) ?? NullIfEmpty(info.CustomerContactName),
-                CustomerCode = customer.Code
+                CustomerCode = long.Parse(sync.Customer.Id, CultureInfo.InvariantCulture)
             };
 
             if (!string.IsNullOrWhiteSpace(info.ProjectCode))
@@ -130,37 +135,6 @@ public class PowerOfficeService : IInvoicingProvider
             TokenStore = new BasicInMemoryTokenStore(),
             EndPointHost = new Settings.Host(_options.Value.Mode)
         });
-    }
-
-    private async Task<Customer> CreateCustomerIfNotExistsAsync(InvoiceInfo info, InvoiceResult result)
-    {
-        var api = await GetApiAsync();
-
-        var vatNumber = PowerOfficeCustomerMapper.NormalizeVatNumber(info.CustomerVatNumber);
-        var customerEmail = NullIfEmpty(info.CustomerEmail);
-
-        // An organization payer is matched on its organization number only. Falling back
-        // to email would find the participant's private customer and bill the wrong party.
-        var existingCustomer = vatNumber != null
-            ? api.Customer.Get().FirstOrDefault(c => c.VatNumber == vatNumber)
-            : customerEmail != null
-                ? PowerOfficeCustomerMapper.SelectPrivateCustomerByEmail(
-                    api.Customer.Get().Where(c => c.EmailAddress == customerEmail).ToList())
-                : null;
-
-        if (existingCustomer != null)
-        {
-            result.LogEntries.Add(
-                $"Kunden {existingCustomer.Name} med epost {existingCustomer.EmailAddress} fantes allerede.");
-            return existingCustomer;
-        }
-
-        _logger.LogInformation("Creating new customer (organization: {IsOrganization})", vatNumber != null);
-
-        var customer = PowerOfficeCustomerMapper.CreateCustomer(info);
-
-        result.LogEntries.Add($"Kunden {customer.Name} med epost {customer.EmailAddress} ble opprettet.");
-        return await api.Customer.SaveAsync(customer);
     }
 
     private async Task CreateProductIfNotExistsAsync(InvoiceLine line)

@@ -1,4 +1,5 @@
 using Eventuras.Services.Invoicing;
+using Eventuras.Services.Invoicing.Customers;
 using Eventuras.Services.PowerOffice;
 using GoApi.Common;
 using GoApi.Party;
@@ -107,5 +108,48 @@ public class PowerOfficeCustomerMapperTests
         var info = new InvoiceInfo { CustomerName = " " };
 
         Assert.Throws<InvoicingException>(() => PowerOfficeCustomerMapper.CreateCustomer(info));
+    }
+
+    [Fact]
+    public void ToDetails_Should_Prefer_Invoice_Email_And_Normalize_Vat_Number()
+    {
+        var customer = new Customer
+        {
+            Name = "Oslo kommune",
+            EmailAddress = "post@oslo.example",
+            InvoiceEmailAddress = "faktura@oslo.example",
+            VatNumber = "NO 974 760 673 MVA",
+            MailAddress = new Address { Address1 = "Rådhusplassen 1", ZipCode = "0037", City = "Oslo" },
+            InvoiceDeliveryType = InvoiceDeliveryType.EHF
+        };
+
+        var details = PowerOfficeCustomerMapper.ToDetails(customer);
+
+        Assert.Equal("faktura@oslo.example", details.Email);
+        Assert.Equal("974760673", details.VatNumber);
+        Assert.Equal(new CustomerAddress("Rådhusplassen 1", "0037", "Oslo", null), details.Address);
+        Assert.Equal(InvoiceDelivery.Ehf, details.Delivery);
+    }
+
+    [Fact]
+    public void Apply_Should_Update_Person_And_Keep_Unknown_Delivery()
+    {
+        var customer = new Customer
+        {
+            Name = "Kari Hansen",
+            FirstName = "Kari",
+            LastName = "Hansen",
+            InvoiceDeliveryType = InvoiceDeliveryType.Print
+        };
+        var details = new CustomerDetails("Kari Nordmann", "kari@example.com", null,
+            new CustomerAddress("Storgata 1", "0155", "Oslo", "NO"), InvoiceDelivery.Other);
+
+        PowerOfficeCustomerMapper.Apply(customer, details);
+
+        Assert.Equal("Kari Nordmann", customer.Name);
+        Assert.Equal("Nordmann", customer.LastName);
+        Assert.Equal("kari@example.com", customer.InvoiceEmailAddress);
+        Assert.Equal("Storgata 1", customer.MailAddress.Address1);
+        Assert.Equal(InvoiceDeliveryType.Print, customer.InvoiceDeliveryType);
     }
 }
