@@ -7,6 +7,7 @@ using Eventuras.Domain;
 using Eventuras.Infrastructure;
 using Eventuras.Services.Auth;
 using Eventuras.Services.BusinessEvents;
+using Eventuras.Services.Invoicing.Customers;
 using Eventuras.Services.Orders;
 using Eventuras.Services.Registrations;
 using Microsoft.AspNetCore.Http;
@@ -64,19 +65,16 @@ internal class InvoicingService : IInvoicingService
         var provider = _components.FirstOrDefault(c => c
             .AcceptPaymentProvider(info.PaymentMethod));
 
+        CustomerSyncResult customerSync = null;
         if (provider == null)
         {
-            var message = $"No invoicing provider found for payment method {info.PaymentMethod}";
-            _logger.LogWarning(message);
-
-            // No-op: provider not found is logged above via _logger
+            _logger.LogWarning("No invoicing provider found for payment method {PaymentMethod}", info.PaymentMethod);
         }
         else
         {
             var result = await provider.CreateInvoiceAsync(info);
             invoice.ExternalInvoiceId = result.InvoiceId;
-
-            // Invoice log entries are tracked via the result object
+            customerSync = result.CustomerSync;
         }
 
         // All orders in a single invoice share the same tenant. Derive from
@@ -97,6 +95,7 @@ internal class InvoicingService : IInvoicingService
                 $"Status changed to {Order.OrderStatus.Invoiced} (invoiced)",
                 organizationUuid: organizationUuid,
                 actorUserUuid: actorUserUuid);
+            AddCustomerSyncEvents(order, customerSync, organizationUuid, actorUserUuid);
             _db.Orders.Update(order);
         }
 
@@ -104,6 +103,45 @@ internal class InvoicingService : IInvoicingService
         await _db.SaveChangesAsync();
         return invoice;
     }
+
+    // Field names only: the audit log keeps no personal data.
+    private void AddCustomerSyncEvents(
+        Order order, CustomerSyncResult sync, Guid? organizationUuid, Guid? actorUserUuid)
+    {
+        if (sync == null)
+        {
+            return;
+        }
+
+        var subject = BusinessEventSubjects.ForOrder(order.Uuid);
+        if (sync.Created)
+        {
+            _businessEventService.AddEvent(subject, "invoice.customer.created",
+                "Customer created in the accounting system",
+                organizationUuid: organizationUuid, actorUserUuid: actorUserUuid);
+        }
+
+        var updated = sync.Changes.Where(c => c.Applied).Select(c => c.Field).ToList();
+        if (updated.Count > 0)
+        {
+            _businessEventService.AddEvent(subject, "invoice.customer.updated",
+                $"Customer updated in the accounting system: {Describe(updated)}",
+                organizationUuid: organizationUuid, actorUserUuid: actorUserUuid,
+                metadata: new { fields = updated.Select(f => f.ToString()) });
+        }
+
+        var kept = sync.Changes.Where(c => !c.Applied).Select(c => c.Field).ToList();
+        if (kept.Count > 0)
+        {
+            _businessEventService.AddEvent(subject, "invoice.customer.mismatch",
+                $"Customer in the accounting system differs from the payer, not updated: {Describe(kept)}",
+                organizationUuid: organizationUuid, actorUserUuid: actorUserUuid,
+                metadata: new { fields = kept.Select(f => f.ToString()) });
+        }
+    }
+
+    private static string Describe(IEnumerable<CustomerField> fields) =>
+        string.Join(", ", fields.Select(f => f.ToString().ToLowerInvariant()));
 
     public async Task<Invoice> GetInvoiceByIdAsync(int invoiceId, CancellationToken cancellationToken = default)
     {
