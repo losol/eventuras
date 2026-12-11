@@ -1,6 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Eventuras.Domain;
+using Eventuras.Services.Invoicing.Customers;
 
 namespace Eventuras.Services.Invoicing;
 
@@ -15,6 +16,13 @@ public interface IInvoicingService
     /// <param name="info">Optional explicitly specified invoice info.</param>
     /// <exception cref="InvoicingException">Failed to create invoice.</exception>
     Task<Invoice> CreateInvoiceAsync(Order[] orders, InvoiceInfo info = null);
+
+    /// <summary>
+    ///     What invoicing these orders would do to the payer's customer in the accounting system.
+    ///     Null when the payment method's provider keeps no customers. Writes nothing.
+    /// </summary>
+    /// <exception cref="InvoicingException">Failed to look up the customer.</exception>
+    Task<CustomerPreview> PreviewCustomerAsync(Order[] orders, InvoiceInfo info = null);
 
     /// <summary>
     ///     Gets invoice by its id.

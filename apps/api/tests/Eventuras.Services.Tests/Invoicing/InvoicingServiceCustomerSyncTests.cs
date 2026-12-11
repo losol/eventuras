@@ -30,9 +30,9 @@ public class InvoicingServiceCustomerSyncTests
     {
         var sync = new CustomerSyncResult(new AccountingCustomer("10001", Payer), false,
         [
-            new CustomerFieldChange(CustomerField.Email, true),
-            new CustomerFieldChange(CustomerField.Address, false),
-            new CustomerFieldChange(CustomerField.Delivery, false)
+            new CustomerFieldChange(CustomerField.Email, "a", "b", true),
+            new CustomerFieldChange(CustomerField.Address, "a", "b", false),
+            new CustomerFieldChange(CustomerField.Delivery, "Email", "Ehf", false)
         ]);
 
         var events = await InvoiceAsync(sync);

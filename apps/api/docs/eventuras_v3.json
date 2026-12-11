@@ -3355,6 +3355,88 @@
         }
       }
     },
+    "/v3/invoices/preview": {
+      "post": {
+        "tags": [
+          "Invoices"
+        ],
+        "summary": "Preview the customer for an invoice",
+        "description": "Shows whether the payer's customer exists in the accounting system and which fields differ from the payer in Eventuras. Writes nothing.",
+        "parameters": [
+          {
+            "name": "Eventuras-Org-Id",
+            "in": "header",
+            "description": "Optional organization Id. Will be required in API version 4.",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvoiceRequestDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvoiceRequestDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvoiceRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoicePreviewDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoicePreviewDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoicePreviewDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v3/invoices": {
       "post": {
         "tags": [
@@ -5809,6 +5891,40 @@
           null
         ]
       },
+      "CustomerField": {
+        "enum": [
+          "Name",
+          "Email",
+          "Address",
+          "Delivery"
+        ]
+      },
+      "CustomerFieldDifferenceDto": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "$ref": "#/components/schemas/CustomerField"
+          },
+          "accountingValue": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The value in the accounting system."
+          },
+          "eventurasValue": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The payer's value in Eventuras."
+          },
+          "updatedByDefault": {
+            "type": "boolean",
+            "description": "Whether the default rules would overwrite it, or the field is empty in the accounting system."
+          }
+        }
+      },
       "DecisionValue": {
         "enum": [
           "Allowed",
@@ -6667,6 +6783,27 @@
           }
         }
       },
+      "InvoicePreviewDto": {
+        "type": "object",
+        "properties": {
+          "supportsCustomers": {
+            "type": "boolean",
+            "description": "False when the payment method's accounting system keeps no customers."
+          },
+          "customerExists": {
+            "type": "boolean",
+            "description": "False when invoicing creates a new customer."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerFieldDifferenceDto"
+            },
+            "description": "Fields where the accounting system differs from the payer."
+          }
+        },
+        "description": "The payer's customer in the accounting system, as invoicing would find it."
+      },
       "InvoiceRequestDto": {
         "type": "object",
         "properties": {
@@ -6676,6 +6813,16 @@
               "type": "integer",
               "format": "int32"
             }
+          },
+          "customerFieldsToUpdate": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CustomerField"
+            },
+            "description": "Customer fields to overwrite in the accounting system with the payer's details.\nEmpty fields there are always filled in. Leave out to use the default rules."
           }
         }
       },

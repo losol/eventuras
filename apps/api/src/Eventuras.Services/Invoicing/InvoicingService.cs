@@ -104,6 +104,20 @@ internal class InvoicingService : IInvoicingService
         return invoice;
     }
 
+    public async Task<CustomerPreview> PreviewCustomerAsync(Order[] orders, InvoiceInfo info = null)
+    {
+        orders.Check();
+
+        foreach (var order in orders)
+        {
+            await _orderAccessControlService.CheckOrderUpdateAccessAsync(order);
+        }
+
+        info ??= InvoiceInfo.CreateFromOrderList(orders);
+        var provider = _components.FirstOrDefault(c => c.AcceptPaymentProvider(info.PaymentMethod));
+        return provider == null ? null : await provider.PreviewCustomerAsync(info);
+    }
+
     // Field names only: the audit log keeps no personal data.
     private void AddCustomerSyncEvents(
         Order order, CustomerSyncResult sync, Guid? organizationUuid, Guid? actorUserUuid)

@@ -25,9 +25,25 @@ public sealed record CustomerSyncResult(
     bool Created,
     IReadOnlyList<CustomerFieldChange> Changes);
 
+/// <summary>What invoicing would do to the payer's customer, before anything is written.</summary>
+public sealed record CustomerPreview(string? CustomerId, IReadOnlyList<CustomerFieldChange> Changes)
+{
+    public bool Exists => CustomerId != null;
+}
+
 /// <summary>Finds or creates the payer's customer, and brings it in line with Eventuras.</summary>
 public static class CustomerSynchronizer
 {
+    /// <summary>The differing fields, with the ones the policy would apply. Writes nothing.</summary>
+    public static async Task<CustomerPreview> PreviewAsync(
+        IAccountingCustomerStore store, CustomerDetails payer, CustomerSyncPolicy policy)
+    {
+        var existing = await store.FindAsync(payer);
+        return existing == null
+            ? new CustomerPreview(null, [])
+            : new CustomerPreview(existing.Id, CustomerReconciler.Reconcile(existing.Details, payer, policy).Changes);
+    }
+
     public static async Task<CustomerSyncResult> SyncAsync(
         IAccountingCustomerStore store, CustomerDetails payer, CustomerSyncPolicy policy)
     {

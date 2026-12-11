@@ -78,6 +78,44 @@ public class CustomerSyncTests
     }
 
     [Fact]
+    public void Should_Show_Both_Values_For_A_Differing_Field()
+    {
+        var (_, changes) = CustomerReconciler.Reconcile(
+            Person(address: Bergen), Person(), CustomerSyncPolicy.Default);
+
+        var address = Assert.Single(changes);
+        Assert.Equal("Bryggen 2, 5003 Bergen, NO", address.Current);
+        Assert.Equal("Storgata 1, 0155 Oslo, NO", address.Wanted);
+    }
+
+    [Fact]
+    public void Should_Overwrite_Only_The_Chosen_Fields()
+    {
+        var current = Organization(email: "faktura@firma.example", address: Bergen);
+
+        var (result, changes) = CustomerReconciler.Reconcile(
+            current, Organization(), CustomerSyncPolicy.Overwrite([CustomerField.Address]));
+
+        Assert.True(changes.Single(c => c.Field == CustomerField.Address).Applied);
+        Assert.False(changes.Single(c => c.Field == CustomerField.Email).Applied);
+        Assert.Equal(Oslo, result.Address);
+        Assert.Equal("faktura@firma.example", result.Email);
+    }
+
+    [Fact]
+    public async Task Should_Preview_Without_Writing()
+    {
+        var store = new FakeStore(new AccountingCustomer("10003", Person(address: Bergen)));
+
+        var preview = await CustomerSynchronizer.PreviewAsync(store, Person(), CustomerSyncPolicy.Default);
+
+        Assert.True(preview.Exists);
+        Assert.Equal([CustomerField.Address], preview.Changes.Select(c => c.Field));
+        Assert.Null(store.Updated);
+        Assert.Null(store.Created);
+    }
+
+    [Fact]
     public async Task Should_Create_The_Customer_When_None_Matches()
     {
         var store = new FakeStore(null);

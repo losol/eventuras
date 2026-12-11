@@ -1,0 +1,141 @@
+#nullable enable
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Eventuras.Services.Invoicing;
+using Eventuras.Services.Invoicing.Customers;
+using Eventuras.Services.Organizations.Settings;
+using Eventuras.Services.PowerOffice;
+using GoApi.Core.Global;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using Moq;
+using Xunit;
+using static Eventuras.Domain.PaymentMethod;
+
+namespace Eventuras.WebApi.Tests.Services.PowerOffice;
+
+/// <summary>
+///     Runs against the PowerOffice demo client. Skipped unless PowerOffice__ApplicationKey
+///     and PowerOffice__ClientKey are set. Leaves draft invoices and test customers behind.
+/// </summary>
+public class PowerOfficeDemoTests
+{
+    private static readonly string? AppKey = Environment.GetEnvironmentVariable("PowerOffice__ApplicationKey");
+    private static readonly string? ClientKey = Environment.GetEnvironmentVariable("PowerOffice__ClientKey");
+
+    private static PowerOfficeService CreateService()
+    {
+        if (string.IsNullOrWhiteSpace(AppKey) || string.IsNullOrWhiteSpace(ClientKey))
+        {
+            Assert.Skip("PowerOffice demo keys are not set.");
+        }
+
+        var settings = new Mock<IOrganizationSettingsAccessorService>();
+        settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_APP_KEY")).ReturnsAsync(AppKey!);
+        settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_CLIENT_KEY")).ReturnsAsync(ClientKey!);
+
+        return new PowerOfficeService(
+            Options.Create(new PowerOfficeOptions { Mode = Settings.EndPointMode.Demo }),
+            NullLogger<PowerOfficeService>.Instance,
+            settings.Object);
+    }
+
+    private static InvoiceInfo Invoice(string name, string email, string address, string? vatNumber = null,
+        IReadOnlySet<CustomerField>? update = null) =>
+        new()
+        {
+            OrderId = $"test-{Guid.NewGuid():N}"[..20],
+            CustomerName = name,
+            CustomerEmail = email,
+            CustomerAddress = address,
+            CustomerZip = "0155",
+            CustomerCity = "Oslo",
+            CustomerVatNumber = vatNumber,
+            PaymentMethod = vatNumber == null
+                ? PaymentProvider.PowerOfficeEmailInvoice
+                : PaymentProvider.PowerOfficeEHFInvoice,
+            CustomerFieldsToUpdate = update,
+            Lines =
+            [
+                new InvoiceLine
+                {
+                    Type = InvoiceLineType.Product,
+                    ProductCode = "EVENTURAS-TEST",
+                    Description = "Eventuras test",
+                    Quantity = 1,
+                    Price = 1
+                }
+            ]
+        };
+
+    [Fact]
+    public async Task Should_Create_Preview_And_Update_A_Person_In_The_Demo_Client()
+    {
+        var service = CreateService();
+        var id = Guid.NewGuid().ToString("N")[..8];
+        var email = $"eventuras-test-{id}@example.com";
+        var name = $"Test Person {id}";
+
+        Assert.False((await service.PreviewCustomerAsync(Invoice(name, email, "Storgata 1"))).Exists);
+
+        var created = await service.CreateInvoiceAsync(Invoice(name, email, "Storgata 1"));
+        Assert.True(created.CustomerSync.Created);
+        Assert.False(string.IsNullOrEmpty(created.InvoiceId));
+
+        var preview = await service.PreviewCustomerAsync(Invoice(name, email, "Bryggen 2"));
+        var address = Assert.Single(preview.Changes);
+        Assert.Equal(CustomerField.Address, address.Field);
+        Assert.True(address.Applied);
+
+        // Choosing no fields keeps the customer as it is.
+        await service.CreateInvoiceAsync(Invoice(name, email, "Bryggen 2", update: new HashSet<CustomerField>()));
+        Assert.Single((await service.PreviewCustomerAsync(Invoice(name, email, "Bryggen 2"))).Changes);
+
+        // The default rules overwrite a person's address.
+        var updated = await service.CreateInvoiceAsync(Invoice(name, email, "Bryggen 2"));
+        Assert.Contains(updated.CustomerSync.Changes, c => c.Field == CustomerField.Address && c.Applied);
+        Assert.Empty((await service.PreviewCustomerAsync(Invoice(name, email, "Bryggen 2"))).Changes);
+    }
+
+    [Fact]
+    public async Task Should_Keep_An_Organization_Unless_Fields_Are_Chosen_In_The_Demo_Client()
+    {
+        var service = CreateService();
+        var vatNumber = RandomOrganizationNumber();
+        var name = $"Test Firma {vatNumber} AS";
+
+        await service.CreateInvoiceAsync(Invoice(name, "faktura@example.com", "Storgata 1", vatNumber));
+
+        var preview = await service.PreviewCustomerAsync(
+            Invoice(name, "annen@example.com", "Bryggen 2", vatNumber));
+        Assert.Equal([CustomerField.Email, CustomerField.Address], preview.Changes.Select(c => c.Field));
+        Assert.All(preview.Changes, c => Assert.False(c.Applied));
+
+        await service.CreateInvoiceAsync(Invoice(name, "annen@example.com", "Bryggen 2", vatNumber,
+            new HashSet<CustomerField> { CustomerField.Address }));
+
+        var after = await service.PreviewCustomerAsync(Invoice(name, "annen@example.com", "Bryggen 2", vatNumber));
+        Assert.Equal([CustomerField.Email], after.Changes.Select(c => c.Field));
+    }
+
+    // A nine-digit number with a valid MOD11 check digit, starting with 8 or 9 like real ones.
+    private static string RandomOrganizationNumber()
+    {
+        int[] weights = [3, 2, 7, 6, 5, 4, 3, 2];
+        while (true)
+        {
+            var digits = new[] { Random.Shared.Next(8, 10) }
+                .Concat(Enumerable.Range(0, 7).Select(_ => Random.Shared.Next(10))).ToArray();
+            var remainder = 11 - digits.Select((d, i) => d * weights[i]).Sum() % 11;
+            if (remainder == 10)
+            {
+                continue;
+            }
+
+            return string.Concat(digits) + (remainder == 11 ? 0 : remainder);
+        }
+    }
+}

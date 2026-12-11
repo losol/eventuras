@@ -84,6 +84,31 @@ export const CertificateFormat = {
 
 export type CertificateFormat = typeof CertificateFormat[keyof typeof CertificateFormat];
 
+export const CustomerField = {
+    NAME: 'Name',
+    EMAIL: 'Email',
+    ADDRESS: 'Address',
+    DELIVERY: 'Delivery'
+} as const;
+
+export type CustomerField = typeof CustomerField[keyof typeof CustomerField];
+
+export type CustomerFieldDifferenceDto = {
+    field?: CustomerField;
+    /**
+     * The value in the accounting system.
+     */
+    accountingValue?: null | string;
+    /**
+     * The payer's value in Eventuras.
+     */
+    eventurasValue?: null | string;
+    /**
+     * Whether the default rules would overwrite it, or the field is empty in the accounting system.
+     */
+    updatedByDefault?: boolean;
+};
+
 export const DecisionValue = { ALLOWED: 'Allowed', DENIED: 'Denied' } as const;
 
 export type DecisionValue = typeof DecisionValue[keyof typeof DecisionValue];
@@ -329,8 +354,31 @@ export type InvoiceDto = {
     orderIds?: Array<number>;
 };
 
+/**
+ * The payer's customer in the accounting system, as invoicing would find it.
+ */
+export type InvoicePreviewDto = {
+    /**
+     * False when the payment method's accounting system keeps no customers.
+     */
+    supportsCustomers?: boolean;
+    /**
+     * False when invoicing creates a new customer.
+     */
+    customerExists?: boolean;
+    /**
+     * Fields where the accounting system differs from the payer.
+     */
+    fields?: Array<CustomerFieldDifferenceDto>;
+};
+
 export type InvoiceRequestDto = {
     orderIds?: Array<number>;
+    /**
+     * Customer fields to overwrite in the accounting system with the payer's details.
+     * Empty fields there are always filled in. Leave out to use the default rules.
+     */
+    customerFieldsToUpdate?: null | Array<CustomerField>;
 };
 
 export type JsonElement = unknown;
@@ -2352,6 +2400,37 @@ export type GetV3InvoicesByIdResponses = {
 };
 
 export type GetV3InvoicesByIdResponse = GetV3InvoicesByIdResponses[keyof GetV3InvoicesByIdResponses];
+
+export type PostV3InvoicesPreviewData = {
+    body: InvoiceRequestDto;
+    headers?: {
+        /**
+         * Optional organization Id. Will be required in API version 4.
+         */
+        'Eventuras-Org-Id'?: number;
+    };
+    path?: never;
+    query?: never;
+    url: '/v3/invoices/preview';
+};
+
+export type PostV3InvoicesPreviewErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+};
+
+export type PostV3InvoicesPreviewError = PostV3InvoicesPreviewErrors[keyof PostV3InvoicesPreviewErrors];
+
+export type PostV3InvoicesPreviewResponses = {
+    /**
+     * OK
+     */
+    200: InvoicePreviewDto;
+};
+
+export type PostV3InvoicesPreviewResponse = PostV3InvoicesPreviewResponses[keyof PostV3InvoicesPreviewResponses];
 
 export type PostV3InvoicesData = {
     body: InvoiceRequestDto;

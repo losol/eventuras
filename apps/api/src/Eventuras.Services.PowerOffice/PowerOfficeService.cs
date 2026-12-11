@@ -57,7 +57,7 @@ public class PowerOfficeService : IInvoicingProvider
 
             var result = new InvoiceResult();
             var sync = await CustomerSynchronizer.SyncAsync(
-                new PowerOfficeCustomerStore(api), CustomerDetails.FromInvoice(info), CustomerSyncPolicy.Default);
+                new PowerOfficeCustomerStore(api), CustomerDetails.FromInvoice(info), PolicyFor(info));
             result.CustomerSync = sync;
             _logger.LogInformation(
                 "PowerOffice customer {CustomerCode}: created {Created}, differing fields {Fields}",
@@ -111,6 +111,18 @@ public class PowerOfficeService : IInvoicingProvider
             throw new InvoicingException($"Invoice validation failed: {ex.Message}", ex);
         }
     }
+
+    public async Task<CustomerPreview> PreviewCustomerAsync(InvoiceInfo info)
+    {
+        var api = await GetApiAsync();
+        return await CustomerSynchronizer.PreviewAsync(
+            new PowerOfficeCustomerStore(api), CustomerDetails.FromInvoice(info), PolicyFor(info));
+    }
+
+    private static CustomerSyncPolicy PolicyFor(InvoiceInfo info) =>
+        info.CustomerFieldsToUpdate == null
+            ? CustomerSyncPolicy.Default
+            : CustomerSyncPolicy.Overwrite(info.CustomerFieldsToUpdate);
 
     private async Task<Go> GetApiAsync()
     {
