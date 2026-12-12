@@ -109,14 +109,14 @@ importers:
         specifier: workspace:^
         version: link:../../libs/event-sdk
       '@eventuras/fides-auth':
-        specifier: 1.0.0-beta.11
-        version: 1.0.0-beta.11
+        specifier: 1.0.0
+        version: 1.0.0
       '@eventuras/fides-auth-next':
-        specifier: 1.0.0-beta.10
-        version: 1.0.0-beta.10(@eventuras/fides-auth@1.0.0-beta.11)(next@16.4.6(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react@19.3.1)
+        specifier: 1.0.0
+        version: 1.0.0(@eventuras/fides-auth@1.0.0)(next@16.4.6(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react@19.3.1)
       '@eventuras/fides-auth-react':
-        specifier: 1.0.0-beta.0
-        version: 1.0.0-beta.0(@eventuras/fides-auth@1.0.0-beta.11)(react@19.3.1)
+        specifier: 1.0.0
+        version: 1.0.0(@eventuras/fides-auth@1.0.0)(react@19.3.1)
       '@eventuras/logger':
         specifier: ^0.10.0
         version: 0.10.0(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-logs@0.220.0(@opentelemetry/api@1.10.0))
@@ -447,8 +447,8 @@ importers:
         specifier: workspace:*
         version: link:../../libs/event-sdk
       '@eventuras/fides-auth':
-        specifier: 1.0.0-beta.11
-        version: 1.0.0-beta.11
+        specifier: 1.0.0
+        version: 1.0.0
       '@eventuras/google-api':
         specifier: workspace:*
         version: link:../../libs/google-api
@@ -1149,23 +1149,23 @@ packages:
     peerDependencies:
       eslint: ^10.0.0
 
-  '@eventuras/fides-auth-next@1.0.0-beta.10':
-    resolution: {integrity: sha512-4k9vizYvuh+tjOg3yPSvuceBt/aBNxKDveyke3/1iLl1xnpT0Xo+wEAy/XtGrhFhRYuW8/UGsopiz62zjlxOFA==}
+  '@eventuras/fides-auth-next@1.0.0':
+    resolution: {integrity: sha512-knwKiZw0ixX7w2eTBI2fjTKp9qKmkqAc1DTgB7xM2RSJ4jIMNMLofJlYO6p7NZivnAAlIMQzyidCW/qSsCDacg==}
     engines: {node: '>=22'}
     peerDependencies:
-      '@eventuras/fides-auth': ^1.0.0-beta.10
+      '@eventuras/fides-auth': ^1.0.0
       next: ^16.4.1
       react: ^19.0.0
 
-  '@eventuras/fides-auth-react@1.0.0-beta.0':
-    resolution: {integrity: sha512-3TrarnQCECzQSGEDhQ5fKALD/8nCgYKWw1C0bOyLKTsg/DLcEKcbxpFd9aYwzVBu1qHCM0gQ+fSqUr+0HRZEQQ==}
+  '@eventuras/fides-auth-react@1.0.0':
+    resolution: {integrity: sha512-IOh0z+kx8E6nAQxx6EpJswoKB18B7df2AaxxHWV9mWKVY1ji5o4alhy/PWURxrKxMtXuYvHPq8EKT4iZg3lF/g==}
     engines: {node: '>=22'}
     peerDependencies:
-      '@eventuras/fides-auth': ^1.0.0-beta.0
+      '@eventuras/fides-auth': ^1.0.0
       react: ^19.0.0
 
-  '@eventuras/fides-auth@1.0.0-beta.11':
-    resolution: {integrity: sha512-zp156K8s9upGg/MBPZISexOVHWj8tEZkibBvDSj6tnHgVOIwxsIySqpuhSt+hDriRTBw/+/tN1zfIASTRnb2ow==}
+  '@eventuras/fides-auth@1.0.0':
+    resolution: {integrity: sha512-Kz1L13iNPhoSJtNU7fSM8DhtDgjYBz1gBb9QGH5gDKqtDgdvMYatB93dxO6R9lkx3mnp7b9UVbIP6uD3bKQSwA==}
     engines: {node: '>=22'}
 
   '@eventuras/lectio-docs-react@0.1.5':
@@ -3954,8 +3954,8 @@ packages:
   jju@1.4.0:
     resolution: {integrity: sha512-8wb9Yw966OSxApiCt0K3yNJL8pnNeIv+OEq2YMidz4FKP6nonSRoOXc80iXY4JaN2FC11B9qsNmDsm+ZOfMROA==}
 
-  jose@6.2.15:
-    resolution: {integrity: sha512-qdF6ewcZARtef63fJ9AKKZPgxw+t7USH6HLXYcD4CrdmSvDp79rpJSPFEKc90QBeGS63u1KQtN2MZQHC0yDIzA==}
+  jose@6.2.19:
+    resolution: {integrity: sha512-NnThKzdK4dJTUQOBoMB0bF3Xmw4EtbFTo4xzeLaoBwcuOdBVDQcKB3/86DUTWjVMXkZOdaqZVo2OU6DllhS+9Q==}
 
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
@@ -4461,8 +4461,8 @@ packages:
     resolution: {integrity: sha512-6eZs5Ls3WtCisHWp9S2GUy8dqkpGi4BVSz3GaqiE6ezub0512ESztXUwUB6C6IKbQkY2Pnb/mD4WYojCRwcwLA==}
     engines: {node: '>=0.10.0'}
 
-  oauth4webapi@3.8.8:
-    resolution: {integrity: sha512-8N28E+a/oxfXWBgOMt+ZP/JUf/XR+IFbvkAEPP3gznXOMv9BpAAwiIj0TFNz3tGTPc0ZQ8zmWBNgN1nAys0gng==}
+  oauth4webapi@3.8.9:
+    resolution: {integrity: sha512-gyn4jpaxyYFm1epl3mwqc1sFShLjT9eq/63JW+Nvk286Lz6FC72pVv/SyhJHxo+sQiHEcjIHs4TtFKX/+Md07A==}
 
   object-inspect@1.13.4:
     resolution: {integrity: sha512-W67iLl4J2EXEGTbfeHCffrjDfitvLANg0UlX3wFUUSTx92KXRFegMHUVgSqE+wvhAbi4WqjGg9czysTV2Epbew==}
@@ -4490,8 +4490,8 @@ packages:
     resolution: {integrity: sha512-smsWv2LzFjP03xmvFoJ331ss6h+jixfA4UUV/Bsiyuu4YJPfN+FIQGOIiv4w9/+MoHkfkJ22UIaQWRVFRfH6Vw==}
     engines: {node: '>=20'}
 
-  openid-client@6.8.9:
-    resolution: {integrity: sha512-6mXMRNJxDOf6BflEWLXul1UwzLFz++9Ofz1PYwPwwsJsyXBsbfkO+Jo255SW1qnFNLYz4EJWHz42X4OJJrya/g==}
+  openid-client@6.9.1:
+    resolution: {integrity: sha512-wysSRjtNRRpu1S/HCVaQ7LRPSNc42lhS1szB1SihVTcA2kAarpzKyvAd+sjFX41ky7iDblGerORC8ASwpt3zqA==}
 
   optionator@0.9.4:
     resolution: {integrity: sha512-6IpQ7mKUxRcZNLIObR0hz7lxsapSSIYNZJwXPGeF0mTVqGKFIXj1DQcMoT22S3ROcLyY/rz0PWaWZ9ayWmad9g==}
@@ -6353,21 +6353,21 @@ snapshots:
       - supports-color
       - turbo
 
-  '@eventuras/fides-auth-next@1.0.0-beta.10(@eventuras/fides-auth@1.0.0-beta.11)(next@16.4.6(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react@19.3.1)':
+  '@eventuras/fides-auth-next@1.0.0(@eventuras/fides-auth@1.0.0)(next@16.4.6(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react@19.3.1)':
     dependencies:
-      '@eventuras/fides-auth': 1.0.0-beta.11
+      '@eventuras/fides-auth': 1.0.0
       next: 16.4.6(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       react: 19.3.1
 
-  '@eventuras/fides-auth-react@1.0.0-beta.0(@eventuras/fides-auth@1.0.0-beta.11)(react@19.3.1)':
+  '@eventuras/fides-auth-react@1.0.0(@eventuras/fides-auth@1.0.0)(react@19.3.1)':
     dependencies:
-      '@eventuras/fides-auth': 1.0.0-beta.11
+      '@eventuras/fides-auth': 1.0.0
       react: 19.3.1
 
-  '@eventuras/fides-auth@1.0.0-beta.11':
+  '@eventuras/fides-auth@1.0.0':
     dependencies:
-      jose: 6.2.15
-      openid-client: 6.8.9
+      jose: 6.2.19
+      openid-client: 6.9.1
 
   '@eventuras/lectio-docs-react@0.1.5(@eventuras/ratio-ui@2.23.0(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)':
     dependencies:
@@ -9135,7 +9135,7 @@ snapshots:
 
   jju@1.4.0: {}
 
-  jose@6.2.15: {}
+  jose@6.2.19: {}
 
   js-tokens@4.0.0: {}
 
@@ -9929,7 +9929,7 @@ snapshots:
   normalize-path@3.0.0:
     optional: true
 
-  oauth4webapi@3.8.8: {}
+  oauth4webapi@3.8.9: {}
 
   object-inspect@1.13.4: {}
 
@@ -9956,10 +9956,10 @@ snapshots:
       powershell-utils: 0.1.0
       wsl-utils: 0.3.1
 
-  openid-client@6.8.9:
+  openid-client@6.9.1:
     dependencies:
-      jose: 6.2.15
-      oauth4webapi: 3.8.8
+      jose: 6.2.19
+      oauth4webapi: 3.8.9
 
   optionator@0.9.4:
     dependencies:
