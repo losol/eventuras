@@ -34,19 +34,19 @@
     "@eventuras/fides-auth-next": "1.0.0-beta.10",
     "@eventuras/fides-auth-react": "1.0.0-beta.0",
     "@eventuras/logger": "^0.10.0",
-    "@eventuras/markdown": "0.16.3",
+    "@eventuras/markdown": "0.17.0",
     "@eventuras/markdown-plugin-happening": "workspace:*",
-    "@eventuras/ratio-ui": "^2.43.0",
+    "@eventuras/ratio-ui": "^2.45.0",
     "@eventuras/ratio-ui-next": "^1.0.2",
     "@eventuras/scribo": "workspace:*",
     "@eventuras/smartform": "workspace:*",
-    "@sentry/nextjs": "^11.21.0",
+    "@sentry/nextjs": "^11.23.0",
     "@xstate/react": "^6.1.0",
     "@xstate/store": "4.3.0",
     "next": "16.4.6",
     "next-intl": "^4.15.3",
     "react": "^19.3.1",
-    "react-aria-components": "^1.22.1",
+    "react-aria-components": "^1.23.0",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.92.0",
     "xstate": "^5.33.4"
@@ -56,12 +56,12 @@
     "@types/node": "^24.12.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "typescript": "6.0.3",
     "vitest": "^5.1.2"
   },
   "optionalDependencies": {
-    "@rollup/rollup-linux-x64-gnu": "4.69.1"
+    "@rollup/rollup-linux-x64-gnu": "4.70.0"
   },
   "engines": {
     "node": ">=22.0.0 <25.0.0",
