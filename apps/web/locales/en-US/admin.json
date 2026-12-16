@@ -373,7 +373,7 @@
       "title": "Consents and reservations"
     },
     "settings": {
-      "description": "Registered settings for this organization. A secret's value never leaves the server; the API reports only whether one is set.",
+      "description": "Registered settings for this organization. A secret never leaves the server: you only see whether it is set, and can replace it.",
       "empty": "No settings registered.",
       "error": "Could not load the organization settings.",
       "noOrganization": "No organization is configured (ORGANIZATION_ID), so there are no settings to show.",
@@ -381,7 +381,15 @@
       "otherSection": "Other",
       "secret": "Secret",
       "set": "Set",
-      "title": "Organization settings"
+      "title": "Organization settings",
+      "edit": "Edit",
+      "replace": "Replace",
+      "setValue": "Set",
+      "newValue": "New value",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saved": "Setting saved.",
+      "default": "Default"
     },
     "systemAdminOnly": "System admin only",
     "version": {

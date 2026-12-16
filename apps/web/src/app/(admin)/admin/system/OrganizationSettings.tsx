@@ -1,6 +1,5 @@
 import { getTranslations } from 'next-intl/server';
 
-import { Badge } from '@eventuras/ratio-ui/core/Badge';
 import { DescriptionList } from '@eventuras/ratio-ui/core/DescriptionList';
 import { Heading } from '@eventuras/ratio-ui/core/Heading';
 import { Panel } from '@eventuras/ratio-ui/core/Panel';
@@ -11,6 +10,8 @@ import {
   OrganizationSettingSensitivity,
 } from '@/lib/eventuras-sdk';
 import { getOrganizationId } from '@/utils/organization';
+
+import { SettingEditor } from './SettingEditor';
 
 /** Credential-looking names, for an API old enough not to classify settings itself. */
 const SECRET_NAME = /key|secret|token|password|pwd/i;
@@ -88,7 +89,11 @@ export const OrganizationSettings = async () => {
                   </>
                 }
               >
-                <SettingValue setting={setting} />
+                <SettingEditor
+                  setting={setting}
+                  secret={isSecret(setting)}
+                  isSet={isSet(setting)}
+                />
               </DescriptionList.Description>
             ))}
           </DescriptionList>
@@ -96,27 +101,4 @@ export const OrganizationSettings = async () => {
       ))}
     </>
   );
-};
-
-const SettingValue = async ({ setting }: { setting: OrganizationSettingDto }) => {
-  const t = await getTranslations();
-
-  // A secret's value never leaves the server, so isSet is the only thing that can
-  // say whether it is configured — an empty value here means nothing.
-  if (isSecret(setting)) {
-    return (
-      <span className="flex flex-wrap items-center gap-2">
-        <Badge variant="subtle" status="info">
-          {t('admin.system.settings.secret')}
-        </Badge>
-        <Badge variant="subtle" status={isSet(setting) ? 'success' : 'neutral'}>
-          {t(isSet(setting) ? 'admin.system.settings.set' : 'admin.system.settings.notSet')}
-        </Badge>
-      </span>
-    );
-  }
-  if (!isSet(setting)) {
-    return <Badge variant="subtle">{t('admin.system.settings.notSet')}</Badge>;
-  }
-  return <span className="font-mono text-xs break-words">{setting.value}</span>;
 };

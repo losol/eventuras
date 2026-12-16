@@ -373,7 +373,7 @@
       "title": "Samtykker og reservasjoner"
     },
     "settings": {
-      "description": "Registrerte innstillinger for denne organisasjonen. En hemmelighet forlater aldri serveren; API-et melder bare om den er satt.",
+      "description": "Registrerte innstillinger for denne organisasjonen. En hemmelighet forlater aldri serveren: du ser bare om den er satt, og kan erstatte den.",
       "empty": "Ingen innstillinger registrert.",
       "error": "Kunne ikke laste organisasjonsinnstillingene.",
       "noOrganization": "Ingen organisasjon er konfigurert (ORGANIZATION_ID), så det finnes ingen innstillinger å vise.",
@@ -381,7 +381,15 @@
       "otherSection": "Annet",
       "secret": "Hemmelig",
       "set": "Satt",
-      "title": "Organisasjonsinnstillinger"
+      "title": "Organisasjonsinnstillinger",
+      "edit": "Endre",
+      "replace": "Erstatt",
+      "setValue": "Angi",
+      "newValue": "Ny verdi",
+      "save": "Lagre",
+      "cancel": "Avbryt",
+      "saved": "Innstillingen er lagret.",
+      "default": "Standard"
     },
     "systemAdminOnly": "Kun systemadmin",
     "version": {
