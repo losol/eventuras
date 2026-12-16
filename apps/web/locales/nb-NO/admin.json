@@ -94,7 +94,14 @@
         "Email": "E-post",
         "Address": "Adresse",
         "Delivery": "Levering"
-      }
+      },
+      "checking": "Sjekker kunder og sender fakturaer som stemmer … {done} av {total}",
+      "differs": "Kunden i regnskapssystemet er ikke lik betaleren. Velg hva som skal oppdateres. «Behold» er valgt der du ikke gjør noe.",
+      "payer": "Betaler",
+      "product": "Produkt",
+      "quantity": "Antall",
+      "amount": "Beløp",
+      "total": "Sum"
     }
   },
   "editEvent": {
