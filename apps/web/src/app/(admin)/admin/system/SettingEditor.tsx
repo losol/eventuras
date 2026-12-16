@@ -69,6 +69,9 @@ export function SettingEditor({
   }
 
   if (!editing) {
+    let editLabel = t('edit');
+    if (secret) editLabel = t(isSet ? 'replace' : 'setValue');
+
     return (
       <span className="flex flex-wrap items-center gap-2">
         {secret && (
@@ -89,7 +92,7 @@ export function SettingEditor({
             setEditing(true);
           }}
         >
-          {secret ? t(isSet ? 'replace' : 'setValue') : t('edit')}
+          {editLabel}
         </Button>
       </span>
     );
