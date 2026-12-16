@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Eventuras.Domain;
+using Eventuras.Services.Invoicing.Customers;
 using NodaTime;
 
 namespace Eventuras.Services.Invoicing;
@@ -25,6 +26,12 @@ public class InvoiceInfo
     public LocalDate? DueDate { get; set; }
     public PaymentMethod.PaymentProvider PaymentMethod { get; set; }
     public List<InvoiceLine> Lines { get; set; } = new();
+
+    /// <summary>
+    ///     Customer fields to overwrite in the accounting system, as chosen when invoicing.
+    ///     Null uses <see cref="CustomerSyncPolicy.Default" />.
+    /// </summary>
+    public IReadOnlySet<CustomerField> CustomerFieldsToUpdate { get; set; }
 
     public static InvoiceInfo CreateFromOrderList(IReadOnlyCollection<Order> orders) =>
         new()

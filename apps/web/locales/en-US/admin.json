@@ -62,6 +62,39 @@
       "totalOrders": "Total Orders",
       "totalRevenue": "Total Revenue",
       "verifiedOrders": "Verified"
+    },
+    "invoicing": {
+      "open": "Invoice",
+      "title": "Invoicing",
+      "loading": "Loading orders …",
+      "nothingToInvoice": "No verified orders to invoice.",
+      "selectIntro": "Choose the orders to invoice. Each order becomes one invoice.",
+      "selectAll": "All ({count})",
+      "start": "Continue with {count} orders",
+      "progress": "Invoice {current} of {total}",
+      "lookingUp": "Looking up the customer in the accounting system …",
+      "noCustomers": "This payment method keeps no customers. The invoice is sent as it is.",
+      "newCustomer": "The customer is not in the accounting system and will be created.",
+      "noDifferences": "The customer exists and the details match.",
+      "overwriteAll": "Overwrite everything with the new details",
+      "field": "Field",
+      "accountingValue": "Accounting system",
+      "eventurasValue": "Eventuras",
+      "choice": "Choice",
+      "keep": "Keep",
+      "update": "Update",
+      "filledIn": "Filled in",
+      "send": "Send invoice",
+      "skip": "Skip",
+      "sendFailed": "Could not send the invoice. Please try again.",
+      "summary": "Sent: {sent}. Skipped: {skipped}. Failed: {failed}.",
+      "close": "Close",
+      "fields": {
+        "Name": "Name",
+        "Email": "Email",
+        "Address": "Address",
+        "Delivery": "Delivery"
+      }
     }
   },
   "editEvent": {

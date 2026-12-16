@@ -289,7 +289,7 @@ export default function EventAdminSections({
       case 'products':
         return <EventProductsEditor eventInfo={eventinfo} products={eventProducts} />;
       case 'economy':
-        return <EconomySection participants={participants} />;
+        return <EconomySection eventId={eventinfo.id!} participants={participants} />;
       case 'edit':
         return (
           <Tabs selectedKey={currentTab} onSelectionChange={handleEditTabChange}>

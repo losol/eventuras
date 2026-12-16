@@ -42,10 +42,7 @@ The JSON structure defines the configuration for the application.
     "AuthToken": "auth_token"
   },
   "PowerOffice": {
-    "ApplicationKey": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
-    "ClientKey": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
-    "Mode": "Production|Test|Beta|Demo|Debug",
-    "TokenStoreName": "name.tokenstore"
+    "Environment": "Production|Demo"
   },
   "Stripe": {
     "SecretKey": "sk_test_BQokikJOvBiI2HlWgH4olfQ2",

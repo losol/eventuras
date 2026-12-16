@@ -109,4 +109,59 @@ public class InvoicesControllerTest : IClassFixture<CustomWebApiApplicationFacto
             Assert.False(string.IsNullOrEmpty(content));
         }
     }
+
+    [Fact]
+    public async Task PreviewInvoice_Should_Require_Auth()
+    {
+        var client = _factory.CreateClient();
+        var request = new InvoiceRequestDto { OrderIds = [1] };
+
+        var response = await client.PostAsync("/v3/invoices/preview", JsonContent.Create(request));
+
+        response.CheckUnauthorized();
+    }
+
+    [Fact]
+    public async Task PreviewInvoice_Should_Be_Forbidden_For_Admin_Of_Other_Organization()
+    {
+        using var scope = _factory.Services.NewTestScope();
+        using var admin = await scope.CreateUserAsync(role: Roles.Admin);
+        using var org = await scope.CreateOrganizationAsync();
+        using var otherOrg = await scope.CreateOrganizationAsync();
+        using var member = await scope.CreateOrganizationMemberAsync(admin.Entity, org.Entity, role: Roles.Admin);
+        using var evt = await scope.CreateEventAsync(organization: otherOrg.Entity);
+        using var product = await scope.CreateProductAsync(evt.Entity);
+        using var user = await scope.CreateUserAsync();
+        using var registration = await scope.CreateRegistrationAsync(evt.Entity, user.Entity);
+        using var order = await scope.CreateOrderAsync(registration.Entity, product.Entity);
+
+        var client = _factory.CreateClient().AuthenticatedAs(admin.Entity, Roles.Admin);
+        var response = await client.PostAsync(
+            $"/v3/invoices/preview?orgId={org.Entity.OrganizationId}",
+            JsonContent.Create(new InvoiceRequestDto { OrderIds = [order.Entity.OrderId] }));
+
+        response.CheckForbidden();
+    }
+
+    [Fact]
+    public async Task PreviewInvoice_Should_Report_No_Customers_When_Provider_Keeps_None()
+    {
+        using var scope = _factory.Services.NewTestScope();
+        using var evt = await scope.CreateEventAsync();
+        using var product = await scope.CreateProductAsync(evt.Entity);
+        using var user = await scope.CreateUserAsync();
+        using var registration = await scope.CreateRegistrationAsync(evt.Entity, user.Entity);
+        using var order = await scope.CreateOrderAsync(registration.Entity, product.Entity);
+
+        var client = _factory.CreateClient().AuthenticatedAsSystemAdmin();
+        var response = await client.PostAsync("/v3/invoices/preview",
+            JsonContent.Create(new InvoiceRequestDto { OrderIds = [order.Entity.OrderId] }));
+
+        response.CheckOk();
+        var preview = await response.Content.ReadFromJsonAsync<PreviewResponse>();
+        Assert.False(preview!.SupportsCustomers);
+        Assert.Empty(preview.Fields);
+    }
+
+    private sealed record PreviewResponse(bool SupportsCustomers, bool CustomerExists, object[] Fields);
 }

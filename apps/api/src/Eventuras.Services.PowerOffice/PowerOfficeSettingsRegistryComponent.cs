@@ -21,6 +21,13 @@ public class PowerOfficeSettingsRegistryComponent : IOrganizationSettingsRegistr
                 OrganizationSettingSensitivity.Secret);
 
         registry
+            .RegisterSetting(PowerOfficeConstants.SubscriptionKey,
+                PowerOfficeConstants.SectionName,
+                PowerOfficeConstants.SubscriptionKeyDescription,
+                OrganizationSettingType.String,
+                OrganizationSettingSensitivity.Secret);
+
+        registry
             .RegisterSetting(PowerOfficeConstants.DefaultSalesAccountKey,
                 PowerOfficeConstants.SectionName,
                 PowerOfficeConstants.DefaultSalesAccountDescription,

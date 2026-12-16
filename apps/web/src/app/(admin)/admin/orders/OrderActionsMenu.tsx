@@ -10,6 +10,7 @@ import { Drawer } from '@eventuras/ratio-ui/layout/Drawer';
 import { useToast } from '@eventuras/ratio-ui/toast';
 
 import { OrderDto, PaymentProvider } from '@/lib/eventuras-sdk';
+import { showInvoiceFeedback } from '@/lib/invoice-feedback';
 
 import { invoiceOrderAction, verifyOrderAction } from './actions';
 
@@ -71,6 +72,7 @@ export const OrderActionsMenu = ({ order }: OrderActionsMenuProps) => {
 
       logger.info({ orderId: order.orderId }, 'Invoice created successfully');
       toast.success('Invoice sent to accounting system');
+      showInvoiceFeedback(toast, result.data);
       setInvoiceDrawerOpen(false);
       router.refresh();
     } catch (error) {

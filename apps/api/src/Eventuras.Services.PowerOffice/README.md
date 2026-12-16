@@ -1,6 +1,7 @@
 # PowerOffice Integration
 
-This service provides integration with PowerOffice Go API for invoice management.
+This service integrates with the PowerOffice Go **v2** REST API for invoicing. It uses its own small typed client
+(`PowerOfficeClient`), not the v1 `PowerOfficeGoSdk`.
 
 ## Features
 
@@ -23,6 +24,17 @@ Enable PowerOffice in `appsettings.json`:
 }
 ```
 
+### Environment
+
+`PowerOffice:Environment` (`PowerOffice__Environment`) selects the PowerOffice environment. It defaults to `Production`.
+
+| Environment  | Token URL                                         | API base                                 |
+| ------------ | ------------------------------------------------- | ---------------------------------------- |
+| `Production` | `https://goapi.poweroffice.net/OAuth/Token`       | `https://goapi.poweroffice.net/v2`       |
+| `Demo`       | `https://goapi.poweroffice.net/Demo/OAuth/Token`  | `https://goapi.poweroffice.net/Demo/v2`  |
+
+Demo and production keys can't be mixed. `PowerOffice:Mode` and `PowerOffice:TokenStoreName` from the v1 SDK are no longer read.
+
 ### Organization Settings
 
 PowerOffice settings are configured per organization through the organization settings interface:
@@ -31,9 +43,13 @@ PowerOffice settings are configured per organization through the organization se
 | ------------------------------------ | ------ | ---------------------------------------------------------------------------------------------------------------------- |
 | `POWER_OFFICE_APP_KEY`               | String | PowerOffice Application Key                                                                                            |
 | `POWER_OFFICE_CLIENT_KEY`            | String | PowerOffice Client Key                                                                                                 |
+| `POWER_OFFICE_SUBSCRIPTION_KEY`      | String | Product subscription key for the v2 API (sent as `Ocp-Apim-Subscription-Key`), from the PowerOffice developer portal   |
 | `POWER_OFFICE_DEFAULT_SALES_ACCOUNT` | Number | Fallback sales account (kontokode) assigned when a product is first created in PowerOffice and the product has no sales account of its own. Defaults to `3100` if unset or invalid. |
 
-**Note**: These settings are stored securely in the database per organization, not in configuration files.
+**Note**: These settings are stored securely in the database per organization, not in configuration files. The three keys are secrets.
+
+The application key and client key are the OAuth client id and secret (client credentials grant). The application key must
+have v2 access in the environment you call. Tokens last 20 minutes and are cached per client until a minute before they expire.
 
 ## Usage
 
@@ -47,19 +63,20 @@ The service handles invoices for the following payment methods:
 ### Invoice Creation Flow
 
 1. **Customer Lookup/Creation**
+   - Customers are looked up with v2's server-side filters (`organizationNumbers`, `emailAddresses`), not by listing all customers
    - Organization payers (with an organization number) are matched on the organization number only, after stripping everything but digits (`NO 974 760 673 MVA` → `974760673`). There is no email fallback, so an organization invoice never lands on the participant's private customer.
-   - Private payers (no organization number) are matched on email, skipping organization customers that share the email (a contact person who also pays privately)
-   - Creates a new customer if none matched. Organizations get the organization name, no first/last name split and EHF delivery when `PowerOfficeEHFInvoice` is chosen; persons get PDF by email. The matching and mapping rules live in `PowerOfficeCustomerMapper`.
+   - Private payers (no organization number) are matched on email (general or invoice email), skipping organization customers that share the email (a contact person who also pays privately). Active customers are preferred over archived ones.
+   - Creates a new customer if none matched. Organizations are companies with the organization name and EHF delivery when `PowerOfficeEHFInvoice` is chosen; persons get `IsPerson`, first and last name, and PDF by email. A one-word name is created as a company, since v2 requires both names for a person. A mail address is only sent with zip code and city, which v2 requires.
+   - Changes to an existing customer are sent as JSON Patch on the differing fields only. The customer is identified by its customer number. The matching and mapping rules live in `PowerOfficeCustomerMapper`.
 
 2. **Product Creation**
-   - Creates products in PowerOffice if they don't exist (matched by product code)
+   - Creates products in PowerOffice if they don't exist (matched by product code, archived products included)
    - New products are assigned the product's own sales account when set; otherwise the `POWER_OFFICE_DEFAULT_SALES_ACCOUNT` setting, falling back to `3100` if it is missing or invalid
    - Products that already exist in PowerOffice are left unchanged — the sales account on existing PowerOffice products is never overwritten, so changing a product's sales account in Eventuras does not propagate to a product already created in PowerOffice
 
 3. **Invoice Generation**
-   - Creates draft invoice in PowerOffice
-   - Links invoice to customer and products
-   - Returns invoice ID for tracking
+   - v2 has no writable outgoing invoices. The draft is a sales order, created with its lines in one call to `SalesOrders/Complete` with status `Draft`
+   - The order id (a GUID) is returned as the invoice id. Eventuras' order ids go in `ContractNo`, the payer's reference in `CustomerReference`
 
 ### EHF Requirements
 
@@ -75,13 +92,14 @@ If EHF requirements are not met, PowerOffice will return a validation error that
 
 ### InvoicingException
 
-All PowerOffice validation and operational errors are wrapped in `InvoicingException` with the original error message from the PowerOffice SDK.
+Failed v2 calls throw `PowerOfficeApiException` (an `InvoicingException`) with PowerOffice's own error text. Requests that
+PowerOffice throttles (429, or 503 on create endpoints) are retried after at least one second, up to four attempts. PowerOffice
+allows 10 requests per second per subscription key.
 
 **Example error messages:**
 
-- _"Invoice validation failed: Organization no. 12345678 is not registered for EHF"_
-- _"Invoice validation failed: Invalid VAT number format"_
-- _"PowerOffice credentials not configured for this organization. Please configure POWER_OFFICE_APP_KEY and POWER_OFFICE_CLIENT_KEY in organization settings."_
+- _"PowerOffice POST SalesOrders/Complete failed with 400 BadRequest: …"_
+- _"PowerOffice credentials not configured for this organization. Please configure POWER_OFFICE_APP_KEY, POWER_OFFICE_CLIENT_KEY and POWER_OFFICE_SUBSCRIPTION_KEY in organization settings."_
 
 **HTTP Response**: `400 Bad Request`
 
@@ -89,16 +107,16 @@ All PowerOffice validation and operational errors are wrapped in `InvoicingExcep
 
 ### Running Tests
 
-Tests for PowerOffice integration will only run if:
-
-1. `FeatureManagement:UsePowerOffice` is `true`
-2. Organization settings are configured with valid PowerOffice credentials
+Unit tests run the client, customer store and service against a fake `HttpMessageHandler`. `PowerOfficeDemoTests` run
+against the PowerOffice demo client and are skipped unless `PowerOffice__ApplicationKey`, `PowerOffice__ClientKey` and
+`PowerOffice__SubscriptionKey` are set in the environment. They leave test customers and draft sales orders behind.
 
 ```bash
-dotnet test --filter "FullyQualifiedName~InvoicesControllerTest"
+dotnet test --project tests/Eventuras.WebApi.Tests -- --filter-class "*PowerOffice*"
 ```
 
-**Note**: Tests will be skipped if PowerOffice credentials are not configured in organization settings.
+v2 reads come from a replica, so a customer created or changed a moment ago may not be found by the next lookup.
+PowerOffice advises waiting 1–2 seconds after a write.
 
 ### Debugging
 
@@ -129,7 +147,8 @@ PowerOffice credentials are **only** loaded from organization settings. There is
 
 ## Related Documentation
 
-- [PowerOffice Go API Documentation](https://go.poweroffice.net/)
+- [PowerOffice Go API v2 documentation](https://developer.poweroffice.net/)
+- [v2 OpenAPI reference](https://swagger.poweroffice.net/)
 - [EHF Documentation](https://www.anskaffelser.no/electronic-invoicing/about-ehf)
 - Organization Settings: see `Eventuras.Services.Organizations.Settings`
 
