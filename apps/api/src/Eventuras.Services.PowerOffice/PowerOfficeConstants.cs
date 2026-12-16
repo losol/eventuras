@@ -12,7 +12,7 @@ internal static class PowerOfficeConstants
         "PowerOffice Go API v2 subscription key (Ocp-Apim-Subscription-Key), from the PowerOffice developer portal";
     internal const string EnvironmentKey = "POWER_OFFICE_ENVIRONMENT";
     internal const string EnvironmentDescription =
-        "PowerOffice environment the keys belong to: Production or Demo. Demo keys only work against Demo.";
+        "PowerOffice environment the keys belong to: Production or Demo. Required; keys only work in their own environment.";
     internal const string DefaultSalesAccountKey = "POWER_OFFICE_DEFAULT_SALES_ACCOUNT";
     internal const string DefaultSalesAccountDescription =
         "Fallback sales account (kontokode) used when a product is first created in PowerOffice and the product itself has no sales account set. Falls back to 3100 if unset or invalid.";

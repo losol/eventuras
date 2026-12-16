@@ -61,7 +61,7 @@ export function SettingEditor({
         size="sm"
         isDisabled={saving}
         value={setting.value ?? ''}
-        placeholder={t('default')}
+        placeholder={t('choose')}
         options={setting.allowedValues.map(v => ({ value: v, label: v }))}
         onChange={next => next && next !== setting.value && void save(next)}
       />

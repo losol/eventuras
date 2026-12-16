@@ -121,12 +121,14 @@ public class PowerOfficeService : IInvoicingProvider
         var configured = await _organizationSettingsAccessorService
             .GetOrganizationSettingByNameAsync(PowerOfficeConstants.EnvironmentKey);
 
+        // No default: the keys only work in their own environment, so it has to be named.
         if (string.IsNullOrWhiteSpace(configured))
         {
-            return PowerOfficeEnvironment.Production;
+            throw new InvoicingException(
+                $"{PowerOfficeConstants.EnvironmentKey} is not set. Set it to Production or Demo in organization settings.");
         }
 
-        // Refuse a typo rather than send the keys to the wrong environment.
+
         return Enum.TryParse<PowerOfficeEnvironment>(configured.Trim(), ignoreCase: true, out var environment)
                && Enum.IsDefined(environment)
             ? environment
