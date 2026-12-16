@@ -3,12 +3,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
 using System.Threading.Tasks;
 using Eventuras.Services.Invoicing;
 using Eventuras.Services.Invoicing.Customers;
 using Eventuras.Services.Organizations.Settings;
 using Eventuras.Services.PowerOffice;
-using GoApi.Core.Global;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
@@ -18,17 +18,22 @@ using static Eventuras.Domain.PaymentMethod;
 namespace Eventuras.WebApi.Tests.Services.PowerOffice;
 
 /// <summary>
-///     Runs against the PowerOffice demo client. Skipped unless PowerOffice__ApplicationKey
-///     and PowerOffice__ClientKey are set. Leaves draft invoices and test customers behind.
+///     Runs against the PowerOffice demo client. Skipped unless PowerOffice__ApplicationKey,
+///     PowerOffice__ClientKey and PowerOffice__SubscriptionKey are set. Leaves draft sales
+///     orders and test customers behind.
 /// </summary>
 public class PowerOfficeDemoTests
 {
     private static readonly string? AppKey = Environment.GetEnvironmentVariable("PowerOffice__ApplicationKey");
     private static readonly string? ClientKey = Environment.GetEnvironmentVariable("PowerOffice__ClientKey");
 
+    private static readonly string? SubscriptionKey =
+        Environment.GetEnvironmentVariable("PowerOffice__SubscriptionKey");
+
     private static PowerOfficeService CreateService()
     {
-        if (string.IsNullOrWhiteSpace(AppKey) || string.IsNullOrWhiteSpace(ClientKey))
+        if (string.IsNullOrWhiteSpace(AppKey) || string.IsNullOrWhiteSpace(ClientKey) ||
+            string.IsNullOrWhiteSpace(SubscriptionKey))
         {
             Assert.Skip("PowerOffice demo keys are not set.");
         }
@@ -36,11 +41,20 @@ public class PowerOfficeDemoTests
         var settings = new Mock<IOrganizationSettingsAccessorService>();
         settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_APP_KEY")).ReturnsAsync(AppKey!);
         settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_CLIENT_KEY")).ReturnsAsync(ClientKey!);
+        settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_SUBSCRIPTION_KEY"))
+            .ReturnsAsync(SubscriptionKey!);
 
         return new PowerOfficeService(
-            Options.Create(new PowerOfficeOptions { Mode = Settings.EndPointMode.Demo }),
+            Options.Create(new PowerOfficeOptions { Environment = PowerOfficeEnvironment.Demo }),
             NullLogger<PowerOfficeService>.Instance,
-            settings.Object);
+            settings.Object,
+            new HttpClientFactory(),
+            new PowerOfficeTokenCache());
+    }
+
+    private sealed class HttpClientFactory : IHttpClientFactory
+    {
+        public HttpClient CreateClient(string name) => new();
     }
 
     private static InvoiceInfo Invoice(string name, string email, string address, string? vatNumber = null,

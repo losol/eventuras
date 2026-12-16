@@ -2,6 +2,7 @@
 using System;
 using System.Globalization;
 using System.Linq;
+using System.Net.Http;
 using System.Threading.Tasks;
 using Eventuras.Services.Invoicing;
 using Eventuras.Services.Invoicing.Customers;
@@ -21,16 +22,23 @@ namespace Eventuras.Services.PowerOffice;
 
 public class PowerOfficeService : IInvoicingProvider
 {
+    private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger _logger;
     private readonly IOptions<PowerOfficeOptions> _options;
     private readonly IOrganizationSettingsAccessorService _organizationSettingsAccessorService;
+    private readonly PowerOfficeTokenCache _tokens;
     private Go _api;
 
     public PowerOfficeService(
         IOptions<PowerOfficeOptions> options,
         ILogger<PowerOfficeService> logger,
-        IOrganizationSettingsAccessorService organizationSettingsAccessorService)
+        IOrganizationSettingsAccessorService organizationSettingsAccessorService,
+        IHttpClientFactory httpClientFactory,
+        PowerOfficeTokenCache tokens)
     {
+        _httpClientFactory = httpClientFactory ?? throw new ArgumentNullException(nameof(httpClientFactory));
+        _tokens = tokens ?? throw new ArgumentNullException(nameof(tokens));
+
         _logger = logger ?? throw
             new ArgumentNullException(nameof(logger));
 
@@ -57,7 +65,7 @@ public class PowerOfficeService : IInvoicingProvider
 
             var result = new InvoiceResult();
             var sync = await CustomerSynchronizer.SyncAsync(
-                new PowerOfficeCustomerStore(api), CustomerDetails.FromInvoice(info), PolicyFor(info));
+                new PowerOfficeCustomerStore(await GetClientAsync()), CustomerDetails.FromInvoice(info), PolicyFor(info));
             result.CustomerSync = sync;
             _logger.LogInformation(
                 "PowerOffice customer {CustomerCode}: created {Created}, differing fields {Fields}",
@@ -114,15 +122,39 @@ public class PowerOfficeService : IInvoicingProvider
 
     public async Task<CustomerPreview> PreviewCustomerAsync(InvoiceInfo info)
     {
-        var api = await GetApiAsync();
         return await CustomerSynchronizer.PreviewAsync(
-            new PowerOfficeCustomerStore(api), CustomerDetails.FromInvoice(info), PolicyFor(info));
+            new PowerOfficeCustomerStore(await GetClientAsync()), CustomerDetails.FromInvoice(info), PolicyFor(info));
     }
 
     private static CustomerSyncPolicy PolicyFor(InvoiceInfo info) =>
         info.CustomerFieldsToUpdate == null
             ? CustomerSyncPolicy.Default
             : CustomerSyncPolicy.Overwrite(info.CustomerFieldsToUpdate);
+
+    private async Task<PowerOfficeClient> GetClientAsync()
+    {
+        var appKey = await _organizationSettingsAccessorService
+            .GetOrganizationSettingByNameAsync(PowerOfficeConstants.ApplicationKey);
+        var clientKey = await _organizationSettingsAccessorService
+            .GetOrganizationSettingByNameAsync(PowerOfficeConstants.ClientKey);
+        var subscriptionKey = await _organizationSettingsAccessorService
+            .GetOrganizationSettingByNameAsync(PowerOfficeConstants.SubscriptionKey);
+
+        if (string.IsNullOrWhiteSpace(appKey) || string.IsNullOrWhiteSpace(clientKey) ||
+            string.IsNullOrWhiteSpace(subscriptionKey))
+        {
+            throw new InvoicingException(
+                "PowerOffice credentials not configured for this organization. " +
+                $"Please configure {PowerOfficeConstants.ApplicationKey}, {PowerOfficeConstants.ClientKey} " +
+                $"and {PowerOfficeConstants.SubscriptionKey} in organization settings.");
+        }
+
+        return new PowerOfficeClient(
+            _httpClientFactory.CreateClient(PowerOfficeClient.HttpClientName),
+            _options.Value,
+            _tokens,
+            new PowerOfficeCredentials(appKey.Trim(), clientKey.Trim(), subscriptionKey.Trim()));
+    }
 
     private async Task<Go> GetApiAsync()
     {

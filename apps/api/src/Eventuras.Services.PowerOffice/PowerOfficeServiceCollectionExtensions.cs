@@ -14,6 +14,8 @@ public static class PowerOfficeServiceCollectionExtensions
             .ValidateDataAnnotations()
             .Bind(configuration);
 
+        services.AddHttpClient(PowerOfficeClient.HttpClientName);
+        services.AddSingleton<PowerOfficeTokenCache>();
         services.AddScoped<IInvoicingProvider, PowerOfficeService>();
         services.AddSingleton<IOrganizationSettingsRegistryComponent, PowerOfficeSettingsRegistryComponent>();
 
