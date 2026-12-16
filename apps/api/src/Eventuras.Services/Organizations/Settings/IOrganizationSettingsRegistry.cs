@@ -21,12 +21,14 @@ public interface IOrganizationSettingsRegistry
     /// <param name="sensitivity">
     ///     How freely the value may be handed out. A <c>Secret</c> is never returned by the API.
     /// </param>
+    /// <param name="allowedValues">The only values the setting may take, or null for any.</param>
     void RegisterSetting(
         string name,
         string section,
         string description,
         OrganizationSettingType type,
-        OrganizationSettingSensitivity sensitivity = OrganizationSettingSensitivity.Internal);
+        OrganizationSettingSensitivity sensitivity = OrganizationSettingSensitivity.Internal,
+        string[] allowedValues = null);
 
     /// <summary>
     ///     Register all properties of the specified type as an organization settings.

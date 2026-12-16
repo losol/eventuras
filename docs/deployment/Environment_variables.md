@@ -14,7 +14,6 @@ This table outlines the necessary configuration settings for the production envi
 | `FeatureManagement__UseSentry`         | Flag to enable Sentry for error logging and monitoring.            | `True`                              |
 | `FeatureManagement__UseStripeInvoice`  | Flag to enable or disable the Stripe invoicing feature.            | `false`                             |
 | `Logging__LogLevel__Default`           | The default logging level.                                         | `Information`                       |
-| `PowerOffice__Environment`             | PowerOffice Go v2 environment: `Production` (default) or `Demo`.   | `Production`                        |
 | `Sentry__Debug`                        | Flag to enable debugging in Sentry.                                | `True`                              |
 | `Sentry__Dsn`                          | The Data Source Name for Sentry.                                   | `https://sentry-dsn`                |
 | `Sentry__Environment`                  | The logging environment name for Sentry.                           | `api-production`                    |

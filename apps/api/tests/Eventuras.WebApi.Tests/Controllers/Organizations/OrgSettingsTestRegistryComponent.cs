@@ -11,6 +11,7 @@ internal class OrgSettingsTestRegistryComponent : IOrganizationSettingsRegistryC
     internal const string EmailKey = "TEST_EMAIL";
     internal const string BooleanKey = "TEST_BOOL";
     internal const string SecretKey = "TEST_SECRET";
+    internal const string ChoiceKey = "TEST_CHOICE";
 
     public void RegisterSettings(IOrganizationSettingsRegistry registry)
     {
@@ -21,5 +22,7 @@ internal class OrgSettingsTestRegistryComponent : IOrganizationSettingsRegistryC
         registry.RegisterSetting(BooleanKey, Section, "Testing boolean", OrganizationSettingType.Boolean);
         registry.RegisterSetting(SecretKey, Section, "Testing secret", OrganizationSettingType.String,
             OrganizationSettingSensitivity.Secret);
+        registry.RegisterSetting(ChoiceKey, Section, "Testing choice", OrganizationSettingType.String,
+            allowedValues: ["Production", "Demo"]);
     }
 }

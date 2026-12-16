@@ -8,7 +8,6 @@ using Eventuras.Services.Invoicing;
 using Eventuras.Services.Invoicing.Customers;
 using Eventuras.Services.Organizations.Settings;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using static Eventuras.Domain.PaymentMethod;
 
 namespace Eventuras.Services.PowerOffice;
@@ -17,18 +16,15 @@ public class PowerOfficeService : IInvoicingProvider
 {
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger _logger;
-    private readonly IOptions<PowerOfficeOptions> _options;
     private readonly IOrganizationSettingsAccessorService _organizationSettingsAccessorService;
     private readonly PowerOfficeTokenCache _tokens;
 
     public PowerOfficeService(
-        IOptions<PowerOfficeOptions> options,
         ILogger<PowerOfficeService> logger,
         IOrganizationSettingsAccessorService organizationSettingsAccessorService,
         IHttpClientFactory httpClientFactory,
         PowerOfficeTokenCache tokens)
     {
-        _options = options ?? throw new ArgumentNullException(nameof(options));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _organizationSettingsAccessorService = organizationSettingsAccessorService ??
                                                throw new ArgumentNullException(
@@ -115,9 +111,27 @@ public class PowerOfficeService : IInvoicingProvider
 
         return new PowerOfficeClient(
             _httpClientFactory.CreateClient(PowerOfficeClient.HttpClientName),
-            _options.Value,
+            new PowerOfficeOptions { Environment = await ResolveEnvironmentAsync() },
             _tokens,
             new PowerOfficeCredentials(appKey.Trim(), clientKey.Trim(), subscriptionKey.Trim()));
+    }
+
+    private async Task<PowerOfficeEnvironment> ResolveEnvironmentAsync()
+    {
+        var configured = await _organizationSettingsAccessorService
+            .GetOrganizationSettingByNameAsync(PowerOfficeConstants.EnvironmentKey);
+
+        if (string.IsNullOrWhiteSpace(configured))
+        {
+            return PowerOfficeEnvironment.Production;
+        }
+
+        // Refuse a typo rather than send the keys to the wrong environment.
+        return Enum.TryParse<PowerOfficeEnvironment>(configured.Trim(), ignoreCase: true, out var environment)
+               && Enum.IsDefined(environment)
+            ? environment
+            : throw new InvoicingException(
+                $"{PowerOfficeConstants.EnvironmentKey} must be Production or Demo, not '{configured}'.");
     }
 
     // Existing products are left as they are, including their sales account.

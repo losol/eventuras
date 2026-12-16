@@ -1,3 +1,4 @@
+using System;
 using Eventuras.Services.Organizations.Settings;
 
 namespace Eventuras.Services.PowerOffice;
@@ -6,6 +7,13 @@ public class PowerOfficeSettingsRegistryComponent : IOrganizationSettingsRegistr
 {
     public void RegisterSettings(IOrganizationSettingsRegistry registry)
     {
+        registry
+            .RegisterSetting(PowerOfficeConstants.EnvironmentKey,
+                PowerOfficeConstants.SectionName,
+                PowerOfficeConstants.EnvironmentDescription,
+                OrganizationSettingType.String,
+                allowedValues: Enum.GetNames<PowerOfficeEnvironment>());
+
         registry
             .RegisterSetting(PowerOfficeConstants.ApplicationKey,
                 PowerOfficeConstants.SectionName,

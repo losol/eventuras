@@ -7605,6 +7605,16 @@
           "sensitivity": {
             "$ref": "#/components/schemas/OrganizationSettingSensitivity"
           },
+          "allowedValues": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The only values the setting may take, or null for any."
+          },
           "isSet": {
             "type": "boolean",
             "description": "Whether a value is stored, which is all a secret ever reports."
