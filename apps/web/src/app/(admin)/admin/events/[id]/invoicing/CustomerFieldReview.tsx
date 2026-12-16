@@ -8,7 +8,7 @@ import type { CustomerFieldDifferenceDto } from '@/lib/eventuras-sdk';
 
 import {
   defaultChoices,
-  FieldChoice,
+  type FieldChoice,
   FieldChoices,
   isFilledIn,
   overwriteAll,
