@@ -171,7 +171,6 @@ public class PowerOfficeServiceTests
     [Theory]
     [InlineData("Demo", "/Demo/v2/")]
     [InlineData("demo", "/Demo/v2/")]
-    [InlineData(null, "/v2/")]
     [InlineData("Production", "/v2/")]
     public async Task Should_Call_The_Environment_From_The_Organization_Setting(string? environment, string path)
     {
@@ -184,13 +183,16 @@ public class PowerOfficeServiceTests
         Assert.Equal(path == "/Demo/v2/", handler.Requests.All(r => r.Uri.AbsolutePath.StartsWith("/Demo/")));
     }
 
-    [Fact]
-    public async Task Should_Refuse_An_Unknown_Environment()
+    [Theory]
+    [InlineData("Prod")]
+    [InlineData(null)]
+    [InlineData(" ")]
+    public async Task Should_Refuse_A_Missing_Or_Unknown_Environment(string? environment)
     {
         var handler = new FakePowerOfficeHandler();
 
         var ex = await Assert.ThrowsAsync<InvoicingException>(() =>
-            Service(handler, environment: "Prod").PreviewCustomerAsync(Invoice()));
+            Service(handler, environment: environment).PreviewCustomerAsync(Invoice()));
 
         Assert.Contains("POWER_OFFICE_ENVIRONMENT", ex.Message);
         Assert.Empty(handler.Requests);

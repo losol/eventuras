@@ -26,7 +26,7 @@ Enable PowerOffice in `appsettings.json`:
 
 ### Environment
 
-The organization setting `POWER_OFFICE_ENVIRONMENT` selects the PowerOffice environment the organization's keys belong to. It defaults to `Production`.
+The organization setting `POWER_OFFICE_ENVIRONMENT` selects the PowerOffice environment the organization's keys belong to. It is required: invoicing stops with an error until it is set to `Production` or `Demo`.
 
 | Environment  | Token URL                                         | API base                                 |
 | ------------ | ------------------------------------------------- | ---------------------------------------- |
@@ -41,7 +41,7 @@ PowerOffice settings are configured per organization through the organization se
 
 | Setting Name                         | Type   | Description                                                                                                            |
 | ------------------------------------ | ------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `POWER_OFFICE_ENVIRONMENT`           | String | `Production` (default) or `Demo`: the environment the keys below belong to                                             |
+| `POWER_OFFICE_ENVIRONMENT`           | String | `Production` or `Demo` (required): the environment the keys below belong to                                            |
 | `POWER_OFFICE_APP_KEY`               | String | PowerOffice Application Key                                                                                            |
 | `POWER_OFFICE_CLIENT_KEY`            | String | PowerOffice Client Key                                                                                                 |
 | `POWER_OFFICE_SUBSCRIPTION_KEY`      | String | Product subscription key for the v2 API (sent as `Ocp-Apim-Subscription-Key`), from the PowerOffice developer portal   |

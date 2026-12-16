@@ -389,7 +389,7 @@
       "save": "Lagre",
       "cancel": "Avbryt",
       "saved": "Innstillingen er lagret.",
-      "default": "Standard"
+      "choose": "Velg …"
     },
     "systemAdminOnly": "Kun systemadmin",
     "version": {

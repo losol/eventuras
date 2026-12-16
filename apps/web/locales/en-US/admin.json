@@ -389,7 +389,7 @@
       "save": "Save",
       "cancel": "Cancel",
       "saved": "Setting saved.",
-      "default": "Default"
+      "choose": "Choose …"
     },
     "systemAdminOnly": "System admin only",
     "version": {
