@@ -5,6 +5,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Eventuras.Services.Invoicing;
 using Eventuras.Services.Invoicing.Customers;
@@ -21,7 +22,7 @@ namespace Eventuras.WebApi.Tests.Services.PowerOffice;
 /// <summary>
 ///     Runs against the PowerOffice demo client. Skipped unless PowerOffice__ApplicationKey,
 ///     PowerOffice__ClientKey and PowerOffice__SubscriptionKey are set. Leaves draft sales
-///     orders and test customers behind.
+///     orders, test customers, products and projects behind.
 /// </summary>
 public class PowerOfficeDemoTests
 {
@@ -36,13 +37,27 @@ public class PowerOfficeDemoTests
             .Select(e => (string?)e.Value)
             .FirstOrDefault();
 
-    private static PowerOfficeService CreateService()
+    private static readonly PowerOfficeOptions DemoOptions = new() { Environment = PowerOfficeEnvironment.Demo };
+
+    private static void SkipWithoutKeys()
     {
         if (string.IsNullOrWhiteSpace(AppKey) || string.IsNullOrWhiteSpace(ClientKey) ||
             string.IsNullOrWhiteSpace(SubscriptionKey))
         {
             Assert.Skip("PowerOffice demo keys are not set.");
         }
+    }
+
+    private static PowerOfficeClient CreateClient()
+    {
+        SkipWithoutKeys();
+        return new PowerOfficeClient(new HttpClient(), DemoOptions, new PowerOfficeTokenCache(),
+            new PowerOfficeCredentials(AppKey!.Trim(), ClientKey!.Trim(), SubscriptionKey!.Trim()));
+    }
+
+    private static PowerOfficeService CreateService()
+    {
+        SkipWithoutKeys();
 
         var settings = new Mock<IOrganizationSettingsAccessorService>();
         settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_APP_KEY")).ReturnsAsync(AppKey!);
@@ -51,7 +66,7 @@ public class PowerOfficeDemoTests
             .ReturnsAsync(SubscriptionKey!);
 
         return new PowerOfficeService(
-            Options.Create(new PowerOfficeOptions { Environment = PowerOfficeEnvironment.Demo }),
+            Options.Create(DemoOptions),
             NullLogger<PowerOfficeService>.Instance,
             settings.Object,
             new HttpClientFactory(),
@@ -64,9 +79,10 @@ public class PowerOfficeDemoTests
     }
 
     private static InvoiceInfo Invoice(string name, string email, string address, string? vatNumber = null,
-        IReadOnlySet<CustomerField>? update = null) =>
+        IReadOnlySet<CustomerField>? update = null, bool ehf = true, string? projectCode = null) =>
         new()
         {
+            ProjectCode = projectCode,
             OrderId = $"test-{Guid.NewGuid():N}"[..20],
             CustomerName = name,
             CustomerEmail = email,
@@ -74,9 +90,9 @@ public class PowerOfficeDemoTests
             CustomerZip = "0155",
             CustomerCity = "Oslo",
             CustomerVatNumber = vatNumber,
-            PaymentMethod = vatNumber == null
-                ? PaymentProvider.PowerOfficeEmailInvoice
-                : PaymentProvider.PowerOfficeEHFInvoice,
+            PaymentMethod = vatNumber != null && ehf
+                ? PaymentProvider.PowerOfficeEHFInvoice
+                : PaymentProvider.PowerOfficeEmailInvoice,
             CustomerFieldsToUpdate = update,
             Lines =
             [
@@ -144,6 +160,84 @@ public class PowerOfficeDemoTests
 
         var after = await service.PreviewCustomerAsync(Invoice(name, "annen@example.com", "Bryggen 2", vatNumber));
         Assert.Equal([CustomerField.Email], after.Changes.Select(c => c.Field));
+    }
+
+    [Fact]
+    public async Task Should_Create_A_Draft_Sales_Order_With_A_Project_Code_In_The_Demo_Client()
+    {
+        var client = CreateClient();
+        var service = CreateService();
+        var id = Guid.NewGuid().ToString("N")[..8];
+        var projectCode = $"ET{id}";
+        await client.SendAsync<JsonElement>(HttpMethod.Post, "Projects",
+            new { Code = projectCode, Name = $"Eventuras test {id}" });
+        await WaitForReplicaAsync();
+
+        var created = await service.CreateInvoiceAsync(Invoice($"Test Prosjekt {id}",
+            $"eventuras-test-{id}@example.com", "Storgata 1", projectCode: projectCode));
+        await WaitForReplicaAsync();
+
+        var order = await client.SendAsync<PowerOfficeSalesOrder>(HttpMethod.Get, $"SalesOrders/{created.InvoiceId}");
+        Assert.Equal(projectCode, order.ProjectCode);
+        Assert.Equal(PowerOfficeOrderStatus.Draft, order.SalesOrderStatus);
+    }
+
+    [Theory]
+    [InlineData(true, PowerOfficeInvoiceDeliveryType.EHF)]
+    [InlineData(false, PowerOfficeInvoiceDeliveryType.PdfByEmail)]
+    public async Task Should_Create_An_Organization_With_The_Chosen_Delivery_In_The_Demo_Client(bool ehf,
+        PowerOfficeInvoiceDeliveryType expected)
+    {
+        var client = CreateClient();
+        var service = CreateService();
+        var vatNumber = RandomOrganizationNumber();
+
+        await service.CreateInvoiceAsync(Invoice($"Test Firma {vatNumber} AS", "faktura@example.com", "Storgata 1",
+            vatNumber, ehf: ehf));
+        await WaitForReplicaAsync();
+
+        var customer = Assert.Single(await client.GetCustomersByOrganizationNumberAsync(vatNumber));
+        Assert.False(customer.IsPerson);
+        Assert.Equal(expected, customer.InvoiceDeliveryType);
+    }
+
+    [Fact]
+    public async Task Should_Create_A_Person_With_Several_Names_In_The_Demo_Client()
+    {
+        var client = CreateClient();
+        var service = CreateService();
+        var id = Guid.NewGuid().ToString("N")[..8];
+        var email = $"eventuras-test-{id}@example.com";
+
+        await service.CreateInvoiceAsync(Invoice($"Kari Anne Test {id}", email, "Storgata 1"));
+        await WaitForReplicaAsync();
+
+        var customer = Assert.Single(await client.GetCustomersByEmailAsync(email));
+        Assert.True(customer.IsPerson);
+        Assert.Equal("Kari Anne Test", customer.FirstName);
+        Assert.Equal(id, customer.LastName);
+        Assert.Empty((await service.PreviewCustomerAsync(Invoice($"Kari Anne Test {id}", email, "Storgata 1")))
+            .Changes);
+    }
+
+    [Fact]
+    public async Task Should_Match_An_Organization_Number_Written_With_Spaces_And_Mva_In_The_Demo_Client()
+    {
+        var client = CreateClient();
+        var service = CreateService();
+        var vatNumber = RandomOrganizationNumber();
+        var written = $"NO {vatNumber[..3]} {vatNumber[3..6]} {vatNumber[6..]} MVA";
+        var name = $"Test Firma {vatNumber} AS";
+
+        var created = await service.CreateInvoiceAsync(Invoice(name, "faktura@example.com", "Storgata 1", written));
+        await WaitForReplicaAsync();
+        Assert.True(created.CustomerSync.Created);
+        Assert.Equal(vatNumber,
+            Assert.Single(await client.GetCustomersByOrganizationNumberAsync(vatNumber)).OrganizationNumber);
+
+        var again = await service.CreateInvoiceAsync(Invoice(name, "faktura@example.com", "Storgata 1", written));
+        Assert.False(again.CustomerSync.Created);
+        Assert.Equal(created.CustomerSync.Customer.Id, again.CustomerSync.Customer.Id);
     }
 
     // v2 reads come from a replica; PowerOffice advises waiting 1-2 s after a write.
