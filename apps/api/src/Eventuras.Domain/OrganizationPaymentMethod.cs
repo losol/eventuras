@@ -1,5 +1,4 @@
 using System;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Eventuras.Domain;
 
@@ -11,7 +10,7 @@ public class OrganizationPaymentMethod
 {
     public Guid Uuid { get; set; } = Guid.CreateVersion7();
 
-    public int OrganizationId { get; set; }
+    public Guid OrganizationUuid { get; set; }
 
     public PaymentMethod.PaymentProvider Provider { get; set; }
 
@@ -22,7 +21,7 @@ public class OrganizationPaymentMethod
 
     public bool IsDefault { get; set; }
 
-    [ForeignKey(nameof(OrganizationId))] public Organization Organization { get; set; }
+    public Organization Organization { get; set; }
 
-    [ForeignKey(nameof(Provider))] public PaymentMethod PaymentMethod { get; set; }
+    public PaymentMethod PaymentMethod { get; set; }
 }

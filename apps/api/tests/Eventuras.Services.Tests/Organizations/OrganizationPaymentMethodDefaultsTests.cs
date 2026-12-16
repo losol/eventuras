@@ -15,6 +15,8 @@ namespace Eventuras.Services.Tests.Organizations;
 
 public class OrganizationPaymentMethodDefaultsTests
 {
+    private static readonly Guid OrgUuid = Guid.CreateVersion7();
+
     private static ApplicationDbContext CreateDb() =>
         new(new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
@@ -26,10 +28,10 @@ public class OrganizationPaymentMethodDefaultsTests
         db.PaymentMethods.AddRange(
             new PaymentMethod { Provider = PaymentProvider.PowerOfficeEmailInvoice, Name = "Epost", Active = true, IsDefault = true },
             new PaymentMethod { Provider = PaymentProvider.PowerOfficeEHFInvoice, Name = "EHF", Active = true, AdminOnly = true });
-        db.Organizations.Add(new Organization { OrganizationId = 7, Name = "Org" });
+        db.Organizations.Add(new Organization { Uuid = OrgUuid, Name = "Org" });
         await db.SaveChangesAsync();
 
-        await OrganizationPaymentMethodDefaults.AddMissingAsync(db, 7);
+        await OrganizationPaymentMethodDefaults.AddMissingAsync(db, OrgUuid);
         await db.SaveChangesAsync();
 
         var methods = await db.OrganizationPaymentMethods.OrderBy(m => m.Provider).ToListAsync();
@@ -37,7 +39,7 @@ public class OrganizationPaymentMethodDefaultsTests
             methods.Select(m => m.Provider));
         Assert.True(methods[0].Active && methods[0].IsDefault && !methods[0].AdminOnly);
         Assert.True(methods[1].Active && methods[1].AdminOnly && !methods[1].IsDefault);
-        Assert.All(methods, m => Assert.Equal(7, m.OrganizationId));
+        Assert.All(methods, m => Assert.Equal(OrgUuid, m.OrganizationUuid));
     }
 
     [Fact]
@@ -47,16 +49,16 @@ public class OrganizationPaymentMethodDefaultsTests
         db.PaymentMethods.AddRange(
             new PaymentMethod { Provider = PaymentProvider.PowerOfficeEmailInvoice, Name = "Epost", Active = true },
             new PaymentMethod { Provider = PaymentProvider.PowerOfficeEHFInvoice, Name = "EHF", Active = true });
-        db.Organizations.Add(new Organization { OrganizationId = 7, Name = "Org" });
+        db.Organizations.Add(new Organization { Uuid = OrgUuid, Name = "Org" });
         db.OrganizationPaymentMethods.Add(new OrganizationPaymentMethod
         {
-            OrganizationId = 7,
+            OrganizationUuid = OrgUuid,
             Provider = PaymentProvider.PowerOfficeEmailInvoice,
             Active = false
         });
         await db.SaveChangesAsync();
 
-        await OrganizationPaymentMethodDefaults.AddMissingAsync(db, 7);
+        await OrganizationPaymentMethodDefaults.AddMissingAsync(db, OrgUuid);
         await db.SaveChangesAsync();
 
         var methods = await db.OrganizationPaymentMethods.ToListAsync();

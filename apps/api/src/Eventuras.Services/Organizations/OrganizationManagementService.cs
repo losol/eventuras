@@ -43,7 +43,7 @@ internal class OrganizationManagementService : IOrganizationManagementService
         try
         {
             await _context.CreateAsync(organization);
-            await OrganizationPaymentMethodDefaults.AddMissingAsync(_context, organization.OrganizationId);
+            await OrganizationPaymentMethodDefaults.AddMissingAsync(_context, organization.Uuid);
             await _context.SaveChangesAsync();
         }
         catch (DbUpdateException e) when (e.IsUniqueKeyViolation())

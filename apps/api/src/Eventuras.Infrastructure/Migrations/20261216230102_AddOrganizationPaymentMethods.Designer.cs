@@ -13,7 +13,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Eventuras.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261216222315_AddOrganizationPaymentMethods")]
+    [Migration("20261216230102_AddOrganizationPaymentMethods")]
     partial class AddOrganizationPaymentMethods
     {
         /// <inheritdoc />
@@ -849,8 +849,8 @@ namespace Eventuras.Infrastructure.Migrations
 
             modelBuilder.Entity("Eventuras.Domain.OrganizationPaymentMethod", b =>
                 {
-                    b.Property<int>("OrganizationId")
-                        .HasColumnType("integer");
+                    b.Property<Guid>("OrganizationUuid")
+                        .HasColumnType("uuid");
 
                     b.Property<int>("Provider")
                         .HasColumnType("integer");
@@ -867,7 +867,7 @@ namespace Eventuras.Infrastructure.Migrations
                     b.Property<Guid>("Uuid")
                         .HasColumnType("uuid");
 
-                    b.HasKey("OrganizationId", "Provider");
+                    b.HasKey("OrganizationUuid", "Provider");
 
                     b.HasIndex("Provider");
 
@@ -1550,7 +1550,8 @@ namespace Eventuras.Infrastructure.Migrations
                 {
                     b.HasOne("Eventuras.Domain.Organization", "Organization")
                         .WithMany()
-                        .HasForeignKey("OrganizationId")
+                        .HasForeignKey("OrganizationUuid")
+                        .HasPrincipalKey("Uuid")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 

@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Eventuras.Domain;
@@ -10,10 +11,10 @@ namespace Eventuras.Services.Organizations;
 public static class OrganizationPaymentMethodDefaults
 {
     /// <summary>Adds the methods the organization doesn't have yet. Doesn't save.</summary>
-    public static async Task AddMissingAsync(ApplicationDbContext db, int organizationId)
+    public static async Task AddMissingAsync(ApplicationDbContext db, Guid organizationUuid)
     {
         var existing = await db.OrganizationPaymentMethods
-            .Where(m => m.OrganizationId == organizationId)
+            .Where(m => m.OrganizationUuid == organizationUuid)
             .Select(m => m.Provider)
             .ToListAsync();
 
@@ -24,7 +25,7 @@ public static class OrganizationPaymentMethodDefaults
 
         db.OrganizationPaymentMethods.AddRange(missing.Select(p => new OrganizationPaymentMethod
         {
-            OrganizationId = organizationId,
+            OrganizationUuid = organizationUuid,
             Provider = p.Provider,
             Active = p.Active,
             AdminOnly = p.AdminOnly,

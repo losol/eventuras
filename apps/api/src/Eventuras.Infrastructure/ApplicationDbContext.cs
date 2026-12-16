@@ -74,7 +74,19 @@ public class ApplicationDbContext : DbContext
             .IsUnique();
 
         builder.Entity<OrganizationPaymentMethod>()
-            .HasKey(m => new { m.OrganizationId, m.Provider });
+            .HasKey(m => new { m.OrganizationUuid, m.Provider });
+
+        builder.Entity<OrganizationPaymentMethod>()
+            .HasOne(m => m.Organization)
+            .WithMany()
+            .HasForeignKey(m => m.OrganizationUuid)
+            .HasPrincipalKey(o => o.Uuid)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<OrganizationPaymentMethod>()
+            .HasOne(m => m.PaymentMethod)
+            .WithMany()
+            .HasForeignKey(m => m.Provider);
 
         builder.Entity<OrganizationPaymentMethod>()
             .HasIndex(m => m.Uuid)

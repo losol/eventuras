@@ -67,13 +67,13 @@ public class DbInitializer : IDbInitializer
         }
 
         // Every organization offers its own copy of the payment methods.
-        var organizationIds = await _db.Organizations
-            .Where(o => !_db.OrganizationPaymentMethods.Any(m => m.OrganizationId == o.OrganizationId))
-            .Select(o => o.OrganizationId)
+        var organizationUuids = await _db.Organizations
+            .Where(o => !_db.OrganizationPaymentMethods.Any(m => m.OrganizationUuid == o.Uuid))
+            .Select(o => o.Uuid)
             .ToListAsync();
-        foreach (var organizationId in organizationIds)
+        foreach (var organizationUuid in organizationUuids)
         {
-            await OrganizationPaymentMethodDefaults.AddMissingAsync(_db, organizationId);
+            await OrganizationPaymentMethodDefaults.AddMissingAsync(_db, organizationUuid);
         }
 
         await _db.SaveChangesAsync();

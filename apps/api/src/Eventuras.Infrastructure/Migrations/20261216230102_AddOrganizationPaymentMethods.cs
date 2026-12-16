@@ -15,7 +15,7 @@ namespace Eventuras.Infrastructure.Migrations
                 name: "OrganizationPaymentMethods",
                 columns: table => new
                 {
-                    OrganizationId = table.Column<int>(type: "integer", nullable: false),
+                    OrganizationUuid = table.Column<Guid>(type: "uuid", nullable: false),
                     Provider = table.Column<int>(type: "integer", nullable: false),
                     Uuid = table.Column<Guid>(type: "uuid", nullable: false),
                     Active = table.Column<bool>(type: "boolean", nullable: false),
@@ -24,12 +24,12 @@ namespace Eventuras.Infrastructure.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_OrganizationPaymentMethods", x => new { x.OrganizationId, x.Provider });
+                    table.PrimaryKey("PK_OrganizationPaymentMethods", x => new { x.OrganizationUuid, x.Provider });
                     table.ForeignKey(
-                        name: "FK_OrganizationPaymentMethods_Organizations_OrganizationId",
-                        column: x => x.OrganizationId,
+                        name: "FK_OrganizationPaymentMethods_Organizations_OrganizationUuid",
+                        column: x => x.OrganizationUuid,
                         principalTable: "Organizations",
-                        principalColumn: "OrganizationId",
+                        principalColumn: "Uuid",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_OrganizationPaymentMethods_PaymentMethods_Provider",
@@ -54,8 +54,8 @@ namespace Eventuras.Infrastructure.Migrations
             migrationBuilder.Sql("""
                 ALTER TABLE "OrganizationPaymentMethods" ALTER COLUMN "Uuid" SET DEFAULT uuidv7();
 
-                INSERT INTO "OrganizationPaymentMethods" ("OrganizationId", "Provider", "Active", "AdminOnly", "IsDefault")
-                SELECT o."OrganizationId", p."Provider", p."Active", p."AdminOnly", p."IsDefault"
+                INSERT INTO "OrganizationPaymentMethods" ("OrganizationUuid", "Provider", "Active", "AdminOnly", "IsDefault")
+                SELECT o."Uuid", p."Provider", p."Active", p."AdminOnly", p."IsDefault"
                 FROM "Organizations" o
                 CROSS JOIN "PaymentMethods" p
                 ON CONFLICT DO NOTHING;

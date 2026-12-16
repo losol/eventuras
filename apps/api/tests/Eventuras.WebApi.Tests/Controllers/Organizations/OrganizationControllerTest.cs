@@ -177,13 +177,13 @@ public class OrganizationControllerTest : IClassFixture<CustomWebApiApplicationF
 
         var org = await scope.Db.Organizations.AsNoTracking().SingleAsync(o => o.Name == "org with methods");
         var method = await scope.Db.OrganizationPaymentMethods.AsNoTracking()
-            .SingleAsync(m => m.OrganizationId == org.OrganizationId &&
+            .SingleAsync(m => m.OrganizationUuid == org.Uuid &&
                               m.Provider == PaymentMethod.PaymentProvider.VippsDirect);
         Assert.Equal(global!.Active, method.Active);
         Assert.Equal(global.AdminOnly, method.AdminOnly);
 
         scope.Db.OrganizationPaymentMethods.RemoveRange(
-            scope.Db.OrganizationPaymentMethods.Where(m => m.OrganizationId == org.OrganizationId));
+            scope.Db.OrganizationPaymentMethods.Where(m => m.OrganizationUuid == org.Uuid));
         scope.Db.Organizations.Remove(await scope.Db.Organizations.SingleAsync(o => o.OrganizationId == org.OrganizationId));
         if (added)
         {
