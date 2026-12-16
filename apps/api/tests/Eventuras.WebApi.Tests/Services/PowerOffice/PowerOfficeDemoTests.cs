@@ -127,15 +127,16 @@ public class PowerOfficeDemoTests
         var preview = await service.PreviewCustomerAsync(Invoice(name, email, "Bryggen 2"));
         var address = Assert.Single(preview.Changes);
         Assert.Equal(CustomerField.Address, address.Field);
-        Assert.True(address.Applied);
+        Assert.False(address.Applied);
 
-        // Choosing no fields keeps the customer as it is.
-        await service.CreateInvoiceAsync(Invoice(name, email, "Bryggen 2", update: new HashSet<CustomerField>()));
+        // By default nothing is overwritten.
+        await service.CreateInvoiceAsync(Invoice(name, email, "Bryggen 2"));
         await WaitForReplicaAsync();
         Assert.Single((await service.PreviewCustomerAsync(Invoice(name, email, "Bryggen 2"))).Changes);
 
-        // The default rules overwrite a person's address.
-        var updated = await service.CreateInvoiceAsync(Invoice(name, email, "Bryggen 2"));
+        // Choosing the address overwrites it.
+        var updated = await service.CreateInvoiceAsync(Invoice(name, email, "Bryggen 2",
+            update: new HashSet<CustomerField> { CustomerField.Address }));
         await WaitForReplicaAsync();
         Assert.Contains(updated.CustomerSync.Changes, c => c.Field == CustomerField.Address && c.Applied);
         Assert.Empty((await service.PreviewCustomerAsync(Invoice(name, email, "Bryggen 2"))).Changes);

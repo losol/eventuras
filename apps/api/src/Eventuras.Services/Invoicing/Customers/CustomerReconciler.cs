@@ -21,12 +21,10 @@ public sealed record CustomerSyncPolicy(
     IReadOnlySet<CustomerField> OverwriteForOrganizations)
 {
     /// <summary>
-    ///     A person is the source of their own details. An organization's customer card
-    ///     serves every invoice to it, so one registration must not redirect them.
+    ///     Fills empty fields and overwrites nothing: changing a customer in the accounting
+    ///     system is for the person invoicing to choose.
     /// </summary>
-    public static CustomerSyncPolicy Default { get; } = new(
-        new HashSet<CustomerField> { CustomerField.Name, CustomerField.Email, CustomerField.Address },
-        new HashSet<CustomerField>());
+    public static CustomerSyncPolicy Default { get; } = Overwrite([]);
 
     /// <summary>The fields someone chose to overwrite, whoever the payer is.</summary>
     public static CustomerSyncPolicy Overwrite(IEnumerable<CustomerField> fields)
