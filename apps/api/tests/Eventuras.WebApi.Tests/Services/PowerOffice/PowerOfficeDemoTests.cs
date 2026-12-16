@@ -203,6 +203,23 @@ public class PowerOfficeDemoTests
         Assert.Equal(PowerOfficeInvoiceDeliveryType.PdfByEmail, customer.InvoiceDeliveryType);
     }
 
+    [Fact]
+    public async Task Should_Fall_Back_To_Email_For_An_Organization_Not_Registered_For_Ehf_In_The_Demo_Client()
+    {
+        var client = CreateClient();
+        var service = CreateService();
+        var vatNumber = RandomOrganizationNumber();
+
+        var created = await service.CreateInvoiceAsync(Invoice($"Test Firma {vatNumber} AS", "faktura@example.com",
+            "Storgata 1", vatNumber));
+        await WaitForReplicaAsync();
+
+        Assert.Equal(InvoiceFeedbackCodes.DeliveryFallback, Assert.Single(created.Feedback).Code);
+        var customer = Assert.Single(await client.GetCustomersByOrganizationNumberAsync(vatNumber));
+        Assert.Equal(PowerOfficeInvoiceDeliveryType.PdfByEmail, customer.InvoiceDeliveryType);
+        Assert.False(string.IsNullOrEmpty(created.InvoiceId));
+    }
+
     // PowerOffice only accepts EHF for numbers registered in ELMA, so this uses a real receiver.
     // The customer persists between runs; assert on delivery and the order, not on creation.
     [Fact]

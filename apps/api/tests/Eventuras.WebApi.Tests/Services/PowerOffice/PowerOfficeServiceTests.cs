@@ -129,4 +129,41 @@ public class PowerOfficeServiceTests
 
         Assert.Contains("Invalid organization number", ex.Message);
     }
+
+    [Fact]
+    public async Task Should_Report_A_Delivery_Fallback_When_Ehf_Is_Rejected()
+    {
+        var handler = new FakePowerOfficeHandler()
+            .Respond(_ => new HttpResponseMessage(HttpStatusCode.NoContent))
+            .Respond(HttpStatusCode.BadRequest, """{"Title":"Aggregated (multiple) Validation Exception","Detail":"The provided organization no. 974760673 is not registered for EHF.","Status":400}""")
+            .Respond(HttpStatusCode.Created,
+                """{"Id":11,"Number":10001,"Name":"Firma AS","OrganizationNumber":"974760673","InvoiceDeliveryType":"PdfByEmail"}""")
+            .Respond(HttpStatusCode.OK, """[{"Id":1,"Code":"KURS","Name":"Kurs"}]""")
+            .Respond(HttpStatusCode.OK, """[{"Id":2,"Code":"MAT","Name":"Lunsj"}]""")
+            .Respond(HttpStatusCode.Created,
+                """{"Id":"0193f5a2-7b1c-7000-8000-000000000001","SalesOrderNo":5,"CustomerNo":10001}""");
+
+        var result = await Service(handler).CreateInvoiceAsync(Invoice());
+
+        var feedback = Assert.Single(result.Feedback);
+        Assert.Equal(InvoiceFeedbackCodes.DeliveryFallback, feedback.Code);
+        Assert.Equal(InvoiceFeedbackSeverity.Warning, feedback.Severity);
+        Assert.Contains("974760673", feedback.Message);
+        Assert.Equal("0193f5a2-7b1c-7000-8000-000000000001", result.InvoiceId);
+    }
+
+    [Fact]
+    public async Task Should_Report_No_Feedback_When_Ehf_Is_Accepted()
+    {
+        var handler = new FakePowerOfficeHandler()
+            .Respond(HttpStatusCode.OK,
+                """[{"Id":11,"Number":10001,"Name":"Firma AS","OrganizationNumber":"974760673","InvoiceEmailAddress":"faktura@firma.example","InvoiceDeliveryType":"EHF"}]""")
+            .Respond(HttpStatusCode.OK, """[{"Id":1,"Code":"KURS","Name":"Kurs"}]""")
+            .Respond(HttpStatusCode.OK, """[{"Id":2,"Code":"MAT","Name":"Lunsj"}]""")
+            .Respond(HttpStatusCode.Created, """{"Id":"0193f5a2-7b1c-7000-8000-000000000001","SalesOrderNo":5}""");
+
+        var result = await Service(handler).CreateInvoiceAsync(Invoice());
+
+        Assert.Empty(result.Feedback);
+    }
 }

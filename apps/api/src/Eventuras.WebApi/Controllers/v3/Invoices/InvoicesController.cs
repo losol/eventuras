@@ -77,9 +77,9 @@ public class InvoicesController : ControllerBase
             invoiceInfo.CustomerFieldsToUpdate = request.CustomerFieldsToUpdate?.ToHashSet();
             _logger.LogDebug("Invoice info generated for {OrderCount} orders", orders.Count);
 
-            var invoice = await _invoicingService.CreateInvoiceAsync(orders.ToArray(), invoiceInfo);
+            var created = await _invoicingService.CreateInvoiceAsync(orders.ToArray(), invoiceInfo);
 
-            return new InvoiceDto(invoice);
+            return new InvoiceDto(created.Invoice, created.Feedback);
         }
         catch (InvoicingException ex)
         {

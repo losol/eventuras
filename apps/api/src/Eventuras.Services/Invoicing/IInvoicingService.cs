@@ -15,7 +15,7 @@ public interface IInvoicingService
     /// <param name="orders">Array of orders (not empty).</param>
     /// <param name="info">Optional explicitly specified invoice info.</param>
     /// <exception cref="InvoicingException">Failed to create invoice.</exception>
-    Task<Invoice> CreateInvoiceAsync(Order[] orders, InvoiceInfo info = null);
+    Task<InvoiceCreated> CreateInvoiceAsync(Order[] orders, InvoiceInfo info = null);
 
     /// <summary>
     ///     What invoicing these orders would do to the payer's customer in the accounting system.

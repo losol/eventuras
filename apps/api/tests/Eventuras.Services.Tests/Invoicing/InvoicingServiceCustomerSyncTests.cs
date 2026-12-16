@@ -61,7 +61,24 @@ public class InvoicingServiceCustomerSyncTests
         Assert.DoesNotContain(events, e => e.Type.StartsWith("invoice.customer."));
     }
 
-    private static async Task<List<(string Type, string Message)>> InvoiceAsync(CustomerSyncResult? sync)
+    [Fact]
+    public async Task Should_Return_And_Record_Provider_Feedback()
+    {
+        var feedback = new InvoiceFeedback(InvoiceFeedbackCodes.DeliveryFallback, InvoiceFeedbackSeverity.Warning,
+            "Sent by email");
+
+        var (events, created) = await RunAsync(null, feedback);
+
+        Assert.Equal(feedback, Assert.Single(created.Feedback));
+        var recorded = Assert.Single(events, e => e.Type == "invoice.customer.delivery.fallback");
+        Assert.Equal("Sent by email", recorded.Message);
+    }
+
+    private static async Task<List<(string Type, string Message)>> InvoiceAsync(CustomerSyncResult? sync) =>
+        (await RunAsync(sync)).Events;
+
+    private static async Task<(List<(string Type, string Message)> Events, InvoiceCreated Created)> RunAsync(
+        CustomerSyncResult? sync, params InvoiceFeedback[] feedback)
     {
         var events = new List<(string Type, string Message)>();
         var businessEvents = new Mock<IBusinessEventService>();
@@ -74,7 +91,12 @@ public class InvoicingServiceCustomerSyncTests
         var provider = new Mock<IInvoicingProvider>();
         provider.Setup(p => p.AcceptPaymentProvider(It.IsAny<PaymentMethod.PaymentProvider>())).Returns(true);
         provider.Setup(p => p.CreateInvoiceAsync(It.IsAny<InvoiceInfo>()))
-            .ReturnsAsync(new InvoiceResult("INV-1") { CustomerSync = sync! });
+            .ReturnsAsync(() =>
+            {
+                var result = new InvoiceResult("INV-1") { CustomerSync = sync! };
+                result.Feedback.AddRange(feedback);
+                return result;
+            });
 
         await using var db = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
@@ -97,9 +119,9 @@ public class InvoicingServiceCustomerSyncTests
         db.Orders.Add(order);
         await db.SaveChangesAsync();
 
-        await service.CreateInvoiceAsync([order],
+        var created = await service.CreateInvoiceAsync([order],
             new InvoiceInfo { PaymentMethod = PaymentMethod.PaymentProvider.PowerOfficeEHFInvoice });
 
-        return events;
+        return (events, created);
     }
 }

@@ -108,4 +108,65 @@ public class PowerOfficeCustomerStoreTests
             requests[1].Body);
         Assert.Equal("Storgata 1", updated.Details.Address.Line1);
     }
+
+    private static CustomerDetails Organization(string email = "faktura@firma.example") =>
+        new("Firma AS", email, "974760673", new CustomerAddress(null, null, null, null), InvoiceDelivery.Ehf);
+
+    [Fact]
+    public async Task Should_Create_With_Email_Delivery_When_Ehf_Is_Rejected()
+    {
+        var handler = new FakePowerOfficeHandler()
+            .Respond(HttpStatusCode.BadRequest, """{"Title":"Aggregated (multiple) Validation Exception","Detail":"The provided organization no. 974760673 is not registered for EHF.","Status":400}""")
+            .Respond(HttpStatusCode.Created,
+                """{"Id":11,"Number":10001,"Name":"Firma AS","OrganizationNumber":"974760673","InvoiceDeliveryType":"PdfByEmail"}""");
+        var store = new PowerOfficeCustomerStore(FakePowerOffice.Client(handler));
+
+        var created = await store.CreateAsync(Organization());
+
+        Assert.True(store.EhfRejected);
+        var requests = handler.ApiRequests.ToList();
+        using (var first = JsonDocument.Parse(requests[0].Body!))
+        {
+            Assert.Equal("EHF", first.RootElement.GetProperty("InvoiceDeliveryType").GetString());
+        }
+
+        using var second = JsonDocument.Parse(requests[1].Body!);
+        Assert.Equal("PdfByEmail", second.RootElement.GetProperty("InvoiceDeliveryType").GetString());
+        Assert.Equal(InvoiceDelivery.Email, created.Details.Delivery);
+    }
+
+    [Fact]
+    public async Task Should_Keep_Email_Delivery_And_Apply_Other_Changes_When_Ehf_Is_Rejected()
+    {
+        var handler = new FakePowerOfficeHandler()
+            .Respond(HttpStatusCode.OK,
+                """[{"Id":11,"Number":10001,"Name":"Firma AS","OrganizationNumber":"974760673","EmailAddress":"gammel@firma.example","InvoiceEmailAddress":"gammel@firma.example","InvoiceDeliveryType":"PdfByEmail"}]""")
+            .Respond(HttpStatusCode.BadRequest, """{"Title":"Aggregated (multiple) Validation Exception","Detail":"The provided organization no. 974760673 is not registered for EHF.","Status":400}""")
+            .Respond(HttpStatusCode.OK,
+                """{"Id":11,"Number":10001,"Name":"Firma AS","OrganizationNumber":"974760673","EmailAddress":"faktura@firma.example","InvoiceDeliveryType":"PdfByEmail"}""");
+        var store = new PowerOfficeCustomerStore(FakePowerOffice.Client(handler));
+
+        var updated = await store.UpdateAsync(
+            new AccountingCustomer("10001", Organization("gammel@firma.example") with { Delivery = InvoiceDelivery.Email }),
+            Organization());
+
+        Assert.True(store.EhfRejected);
+        var requests = handler.ApiRequests.ToList();
+        Assert.Contains("/InvoiceDeliveryType", requests[1].Body);
+        Assert.DoesNotContain("/InvoiceDeliveryType", requests[2].Body);
+        Assert.Contains("/EmailAddress", requests[2].Body);
+        Assert.Equal(InvoiceDelivery.Email, updated.Details.Delivery);
+    }
+
+    [Fact]
+    public async Task Should_Not_Retry_Other_Validation_Errors()
+    {
+        var handler = new FakePowerOfficeHandler().Respond(HttpStatusCode.BadRequest,
+            """{"Title":"One or more validation errors occurred.","errors":{"OrganizationNumber":["Invalid organization number"]}}""");
+        var store = new PowerOfficeCustomerStore(FakePowerOffice.Client(handler));
+
+        await Assert.ThrowsAsync<PowerOfficeApiException>(() => store.CreateAsync(Organization()));
+        Assert.Single(handler.ApiRequests);
+        Assert.False(store.EhfRejected);
+    }
 }

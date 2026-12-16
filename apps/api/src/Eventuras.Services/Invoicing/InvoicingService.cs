@@ -45,7 +45,7 @@ internal class InvoicingService : IInvoicingService
         _db = db ?? throw new ArgumentNullException(nameof(db));
     }
 
-    public async Task<Invoice> CreateInvoiceAsync(Order[] orders, InvoiceInfo info)
+    public async Task<InvoiceCreated> CreateInvoiceAsync(Order[] orders, InvoiceInfo info)
     {
         orders.Check();
 
@@ -66,6 +66,7 @@ internal class InvoicingService : IInvoicingService
             .AcceptPaymentProvider(info.PaymentMethod));
 
         CustomerSyncResult customerSync = null;
+        IReadOnlyList<InvoiceFeedback> feedback = [];
         if (provider == null)
         {
             _logger.LogWarning("No invoicing provider found for payment method {PaymentMethod}", info.PaymentMethod);
@@ -75,6 +76,7 @@ internal class InvoicingService : IInvoicingService
             var result = await provider.CreateInvoiceAsync(info);
             invoice.ExternalInvoiceId = result.InvoiceId;
             customerSync = result.CustomerSync;
+            feedback = result.Feedback;
         }
 
         // All orders in a single invoice share the same tenant. Derive from
@@ -96,12 +98,18 @@ internal class InvoicingService : IInvoicingService
                 organizationUuid: organizationUuid,
                 actorUserUuid: actorUserUuid);
             AddCustomerSyncEvents(order, customerSync, organizationUuid, actorUserUuid);
+            foreach (var item in feedback)
+            {
+                _businessEventService.AddEvent(BusinessEventSubjects.ForOrder(order.Uuid), $"invoice.{item.Code}",
+                    item.Message, organizationUuid: organizationUuid, actorUserUuid: actorUserUuid);
+            }
+
             _db.Orders.Update(order);
         }
 
         _db.Invoices.Add(invoice);
         await _db.SaveChangesAsync();
-        return invoice;
+        return new InvoiceCreated(invoice, feedback);
     }
 
     public async Task<CustomerPreview> PreviewCustomerAsync(Order[] orders, InvoiceInfo info = null)

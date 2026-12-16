@@ -59,9 +59,18 @@ public class PowerOfficeService : IInvoicingProvider
         var client = await GetClientAsync();
 
         var result = new InvoiceResult();
-        var sync = await CustomerSynchronizer.SyncAsync(
-            new PowerOfficeCustomerStore(client), CustomerDetails.FromInvoice(info), PolicyFor(info));
+        var store = new PowerOfficeCustomerStore(client);
+        var sync = await CustomerSynchronizer.SyncAsync(store, CustomerDetails.FromInvoice(info), PolicyFor(info));
         result.CustomerSync = sync;
+        if (store.EhfRejected)
+        {
+            result.Feedback.Add(new InvoiceFeedback(InvoiceFeedbackCodes.DeliveryFallback,
+                InvoiceFeedbackSeverity.Warning,
+                $"Organization number {info.CustomerVatNumber} is not registered for EHF, " +
+                "so the invoice is sent as PDF by email."));
+            _logger.LogWarning("PowerOffice customer {CustomerNo} is not registered for EHF; using email",
+                sync.Customer.Id);
+        }
         _logger.LogInformation(
             "PowerOffice customer {CustomerNo}: created {Created}, differing fields {Fields}",
             sync.Customer.Id, sync.Created, string.Join(", ", sync.Changes.Select(c => c.Field)));

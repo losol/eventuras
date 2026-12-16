@@ -352,7 +352,24 @@ export type InvoiceDto = {
     externalInvoiceId?: string;
     paid?: boolean;
     orderIds?: Array<number>;
+    /**
+     * What the accounting system reported when the invoice was created, such as a delivery fallback.
+     */
+    feedback?: Array<InvoiceFeedbackDto>;
 };
+
+export type InvoiceFeedbackDto = {
+    /**
+     * Stable code to switch on, e.g. `customer.delivery.fallback`.
+     */
+    code: string;
+    severity: InvoiceFeedbackSeverity;
+    message: string;
+};
+
+export const InvoiceFeedbackSeverity = { INFO: 'Info', WARNING: 'Warning' } as const;
+
+export type InvoiceFeedbackSeverity = typeof InvoiceFeedbackSeverity[keyof typeof InvoiceFeedbackSeverity];
 
 /**
  * The payer's customer in the accounting system, as invoicing would find it.

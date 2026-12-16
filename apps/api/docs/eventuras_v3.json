@@ -6780,8 +6780,41 @@
               "type": "integer",
               "format": "int32"
             }
+          },
+          "feedback": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceFeedbackDto"
+            },
+            "description": "What the accounting system reported when the invoice was created, such as a delivery fallback."
           }
         }
+      },
+      "InvoiceFeedbackDto": {
+        "required": [
+          "code",
+          "severity",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Stable code to switch on, e.g. `customer.delivery.fallback`."
+          },
+          "severity": {
+            "$ref": "#/components/schemas/InvoiceFeedbackSeverity"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "InvoiceFeedbackSeverity": {
+        "enum": [
+          "Info",
+          "Warning"
+        ]
       },
       "InvoicePreviewDto": {
         "type": "object",

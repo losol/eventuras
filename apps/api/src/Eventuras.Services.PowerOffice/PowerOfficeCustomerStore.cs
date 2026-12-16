@@ -1,6 +1,8 @@
 #nullable enable annotations
+using System;
 using System.Globalization;
 using System.Linq;
+using System.Net;
 using System.Threading.Tasks;
 using Eventuras.Services.Invoicing;
 using Eventuras.Services.Invoicing.Customers;
@@ -10,6 +12,9 @@ namespace Eventuras.Services.PowerOffice;
 /// <summary>PowerOffice customers behind the generic customer store, keyed by customer number.</summary>
 internal sealed class PowerOfficeCustomerStore(PowerOfficeClient client) : IAccountingCustomerStore
 {
+    /// <summary>EHF was asked for, but PowerOffice refused it, so the customer kept or got email delivery.</summary>
+    public bool EhfRejected { get; private set; }
+
     public async Task<AccountingCustomer?> FindAsync(CustomerDetails payer)
     {
         // An organization payer is matched on its organization number only. Falling back
@@ -30,8 +35,21 @@ internal sealed class PowerOfficeCustomerStore(PowerOfficeClient client) : IAcco
         return customer == null ? null : ToAccounting(customer);
     }
 
-    public async Task<AccountingCustomer> CreateAsync(CustomerDetails payer) =>
-        ToAccounting(await client.CreateCustomerAsync(PowerOfficeCustomerMapper.CreateCustomer(payer)));
+    public async Task<AccountingCustomer> CreateAsync(CustomerDetails payer)
+    {
+        var customer = PowerOfficeCustomerMapper.CreateCustomer(payer);
+        try
+        {
+            return ToAccounting(await client.CreateCustomerAsync(customer));
+        }
+        catch (PowerOfficeApiException ex) when (IsEhfRejection(ex)
+                                                 && customer.InvoiceDeliveryType == PowerOfficeInvoiceDeliveryType.EHF)
+        {
+            EhfRejected = true;
+            customer.InvoiceDeliveryType = PowerOfficeInvoiceDeliveryType.PdfByEmail;
+            return ToAccounting(await client.CreateCustomerAsync(customer));
+        }
+    }
 
     public async Task<AccountingCustomer> UpdateAsync(AccountingCustomer customer, CustomerDetails updated)
     {
@@ -46,8 +64,25 @@ internal sealed class PowerOfficeCustomerStore(PowerOfficeClient client) : IAcco
         }
 
         var id = existing.Id ?? throw new InvoicingException("PowerOffice returned a customer without an id.");
-        return ToAccounting(await client.PatchCustomerAsync(id, operations));
+        try
+        {
+            return ToAccounting(await client.PatchCustomerAsync(id, operations));
+        }
+        catch (PowerOfficeApiException ex) when (IsEhfRejection(ex)
+                                                 && operations.Any(o => o.Path == DeliveryTypePath))
+        {
+            EhfRejected = true;
+            var rest = operations.Where(o => o.Path != DeliveryTypePath).ToList();
+            return rest.Count == 0 ? ToAccounting(existing) : ToAccounting(await client.PatchCustomerAsync(id, rest));
+        }
     }
+
+    private const string DeliveryTypePath = "/InvoiceDeliveryType";
+
+    // v2 accepts EHF only for organization numbers registered in ELMA.
+    private static bool IsEhfRejection(PowerOfficeApiException ex) =>
+        ex.StatusCode == HttpStatusCode.BadRequest
+        && ex.Message.Contains("not registered for EHF", StringComparison.OrdinalIgnoreCase);
 
     private static AccountingCustomer ToAccounting(PowerOfficeCustomer customer) =>
         new(customer.Number?.ToString(CultureInfo.InvariantCulture)
