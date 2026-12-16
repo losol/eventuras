@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -24,11 +25,16 @@ namespace Eventuras.WebApi.Tests.Services.PowerOffice;
 /// </summary>
 public class PowerOfficeDemoTests
 {
-    private static readonly string? AppKey = Environment.GetEnvironmentVariable("PowerOffice__ApplicationKey");
-    private static readonly string? ClientKey = Environment.GetEnvironmentVariable("PowerOffice__ClientKey");
+    private static readonly string? AppKey = Key("PowerOffice__ApplicationKey");
+    private static readonly string? ClientKey = Key("PowerOffice__ClientKey");
+    private static readonly string? SubscriptionKey = Key("PowerOffice__SubscriptionKey");
 
-    private static readonly string? SubscriptionKey =
-        Environment.GetEnvironmentVariable("PowerOffice__SubscriptionKey");
+    // Matches names case-insensitively, like .NET configuration does.
+    private static string? Key(string name) =>
+        Environment.GetEnvironmentVariables().Cast<DictionaryEntry>()
+            .Where(e => string.Equals((string)e.Key, name, StringComparison.OrdinalIgnoreCase))
+            .Select(e => (string?)e.Value)
+            .FirstOrDefault();
 
     private static PowerOfficeService CreateService()
     {
