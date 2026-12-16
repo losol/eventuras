@@ -72,15 +72,20 @@ export const OrderActionsMenu = ({ order }: OrderActionsMenuProps) => {
   useEffect(() => {
     if (!invoiceDrawerOpen || !shouldShowInvoiceButton || !order.orderId) return;
     let cancelled = false;
-    previewInvoice(order.orderId).then(result => {
-      if (cancelled) return;
-      if (!result.success) {
-        toast.error(result.error.message);
-        return;
-      }
-      setPreview(result.data);
-      setChoices(defaultChoices(result.data.fields ?? []));
-    });
+    previewInvoice(order.orderId)
+      .then(result => {
+        if (cancelled) return;
+        if (!result.success) {
+          toast.error(result.error.message);
+          return;
+        }
+        setPreview(result.data);
+        setChoices(defaultChoices(result.data.fields ?? []));
+      })
+      .catch(error => {
+        logger.error({ error, orderId: order.orderId }, 'Failed to preview invoice');
+        if (!cancelled) toast.error('Could not check the customer. Please try again.');
+      });
     return () => {
       cancelled = true;
     };
