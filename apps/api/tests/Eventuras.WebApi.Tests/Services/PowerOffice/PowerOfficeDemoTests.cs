@@ -96,6 +96,7 @@ public class PowerOfficeDemoTests
         Assert.False((await service.PreviewCustomerAsync(Invoice(name, email, "Storgata 1"))).Exists);
 
         var created = await service.CreateInvoiceAsync(Invoice(name, email, "Storgata 1"));
+        await WaitForReplicaAsync();
         Assert.True(created.CustomerSync.Created);
         Assert.False(string.IsNullOrEmpty(created.InvoiceId));
 
@@ -106,10 +107,12 @@ public class PowerOfficeDemoTests
 
         // Choosing no fields keeps the customer as it is.
         await service.CreateInvoiceAsync(Invoice(name, email, "Bryggen 2", update: new HashSet<CustomerField>()));
+        await WaitForReplicaAsync();
         Assert.Single((await service.PreviewCustomerAsync(Invoice(name, email, "Bryggen 2"))).Changes);
 
         // The default rules overwrite a person's address.
         var updated = await service.CreateInvoiceAsync(Invoice(name, email, "Bryggen 2"));
+        await WaitForReplicaAsync();
         Assert.Contains(updated.CustomerSync.Changes, c => c.Field == CustomerField.Address && c.Applied);
         Assert.Empty((await service.PreviewCustomerAsync(Invoice(name, email, "Bryggen 2"))).Changes);
     }
@@ -122,6 +125,7 @@ public class PowerOfficeDemoTests
         var name = $"Test Firma {vatNumber} AS";
 
         await service.CreateInvoiceAsync(Invoice(name, "faktura@example.com", "Storgata 1", vatNumber));
+        await WaitForReplicaAsync();
 
         var preview = await service.PreviewCustomerAsync(
             Invoice(name, "annen@example.com", "Bryggen 2", vatNumber));
@@ -130,10 +134,14 @@ public class PowerOfficeDemoTests
 
         await service.CreateInvoiceAsync(Invoice(name, "annen@example.com", "Bryggen 2", vatNumber,
             new HashSet<CustomerField> { CustomerField.Address }));
+        await WaitForReplicaAsync();
 
         var after = await service.PreviewCustomerAsync(Invoice(name, "annen@example.com", "Bryggen 2", vatNumber));
         Assert.Equal([CustomerField.Email], after.Changes.Select(c => c.Field));
     }
+
+    // v2 reads come from a replica; PowerOffice advises waiting 1-2 s after a write.
+    private static Task WaitForReplicaAsync() => Task.Delay(TimeSpan.FromSeconds(2));
 
     // A nine-digit number with a valid MOD11 check digit, starting with 8 or 9 like real ones.
     private static string RandomOrganizationNumber()

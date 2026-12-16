@@ -7,13 +7,6 @@ using System.Threading.Tasks;
 using Eventuras.Services.Invoicing;
 using Eventuras.Services.Invoicing.Customers;
 using Eventuras.Services.Organizations.Settings;
-using GoApi;
-using GoApi.Common;
-using GoApi.Core;
-using GoApi.Core.Global;
-using GoApi.Invoices;
-using GoApi.Party;
-using GoApi.Products;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using static Eventuras.Domain.PaymentMethod;
@@ -27,7 +20,6 @@ public class PowerOfficeService : IInvoicingProvider
     private readonly IOptions<PowerOfficeOptions> _options;
     private readonly IOrganizationSettingsAccessorService _organizationSettingsAccessorService;
     private readonly PowerOfficeTokenCache _tokens;
-    private Go _api;
 
     public PowerOfficeService(
         IOptions<PowerOfficeOptions> options,
@@ -36,17 +28,13 @@ public class PowerOfficeService : IInvoicingProvider
         IHttpClientFactory httpClientFactory,
         PowerOfficeTokenCache tokens)
     {
+        _options = options ?? throw new ArgumentNullException(nameof(options));
+        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        _organizationSettingsAccessorService = organizationSettingsAccessorService ??
+                                               throw new ArgumentNullException(
+                                                   nameof(organizationSettingsAccessorService));
         _httpClientFactory = httpClientFactory ?? throw new ArgumentNullException(nameof(httpClientFactory));
         _tokens = tokens ?? throw new ArgumentNullException(nameof(tokens));
-
-        _logger = logger ?? throw
-            new ArgumentNullException(nameof(logger));
-
-        _organizationSettingsAccessorService = organizationSettingsAccessorService ?? throw
-            new ArgumentNullException(nameof(organizationSettingsAccessorService));
-
-        _options = options ?? throw
-            new ArgumentNullException(nameof(options));
     }
 
     public bool AcceptPaymentProvider(PaymentProvider provider) =>
@@ -57,74 +45,40 @@ public class PowerOfficeService : IInvoicingProvider
     {
         try
         {
-            var api = await GetApiAsync();
-            if (api.Client == null)
-            {
-                throw new InvoicingException("Did not find PowerOffice Client");
-            }
-
-            var result = new InvoiceResult();
-            var sync = await CustomerSynchronizer.SyncAsync(
-                new PowerOfficeCustomerStore(await GetClientAsync()), CustomerDetails.FromInvoice(info), PolicyFor(info));
-            result.CustomerSync = sync;
-            _logger.LogInformation(
-                "PowerOffice customer {CustomerCode}: created {Created}, differing fields {Fields}",
-                sync.Customer.Id, sync.Created, string.Join(", ", sync.Changes.Select(c => c.Field)));
-
-            await CreateProductsIfNotExistsAsync(info);
-
-            var invoice = new OutgoingInvoice
-            {
-                Status = OutgoingInvoiceStatus.Draft,
-                OrderDate = info.OrderDate?.ToDateTimeUnspecified(),
-                ContractNo = info.OrderId,
-                // "Deres ref." on the invoice: the reference the payer gave, else their contact person.
-                CustomerReference = NullIfEmpty(info.CustomerInvoiceReference) ?? NullIfEmpty(info.CustomerContactName),
-                CustomerCode = long.Parse(sync.Customer.Id, CultureInfo.InvariantCulture)
-            };
-
-            if (!string.IsNullOrWhiteSpace(info.ProjectCode))
-            {
-                invoice.ProjectCode = info.ProjectCode;
-            }
-
-            foreach (var line in info.Lines)
-            {
-                if (line.Type == InvoiceLineType.Text)
-                {
-                    invoice.OutgoingInvoiceLines.Add(
-                        new OutgoingInvoiceLine { LineType = VoucherLineType.Text, Description = line.Description });
-                }
-                else
-                {
-                    var invoiceLine = new OutgoingInvoiceLine
-                    {
-                        LineType = VoucherLineType.Normal,
-                        ProductCode = line.ProductCode,
-                        Quantity = line.Quantity,
-                        Description = line.Description,
-                        UnitPrice = line.Price
-                    };
-                    invoice.OutgoingInvoiceLines.Add(invoiceLine);
-                }
-            }
-
-            var outgoingInvoice = await api.OutgoingInvoice.SaveAsync(invoice);
-            result.InvoiceId = outgoingInvoice.Id.ToString();
-            return result;
+            return await CreateSalesOrderAsync(info);
         }
-        catch (ApiFieldValidationException ex)
+        catch (PowerOfficeApiException ex)
         {
-            _logger.LogWarning(ex, "PowerOffice validation error");
-            throw new InvoicingException($"Invoice validation failed: {ex.Message}", ex);
+            _logger.LogWarning(ex, "PowerOffice rejected the invoice with {StatusCode}", ex.StatusCode);
+            throw;
         }
     }
 
-    public async Task<CustomerPreview> PreviewCustomerAsync(InvoiceInfo info)
+    private async Task<InvoiceResult> CreateSalesOrderAsync(InvoiceInfo info)
     {
-        return await CustomerSynchronizer.PreviewAsync(
-            new PowerOfficeCustomerStore(await GetClientAsync()), CustomerDetails.FromInvoice(info), PolicyFor(info));
+        var client = await GetClientAsync();
+
+        var result = new InvoiceResult();
+        var sync = await CustomerSynchronizer.SyncAsync(
+            new PowerOfficeCustomerStore(client), CustomerDetails.FromInvoice(info), PolicyFor(info));
+        result.CustomerSync = sync;
+        _logger.LogInformation(
+            "PowerOffice customer {CustomerNo}: created {Created}, differing fields {Fields}",
+            sync.Customer.Id, sync.Created, string.Join(", ", sync.Changes.Select(c => c.Field)));
+
+        await CreateProductsIfNotExistsAsync(client, info);
+
+        var salesOrder = await client.CreateSalesOrderAsync(PowerOfficeInvoiceMapper.CreateSalesOrder(
+            info, long.Parse(sync.Customer.Id, CultureInfo.InvariantCulture)));
+        result.InvoiceId = salesOrder.Id?.ToString()
+                           ?? throw new InvoicingException("PowerOffice returned a sales order without an id.");
+        _logger.LogInformation("PowerOffice sales order {SalesOrderNo} created as draft", salesOrder.SalesOrderNo);
+        return result;
     }
+
+    public async Task<CustomerPreview> PreviewCustomerAsync(InvoiceInfo info) =>
+        await CustomerSynchronizer.PreviewAsync(
+            new PowerOfficeCustomerStore(await GetClientAsync()), CustomerDetails.FromInvoice(info), PolicyFor(info));
 
     private static CustomerSyncPolicy PolicyFor(InvoiceInfo info) =>
         info.CustomerFieldsToUpdate == null
@@ -133,6 +87,7 @@ public class PowerOfficeService : IInvoicingProvider
 
     private async Task<PowerOfficeClient> GetClientAsync()
     {
+        // Per-organization keys from the organization settings.
         var appKey = await _organizationSettingsAccessorService
             .GetOrganizationSettingByNameAsync(PowerOfficeConstants.ApplicationKey);
         var clientKey = await _organizationSettingsAccessorService
@@ -156,46 +111,24 @@ public class PowerOfficeService : IInvoicingProvider
             new PowerOfficeCredentials(appKey.Trim(), clientKey.Trim(), subscriptionKey.Trim()));
     }
 
-    private async Task<Go> GetApiAsync()
+    // Existing products are left as they are, including their sales account.
+    private async Task CreateProductsIfNotExistsAsync(PowerOfficeClient client, InvoiceInfo info)
     {
-        // Read per-organization PowerOffice settings from database
-        var appKey = await _organizationSettingsAccessorService
-            .GetOrganizationSettingByNameAsync(PowerOfficeConstants.ApplicationKey);
+        var lines = info.Lines
+            .Where(l => l.Type == InvoiceLineType.Product && !string.IsNullOrWhiteSpace(l.ProductCode))
+            .DistinctBy(l => l.ProductCode, StringComparer.OrdinalIgnoreCase);
 
-        var clientKey = await _organizationSettingsAccessorService
-            .GetOrganizationSettingByNameAsync(PowerOfficeConstants.ClientKey);
-
-        if (string.IsNullOrWhiteSpace(appKey) || string.IsNullOrWhiteSpace(clientKey))
+        foreach (var line in lines)
         {
-            throw new InvoicingException(
-                "PowerOffice credentials not configured for this organization. " +
-                "Please configure POWER_OFFICE_APP_KEY and POWER_OFFICE_CLIENT_KEY in organization settings.");
-        }
-
-        return _api ??= await Go.CreateAsync(new AuthorizationSettings
-        {
-            ApplicationKey = appKey,
-            ClientKey = clientKey,
-            TokenStore = new BasicInMemoryTokenStore(),
-            EndPointHost = new Settings.Host(_options.Value.Mode)
-        });
-    }
-
-    private async Task CreateProductIfNotExistsAsync(InvoiceLine line)
-    {
-        var api = await GetApiAsync();
-        var exists = api.Product.Get().FirstOrDefault(p => p.Code == line.ProductCode) != null;
-        if (!exists)
-        {
-            var product = new Product
+            if (await client.FindProductByCodeAsync(line.ProductCode) != null)
             {
-                Code = line.ProductCode,
-                Name = line.Description,
-                Description = line.ProductDescription,
-                SalesPrice = line.Price,
-                SalesAccount = line.SalesAccount ?? await ResolveDefaultSalesAccountAsync()
-            };
-            await api.Product.SaveAsync(product);
+                continue;
+            }
+
+            var salesAccount = line.SalesAccount ?? await ResolveDefaultSalesAccountAsync();
+            await client.CreateProductAsync(PowerOfficeInvoiceMapper.CreateProduct(line, salesAccount));
+            _logger.LogInformation("PowerOffice product {ProductCode} created with sales account {SalesAccount}",
+                line.ProductCode, salesAccount);
         }
     }
 
@@ -219,14 +152,4 @@ public class PowerOfficeService : IInvoicingProvider
             configured, PowerOfficeConstants.DefaultSalesAccountKey, PowerOfficeConstants.FallbackSalesAccount);
         return PowerOfficeConstants.FallbackSalesAccount;
     }
-
-    private async Task CreateProductsIfNotExistsAsync(InvoiceInfo info)
-    {
-        foreach (var line in info.Lines.Where(l => l.Type == InvoiceLineType.Product))
-        {
-            await CreateProductIfNotExistsAsync(line);
-        }
-    }
-
-    private static string? NullIfEmpty(string? value) => PowerOfficeCustomerMapper.NullIfEmpty(value);
 }
