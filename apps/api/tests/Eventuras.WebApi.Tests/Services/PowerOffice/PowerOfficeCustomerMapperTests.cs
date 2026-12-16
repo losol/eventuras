@@ -103,8 +103,8 @@ public class PowerOfficeCustomerMapperTests
 
         Assert.True(customer.IsPerson);
         Assert.Null(customer.Name);
-        Assert.Equal("Kari", customer.FirstName);
-        Assert.Equal("Anne Nordmann", customer.LastName);
+        Assert.Equal("Kari Anne", customer.FirstName);
+        Assert.Equal("Nordmann", customer.LastName);
         Assert.Null(customer.OrganizationNumber);
         Assert.Null(customer.MailAddress);
         Assert.Equal(PowerOfficeInvoiceDeliveryType.PdfByEmail, customer.InvoiceDeliveryType);

@@ -169,10 +169,11 @@ public static class PowerOfficeCustomerMapper
             _ => null
         };
 
+    // Norwegian names put middle names before the surname: "Kari Anne Nordmann" is Kari Anne + Nordmann.
     private static (string First, string Last)? SplitName(string name)
     {
         var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        return parts.Length < 2 ? null : (parts[0], string.Join(' ', parts[1..]));
+        return parts.Length < 2 ? null : (string.Join(' ', parts[..^1]), parts[^1]);
     }
 
     // PowerOffice rejects empty strings in optional fields with a validation error.
