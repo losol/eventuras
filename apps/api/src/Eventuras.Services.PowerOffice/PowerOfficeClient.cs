@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -179,15 +180,11 @@ public partial class PowerOfficeClient
             var parts = new List<string>();
             foreach (var name in new[] { "Title", "Detail", "message", "error", "error_description" })
             {
-                foreach (var property in doc.RootElement.EnumerateObject())
-                {
-                    if (string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase)
-                        && property.Value.ValueKind == JsonValueKind.String
-                        && !string.IsNullOrWhiteSpace(property.Value.GetString()))
-                    {
-                        parts.Add(property.Value.GetString()!);
-                    }
-                }
+                parts.AddRange(doc.RootElement.EnumerateObject()
+                    .Where(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)
+                                && p.Value.ValueKind == JsonValueKind.String
+                                && !string.IsNullOrWhiteSpace(p.Value.GetString()))
+                    .Select(p => p.Value.GetString()!));
             }
 
             if (doc.RootElement.TryGetProperty("errors", out var errors) && errors.ValueKind == JsonValueKind.Object)
