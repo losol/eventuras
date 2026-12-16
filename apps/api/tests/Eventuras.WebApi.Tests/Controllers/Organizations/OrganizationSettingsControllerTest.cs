@@ -886,6 +886,39 @@ public class OrganizationSettingsControllerTest : IClassFixture<CustomWebApiAppl
             Assert.Equal("https://something.com", s.Value);
         });
     }
+
+    [Fact]
+    public async Task Update_Should_Store_An_Allowed_Value_Spelled_As_Registered()
+    {
+        using var scope = _factory.Services.NewTestScope();
+        using var org = await scope.CreateOrganizationAsync();
+
+        var response = await _factory.CreateClient()
+            .AuthenticatedAsSystemAdmin()
+            .PutAsync($"/v3/organizations/{org.Entity.OrganizationId}/settings",
+                new { name = OrgSettingsTestRegistryComponent.ChoiceKey, value = "demo" });
+
+        var t = await response.CheckOk().AsTokenAsync();
+        Assert.Equal("Demo", t.GetValue<string>("value"));
+        Assert.Equal(["Production", "Demo"],
+            t.GetProperty("allowedValues").EnumerateArray().Select(v => v.GetString()).ToArray());
+    }
+
+    [Fact]
+    public async Task Update_Should_Reject_A_Value_That_Is_Not_Allowed()
+    {
+        using var scope = _factory.Services.NewTestScope();
+        using var org = await scope.CreateOrganizationAsync();
+
+        var response = await _factory.CreateClient()
+            .AuthenticatedAsSystemAdmin()
+            .PutAsync($"/v3/organizations/{org.Entity.OrganizationId}/settings",
+                new { name = OrgSettingsTestRegistryComponent.ChoiceKey, value = "Prod" });
+
+        response.CheckBadRequest();
+        Assert.False(await scope.Db.OrganizationSettings.AnyAsync(x =>
+            x.Name == OrgSettingsTestRegistryComponent.ChoiceKey && x.OrganizationId == org.Entity.OrganizationId));
+    }
 }
 
 public static class OrgSettingsTestHttpClientExtensions

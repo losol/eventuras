@@ -18,7 +18,8 @@ public class OrganizationSettingsRegistry : IOrganizationSettingsRegistry
         string section,
         string description,
         OrganizationSettingType type,
-        OrganizationSettingSensitivity sensitivity = OrganizationSettingSensitivity.Internal)
+        OrganizationSettingSensitivity sensitivity = OrganizationSettingSensitivity.Internal,
+        string[] allowedValues = null)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -41,7 +42,7 @@ public class OrganizationSettingsRegistry : IOrganizationSettingsRegistry
             throw new DuplicateException($"Duplicate settings key {name} in section {section}");
         }
 
-        _entries.Add(key, new OrganizationSettingEntry(name, section, description, type, sensitivity));
+        _entries.Add(key, new OrganizationSettingEntry(name, section, description, type, sensitivity, allowedValues));
     }
 
     public void RegisterSettings<T>(string section)

@@ -26,14 +26,14 @@ Enable PowerOffice in `appsettings.json`:
 
 ### Environment
 
-`PowerOffice:Environment` (`PowerOffice__Environment`) selects the PowerOffice environment. It defaults to `Production`.
+The organization setting `POWER_OFFICE_ENVIRONMENT` selects the PowerOffice environment the organization's keys belong to. It defaults to `Production`.
 
 | Environment  | Token URL                                         | API base                                 |
 | ------------ | ------------------------------------------------- | ---------------------------------------- |
 | `Production` | `https://goapi.poweroffice.net/OAuth/Token`       | `https://goapi.poweroffice.net/v2`       |
 | `Demo`       | `https://goapi.poweroffice.net/Demo/OAuth/Token`  | `https://goapi.poweroffice.net/Demo/v2`  |
 
-Demo and production keys can't be mixed. `PowerOffice:Mode` and `PowerOffice:TokenStoreName` from the v1 SDK are no longer read.
+Demo and production keys can't be mixed. Any other value stops invoicing with an error rather than sending the keys to the wrong environment. `PowerOffice:Mode` and `PowerOffice:TokenStoreName` from the v1 SDK are no longer read.
 
 ### Organization Settings
 
@@ -41,12 +41,13 @@ PowerOffice settings are configured per organization through the organization se
 
 | Setting Name                         | Type   | Description                                                                                                            |
 | ------------------------------------ | ------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `POWER_OFFICE_ENVIRONMENT`           | String | `Production` (default) or `Demo`: the environment the keys below belong to                                             |
 | `POWER_OFFICE_APP_KEY`               | String | PowerOffice Application Key                                                                                            |
 | `POWER_OFFICE_CLIENT_KEY`            | String | PowerOffice Client Key                                                                                                 |
 | `POWER_OFFICE_SUBSCRIPTION_KEY`      | String | Product subscription key for the v2 API (sent as `Ocp-Apim-Subscription-Key`), from the PowerOffice developer portal   |
 | `POWER_OFFICE_DEFAULT_SALES_ACCOUNT` | Number | Fallback sales account (kontokode) assigned when a product is first created in PowerOffice and the product has no sales account of its own. Defaults to `3100` if unset or invalid. |
 
-**Note**: These settings are stored securely in the database per organization, not in configuration files. The three keys are secrets.
+**Note**: These settings are stored securely in the database per organization, not in configuration files. The three keys are secrets: the admin pages show whether they are set and let you replace them, never their values.
 
 The application key and client key are the OAuth client id and secret (client credentials grant). The application key must
 have v2 access in the environment you call. Tokens last 20 minutes and are cached per client until a minute before they expire.

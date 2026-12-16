@@ -94,7 +94,7 @@ public class OrganizationSettingsController : ControllerBase
             throw new NotFoundException($"Setting name {dto.Name} doesn't exist");
         }
 
-        var stored = await StoreValueAsync(organizationId, dto, settings.GetValueOrDefault(dto.Name));
+        var stored = await StoreValueAsync(organizationId, Validated(entry, dto), settings.GetValueOrDefault(dto.Name));
 
         return Ok(new OrganizationSettingDto(entry, stored));
     }
@@ -132,8 +132,10 @@ public class OrganizationSettingsController : ControllerBase
             throw new NotFoundException($"Settings {names} not registered in the system");
         }
 
+        var validated = dtos.Select(dto => Validated(entries[dto.Name], dto)).ToArray();
+
         var result = new List<OrganizationSettingDto>();
-        foreach (var dto in dtos)
+        foreach (var dto in validated)
         {
             var stored = await StoreValueAsync(organizationId, dto, settings.GetValueOrDefault(dto.Name));
             if (stored == null)
@@ -145,6 +147,26 @@ public class OrganizationSettingsController : ControllerBase
         }
 
         return Ok(result);
+    }
+
+    /// <summary>
+    ///     Checks a value against the setting's allowed values, and stores it spelled as registered.
+    ///     A blank always passes: it clears the setting.
+    /// </summary>
+    private static OrganizationSettingValueDto Validated(OrganizationSettingEntry entry, OrganizationSettingValueDto dto)
+    {
+        if (entry.AllowedValues == null || string.IsNullOrWhiteSpace(dto.Value))
+        {
+            return dto;
+        }
+
+        var match = entry.AllowedValues.FirstOrDefault(v =>
+            string.Equals(v, dto.Value.Trim(), StringComparison.OrdinalIgnoreCase));
+
+        return match == null
+            ? throw new InputException(
+                $"{entry.Name} must be one of {string.Join(", ", entry.AllowedValues)}.")
+            : new OrganizationSettingValueDto { Name = dto.Name, Value = match };
     }
 
     /// <summary>
@@ -192,6 +214,7 @@ public class OrganizationSettingDto
         Description = entry.Description;
         Type = entry.Type;
         Sensitivity = entry.Sensitivity;
+        AllowedValues = entry.AllowedValues;
         Uuid = setting?.Uuid;
         // Whitespace is what a write treats as clearing, so it does not count as set.
         IsSet = !string.IsNullOrWhiteSpace(setting?.Value);
@@ -212,6 +235,9 @@ public class OrganizationSettingDto
     public OrganizationSettingType Type { get; }
 
     public OrganizationSettingSensitivity Sensitivity { get; }
+
+    /// <summary>The only values the setting may take, or null for any.</summary>
+    public string[] AllowedValues { get; }
 
     /// <summary>Whether a value is stored, which is all a secret ever reports.</summary>
     public bool IsSet { get; }

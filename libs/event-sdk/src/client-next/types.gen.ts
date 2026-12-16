@@ -646,6 +646,10 @@ export type OrganizationSettingDto = {
     type?: OrganizationSettingType;
     sensitivity?: OrganizationSettingSensitivity;
     /**
+     * The only values the setting may take, or null for any.
+     */
+    allowedValues?: null | Array<string>;
+    /**
      * Whether a value is stored, which is all a secret ever reports.
      */
     isSet?: boolean;

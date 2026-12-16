@@ -1,5 +1,6 @@
 #nullable enable
 
+using System;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -9,7 +10,6 @@ using Eventuras.Services.Invoicing;
 using Eventuras.Services.Organizations.Settings;
 using Eventuras.Services.PowerOffice;
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 using Moq;
 using NodaTime;
 using Xunit;
@@ -20,7 +20,7 @@ namespace Eventuras.WebApi.Tests.Services.PowerOffice;
 public class PowerOfficeServiceTests
 {
     private static PowerOfficeService Service(FakePowerOfficeHandler handler, string? subscriptionKey = "sub",
-        string? defaultSalesAccount = null)
+        string? defaultSalesAccount = null, string? environment = "Demo")
     {
         var settings = new Mock<IOrganizationSettingsAccessorService>();
         settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_APP_KEY")).ReturnsAsync("app");
@@ -29,12 +29,13 @@ public class PowerOfficeServiceTests
             .ReturnsAsync(subscriptionKey!);
         settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_DEFAULT_SALES_ACCOUNT"))
             .ReturnsAsync(defaultSalesAccount!);
+        settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_ENVIRONMENT"))
+            .ReturnsAsync(environment!);
 
         var factory = new Mock<IHttpClientFactory>();
         factory.Setup(f => f.CreateClient(PowerOfficeClient.HttpClientName)).Returns(() => new HttpClient(handler));
 
         return new PowerOfficeService(
-            Options.Create(new PowerOfficeOptions { Environment = PowerOfficeEnvironment.Demo }),
             NullLogger<PowerOfficeService>.Instance,
             settings.Object,
             factory.Object,
@@ -165,5 +166,33 @@ public class PowerOfficeServiceTests
         var result = await Service(handler).CreateInvoiceAsync(Invoice());
 
         Assert.Empty(result.Feedback);
+    }
+
+    [Theory]
+    [InlineData("Demo", "/Demo/v2/")]
+    [InlineData("demo", "/Demo/v2/")]
+    [InlineData(null, "/v2/")]
+    [InlineData("Production", "/v2/")]
+    public async Task Should_Call_The_Environment_From_The_Organization_Setting(string? environment, string path)
+    {
+        var handler = new FakePowerOfficeHandler().Respond(HttpStatusCode.NoContent, "");
+
+        await Service(handler, environment: environment).PreviewCustomerAsync(Invoice());
+
+        var api = Assert.Single(handler.ApiRequests);
+        Assert.StartsWith(path, api.Uri.AbsolutePath, StringComparison.Ordinal);
+        Assert.Equal(path == "/Demo/v2/", handler.Requests.All(r => r.Uri.AbsolutePath.StartsWith("/Demo/")));
+    }
+
+    [Fact]
+    public async Task Should_Refuse_An_Unknown_Environment()
+    {
+        var handler = new FakePowerOfficeHandler();
+
+        var ex = await Assert.ThrowsAsync<InvoicingException>(() =>
+            Service(handler, environment: "Prod").PreviewCustomerAsync(Invoice()));
+
+        Assert.Contains("POWER_OFFICE_ENVIRONMENT", ex.Message);
+        Assert.Empty(handler.Requests);
     }
 }

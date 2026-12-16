@@ -12,7 +12,6 @@ using Eventuras.Services.Invoicing.Customers;
 using Eventuras.Services.Organizations.Settings;
 using Eventuras.Services.PowerOffice;
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 using Moq;
 using Xunit;
 using static Eventuras.Domain.PaymentMethod;
@@ -67,9 +66,9 @@ public class PowerOfficeDemoTests
         settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_CLIENT_KEY")).ReturnsAsync(ClientKey!);
         settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_SUBSCRIPTION_KEY"))
             .ReturnsAsync(SubscriptionKey!);
+        settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_ENVIRONMENT")).ReturnsAsync("Demo");
 
         return new PowerOfficeService(
-            Options.Create(DemoOptions),
             NullLogger<PowerOfficeService>.Instance,
             settings.Object,
             new HttpClientFactory(),

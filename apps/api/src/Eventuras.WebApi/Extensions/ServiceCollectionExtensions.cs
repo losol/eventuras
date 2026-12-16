@@ -108,7 +108,7 @@ public static class ServiceCollectionExtensions
     {
         if (features.UsePowerOffice)
         {
-            services.AddPowerOffice(config.GetSection("PowerOffice"));
+            services.AddPowerOffice();
         }
 
         if (features.UseStripeInvoice)

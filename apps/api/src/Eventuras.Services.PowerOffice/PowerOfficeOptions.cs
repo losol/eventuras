@@ -8,6 +8,7 @@ public enum PowerOfficeEnvironment
     Demo
 }
 
+/// <summary>Where the v2 API lives for one environment. The environment is an organization setting.</summary>
 public class PowerOfficeOptions
 {
     /// <summary>Which PowerOffice Go v2 environment to call. Demo keys only work against Demo.</summary>
