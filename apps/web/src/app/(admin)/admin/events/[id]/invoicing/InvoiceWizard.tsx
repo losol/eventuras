@@ -12,6 +12,7 @@ import { Stack } from '@eventuras/ratio-ui/layout/Stack';
 import { useToast } from '@eventuras/ratio-ui/toast';
 
 import { InvoicePreviewDto, OrderDto } from '@/lib/eventuras-sdk';
+import { showInvoiceFeedback } from '@/lib/invoice-feedback';
 import { getPaymentMethodLabel } from '@/lib/paymentMethod';
 
 import {
@@ -105,6 +106,7 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
       next(order, 'failed');
       return;
     }
+    showInvoiceFeedback(toast, result.data);
     next(order, 'sent');
   };
 

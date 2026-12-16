@@ -9,6 +9,7 @@ import { Logger } from '@eventuras/logger';
 import {
   CustomerField,
   getV3Orders,
+  InvoiceFeedbackDto,
   InvoicePreviewDto,
   OrderDto,
   postV3Invoices,
@@ -80,7 +81,7 @@ export async function sendInvoice(
   eventId: number,
   orderId: number,
   customerFieldsToUpdate: CustomerField[]
-): Promise<ServerActionResult<void>> {
+): Promise<ServerActionResult<InvoiceFeedbackDto[]>> {
   try {
     const response = await postV3Invoices({
       headers: { 'Eventuras-Org-Id': getOrganizationId() },
@@ -94,7 +95,7 @@ export async function sendInvoice(
 
     logger.info({ orderId, fields: customerFieldsToUpdate }, 'Invoice sent to accounting system');
     revalidatePath(`/admin/events/${eventId}`);
-    return actionSuccess(undefined, 'Invoice sent');
+    return actionSuccess(response.data.feedback ?? [], 'Invoice sent');
   } catch (error) {
     logger.error({ error, orderId }, 'Unexpected error creating invoice');
     return actionError('An unexpected error occurred');

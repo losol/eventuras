@@ -9,6 +9,7 @@ import { Logger } from '@eventuras/logger';
 import { client } from '@/lib/eventuras-client';
 import {
   getV3Orders,
+  InvoiceFeedbackDto,
   InvoiceRequestDto,
   OrderDto,
   OrderPatchDto,
@@ -136,7 +137,9 @@ export async function verifyOrderAction(orderId: number): Promise<ServerActionRe
   return patchOrder(orderId, { status: 'Verified' });
 }
 
-export async function invoiceOrderAction(orderId: number): Promise<ServerActionResult<void>> {
+export async function invoiceOrderAction(
+  orderId: number
+): Promise<ServerActionResult<InvoiceFeedbackDto[]>> {
   logger.info({ orderId }, 'Creating invoice for order...');
 
   const orgId = getOrganizationId();
@@ -155,7 +158,7 @@ export async function invoiceOrderAction(orderId: number): Promise<ServerActionR
     if (response.data) {
       logger.info({ orderId }, 'Invoice sent to accounting system successfully');
       revalidatePath('/admin/orders');
-      return actionSuccess(undefined, 'Invoice sent to accounting system');
+      return actionSuccess(response.data.feedback ?? [], 'Invoice sent to accounting system');
     }
 
     logger.error({ orderId, error: response.error }, 'Failed to create invoice');
