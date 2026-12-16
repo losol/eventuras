@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Eventuras.Domain;
 using Eventuras.Infrastructure;
+using Eventuras.Services.Organizations;
 using Microsoft.EntityFrameworkCore;
 using static Eventuras.Domain.PaymentMethod;
 
@@ -64,5 +65,17 @@ public class DbInitializer : IDbInitializer
             _db.Organizations.Add(new Organization { Name = "Eventuras", IsRoot = true });
             await _db.SaveChangesAsync();
         }
+
+        // Every organization offers its own copy of the payment methods.
+        var organizationIds = await _db.Organizations
+            .Where(o => !_db.OrganizationPaymentMethods.Any(m => m.OrganizationId == o.OrganizationId))
+            .Select(o => o.OrganizationId)
+            .ToListAsync();
+        foreach (var organizationId in organizationIds)
+        {
+            await OrganizationPaymentMethodDefaults.AddMissingAsync(_db, organizationId);
+        }
+
+        await _db.SaveChangesAsync();
     }
 }

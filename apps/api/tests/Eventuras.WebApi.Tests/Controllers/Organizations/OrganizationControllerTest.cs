@@ -1,5 +1,7 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
+using Eventuras.Domain;
 using Eventuras.TestAbstractions;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
@@ -147,6 +149,47 @@ public class OrganizationControllerTest : IClassFixture<CustomWebApiApplicationF
         token.CheckOrganization(org);
 
         scope.Db.Organizations.Remove(org);
+        await scope.Db.SaveChangesAsync();
+    }
+
+    [Fact]
+    public async Task Create_Should_Give_The_Organization_The_Global_Payment_Methods()
+    {
+        using var scope = _factory.Services.NewTestScope();
+        var global = await scope.Db.PaymentMethods.FindAsync(PaymentMethod.PaymentProvider.VippsDirect);
+        var added = global == null;
+        if (added)
+        {
+            global = new PaymentMethod
+            {
+                Provider = PaymentMethod.PaymentProvider.VippsDirect,
+                Name = "Vipps",
+                Active = true,
+                AdminOnly = true
+            };
+            scope.Db.PaymentMethods.Add(global);
+            await scope.Db.SaveChangesAsync();
+        }
+
+        var client = _factory.CreateClient().AuthenticatedAsSystemAdmin();
+        var response = await client.PostAsync("/v3/organizations", new { name = "org with methods" });
+        response.CheckOk();
+
+        var org = await scope.Db.Organizations.AsNoTracking().SingleAsync(o => o.Name == "org with methods");
+        var method = await scope.Db.OrganizationPaymentMethods.AsNoTracking()
+            .SingleAsync(m => m.OrganizationId == org.OrganizationId &&
+                              m.Provider == PaymentMethod.PaymentProvider.VippsDirect);
+        Assert.Equal(global!.Active, method.Active);
+        Assert.Equal(global.AdminOnly, method.AdminOnly);
+
+        scope.Db.OrganizationPaymentMethods.RemoveRange(
+            scope.Db.OrganizationPaymentMethods.Where(m => m.OrganizationId == org.OrganizationId));
+        scope.Db.Organizations.Remove(await scope.Db.Organizations.SingleAsync(o => o.OrganizationId == org.OrganizationId));
+        if (added)
+        {
+            scope.Db.PaymentMethods.Remove(global);
+        }
+
         await scope.Db.SaveChangesAsync();
     }
 
