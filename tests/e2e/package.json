@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@eventuras/event-sdk": "workspace:*",
-    "@eventuras/fides-auth": "1.0.0-beta.11",
+    "@eventuras/fides-auth": "1.0.0",
     "@eventuras/google-api": "workspace:*",
     "@eventuras/logger": "^0.10.0",
     "@playwright/test": "1.65.0",
@@ -29,7 +29,7 @@
   "devDependencies": {
     "@eventuras/eslint-config": "^1.0.6",
     "@eventuras/typescript-config": "^1.1.1",
-    "googleapis": "^190.0.0"
+    "googleapis": "^191.0.0"
   },
   "readme": "README.md"
 }
