@@ -37,8 +37,8 @@ public class PowerOfficeDemoTests
             .Select(e => (string?)e.Value)
             .FirstOrDefault();
 
-    // Digitaliseringsdirektoratet, a Peppol receiver registered in ELMA.
-    private const string ElmaOrganizationNumber = "991825827";
+    // losol AS, a Peppol receiver registered in ELMA.
+    private const string ElmaOrganizationNumber = "914103339";
 
     private static readonly PowerOfficeOptions DemoOptions = new() { Environment = PowerOfficeEnvironment.Demo };
 
@@ -211,7 +211,7 @@ public class PowerOfficeDemoTests
         var client = CreateClient();
         var service = CreateService();
 
-        var created = await service.CreateInvoiceAsync(Invoice("Digitaliseringsdirektoratet",
+        var created = await service.CreateInvoiceAsync(Invoice("losol AS",
             "faktura@example.com", "Storgata 1", ElmaOrganizationNumber));
         await WaitForReplicaAsync();
 
