@@ -1,5 +1,4 @@
 using System;
-using GoApi.Core.Global;
 
 namespace Eventuras.Services.PowerOffice;
 
@@ -11,11 +10,6 @@ public enum PowerOfficeEnvironment
 
 public class PowerOfficeOptions
 {
-    public string ApplicationKey { get; set; }
-    public string ClientKey { get; set; }
-    public Settings.EndPointMode Mode { get; set; }
-    public string TokenStoreName { get; set; }
-
     /// <summary>Which PowerOffice Go v2 environment to call. Demo keys only work against Demo.</summary>
     public PowerOfficeEnvironment Environment { get; set; } = PowerOfficeEnvironment.Production;
 
