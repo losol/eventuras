@@ -101,7 +101,8 @@
       "product": "Produkt",
       "quantity": "Antall",
       "amount": "Beløp",
-      "total": "Sum"
+      "total": "Sum",
+      "differsOverwrite": "Kunden i regnskapssystemet er ikke lik betaleren. Feltene under blir oppdatert når du sender. Velg «Behold» for å la et felt stå."
     }
   },
   "editEvent": {

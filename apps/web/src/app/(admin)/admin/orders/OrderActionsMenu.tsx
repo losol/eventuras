@@ -15,10 +15,10 @@ import { showInvoiceFeedback } from '@/lib/invoice-feedback';
 
 import { invoiceOrderAction, verifyOrderAction } from './actions';
 import {
-  defaultChoices,
   FieldChoices,
   fieldsToUpdate,
   needsReview,
+  overwriteAll,
 } from '../events/[id]/invoicing/customerFieldChoices';
 import { CustomerFieldReview } from '../events/[id]/invoicing/CustomerFieldReview';
 import { previewInvoice } from '../events/[id]/invoicing/invoicingActions';
@@ -68,7 +68,7 @@ export const OrderActionsMenu = ({ order }: OrderActionsMenuProps) => {
     router.refresh();
   };
 
-  // Preview the accounting customer when the drawer opens; only a field that differs needs a choice.
+  // Preview the accounting customer when the drawer opens; differing fields are preselected for update.
   useEffect(() => {
     if (!invoiceDrawerOpen || !shouldShowInvoiceButton || !order.orderId) return;
     let cancelled = false;
@@ -80,7 +80,7 @@ export const OrderActionsMenu = ({ order }: OrderActionsMenuProps) => {
           return;
         }
         setPreview(result.data);
-        setChoices(defaultChoices(result.data.fields ?? []));
+        setChoices(overwriteAll(result.data.fields ?? []));
       })
       .catch(error => {
         logger.error({ error, orderId: order.orderId }, 'Failed to preview invoice');
@@ -95,7 +95,7 @@ export const OrderActionsMenu = ({ order }: OrderActionsMenuProps) => {
     if (!p.supportsCustomers) return t('admin.economy.invoicing.noCustomers');
     if (!p.customerExists) return t('admin.economy.invoicing.newCustomer');
     return needsReview(p)
-      ? t('admin.economy.invoicing.differs')
+      ? t('admin.economy.invoicing.differsOverwrite')
       : t('admin.economy.invoicing.noDifferences');
   };
 
