@@ -39,6 +39,18 @@ public class PowerOfficeClientTests
     }
 
     [Fact]
+    public async Task Should_Read_No_Content_As_An_Empty_List()
+    {
+        var handler = new FakePowerOfficeHandler()
+            .Respond(_ => new HttpResponseMessage(HttpStatusCode.NoContent))
+            .Respond(_ => new HttpResponseMessage(HttpStatusCode.NoContent));
+        var client = FakePowerOffice.Client(handler);
+
+        Assert.Empty(await client.GetCustomersByOrganizationNumberAsync("999999999"));
+        Assert.Null(await client.FindProductByCodeAsync("NONE"));
+    }
+
+    [Fact]
     public void Should_Use_Production_Urls_By_Default()
     {
         var options = new PowerOfficeOptions();

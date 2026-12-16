@@ -50,8 +50,13 @@ public partial class PowerOfficeClient
         _delay = delay ?? Task.Delay;
     }
 
+    // v2 answers a filtered list with no matches with 204 No Content instead of [].
+    internal async Task<List<T>> GetListAsync<T>(string path, CancellationToken cancellationToken = default) =>
+        await SendAsync(HttpMethod.Get, path, cancellationToken: cancellationToken, noContent: () => new List<T>());
+
     internal async Task<T> SendAsync<T>(HttpMethod method, string path, object? body = null,
-        string contentType = "application/json", CancellationToken cancellationToken = default)
+        string contentType = "application/json", CancellationToken cancellationToken = default,
+        Func<T>? noContent = null)
     {
         var uri = new Uri(_options.ApiBaseUrl, path);
         var renewedToken = false;
@@ -81,6 +86,11 @@ public partial class PowerOfficeClient
             }
 
             await EnsureSuccessAsync(response, method, path, cancellationToken);
+            if (response.StatusCode == HttpStatusCode.NoContent && noContent != null)
+            {
+                return noContent();
+            }
+
             return await response.Content.ReadFromJsonAsync<T>(Json, cancellationToken)
                    ?? throw new PowerOfficeApiException(response.StatusCode,
                        $"PowerOffice returned an empty response to {method} {path}.");

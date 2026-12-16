@@ -14,8 +14,8 @@ public partial class PowerOfficeClient
     public async Task<PowerOfficeProduct?> FindProductByCodeAsync(string code,
         CancellationToken cancellationToken = default)
     {
-        var products = await SendAsync<List<PowerOfficeProduct>>(HttpMethod.Get,
-            $"Products?codes={Uri.EscapeDataString(code)}", cancellationToken: cancellationToken);
+        var products = await GetListAsync<PowerOfficeProduct>(
+            $"Products?codes={Uri.EscapeDataString(code)}", cancellationToken);
         return products.FirstOrDefault(p => string.Equals(p.Code, code, StringComparison.OrdinalIgnoreCase));
     }
 

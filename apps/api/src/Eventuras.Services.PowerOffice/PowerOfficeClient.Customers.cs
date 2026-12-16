@@ -13,22 +13,22 @@ public partial class PowerOfficeClient
     /// <summary>Customers with this organization number, filtered by PowerOffice.</summary>
     public Task<List<PowerOfficeCustomer>> GetCustomersByOrganizationNumberAsync(string organizationNumber,
         CancellationToken cancellationToken = default) =>
-        SendAsync<List<PowerOfficeCustomer>>(HttpMethod.Get,
+        GetListAsync<PowerOfficeCustomer>(
             $"Customers?organizationNumbers={Uri.EscapeDataString(organizationNumber)}",
-            cancellationToken: cancellationToken);
+            cancellationToken);
 
     /// <summary>Customers with this email address, filtered by PowerOffice.</summary>
     public Task<List<PowerOfficeCustomer>> GetCustomersByEmailAsync(string email,
         CancellationToken cancellationToken = default) =>
-        SendAsync<List<PowerOfficeCustomer>>(HttpMethod.Get,
+        GetListAsync<PowerOfficeCustomer>(
             $"Customers?emailAddresses={Uri.EscapeDataString(email)}",
-            cancellationToken: cancellationToken);
+            cancellationToken);
 
     public Task<List<PowerOfficeCustomer>> GetCustomersByNumberAsync(long number,
         CancellationToken cancellationToken = default) =>
-        SendAsync<List<PowerOfficeCustomer>>(HttpMethod.Get,
+        GetListAsync<PowerOfficeCustomer>(
             $"Customers?customerNos={number.ToString(CultureInfo.InvariantCulture)}",
-            cancellationToken: cancellationToken);
+            cancellationToken);
 
     public Task<PowerOfficeCustomer> CreateCustomerAsync(PowerOfficeCustomer customer,
         CancellationToken cancellationToken = default) =>
