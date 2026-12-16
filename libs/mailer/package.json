@@ -27,13 +27,13 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "nodemailer": "^10.6.1"
+    "nodemailer": "^10.6.3"
   },
   "devDependencies": {
     "@eventuras/vite-config": "^0.5.1",
     "@types/nodemailer": "^8.0.2",
     "typescript": "^6.0.2",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "vitest": "^5.1.2"
   }
 }
