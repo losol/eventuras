@@ -51,8 +51,11 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
   const [outcomes, setOutcomes] = useState<Record<number, Outcome>>({});
 
   const current = queue[index];
-  const step =
-    orders === null ? 'loading' : queue.length === 0 ? 'select' : current ? 'review' : 'done';
+  const step = (() => {
+    if (orders === null) return 'loading';
+    if (queue.length === 0) return 'select';
+    return current ? 'review' : 'done';
+  })();
 
   const open = async () => {
     setIsOpen(true);
