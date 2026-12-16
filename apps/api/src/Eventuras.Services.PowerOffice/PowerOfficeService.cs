@@ -78,7 +78,32 @@ public class PowerOfficeService : IInvoicingProvider
         result.InvoiceId = salesOrder.Id?.ToString()
                            ?? throw new InvoicingException("PowerOffice returned a sales order without an id.");
         _logger.LogInformation("PowerOffice sales order {SalesOrderNo} created as draft", salesOrder.SalesOrderNo);
+
+        await AddChangeNoteAsync(client, salesOrder.Id!.Value, info, sync, result);
         return result;
+    }
+
+    // Customers have no notes in v2, so the change is recorded on the sales order.
+    private async Task AddChangeNoteAsync(PowerOfficeClient client, Guid salesOrderId, InvoiceInfo info,
+        CustomerSyncResult sync, InvoiceResult result)
+    {
+        var note = PowerOfficeCustomerMapper.DescribeChanges(sync.Changes, info.InvoicedBy);
+        if (note == null)
+        {
+            return;
+        }
+
+        try
+        {
+            await client.AddSalesOrderNoteAsync(salesOrderId, note);
+        }
+        catch (Exception ex) when (ex is PowerOfficeApiException or HttpRequestException)
+        {
+            _logger.LogWarning(ex, "Could not add the customer change note to sales order {SalesOrderId}", salesOrderId);
+            result.Feedback.Add(new InvoiceFeedback(InvoiceFeedbackCodes.ChangeNoteFailed,
+                InvoiceFeedbackSeverity.Warning,
+                "The customer was updated, but the note about the change could not be added to the sales order."));
+        }
     }
 
     public async Task<CustomerPreview> PreviewCustomerAsync(InvoiceInfo info) =>

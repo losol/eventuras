@@ -33,6 +33,9 @@ public class InvoiceInfo
     /// </summary>
     public IReadOnlySet<CustomerField> CustomerFieldsToUpdate { get; set; }
 
+    /// <summary>Name of the person invoicing, for notes in the accounting system.</summary>
+    public string InvoicedBy { get; set; }
+
     public static InvoiceInfo CreateFromOrderList(IReadOnlyCollection<Order> orders) =>
         new()
         {

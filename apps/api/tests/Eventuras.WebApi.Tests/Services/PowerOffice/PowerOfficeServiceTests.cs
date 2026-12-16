@@ -7,6 +7,7 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Eventuras.Services.Invoicing;
+using Eventuras.Services.Invoicing.Customers;
 using Eventuras.Services.Organizations.Settings;
 using Eventuras.Services.PowerOffice;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -196,5 +197,48 @@ public class PowerOfficeServiceTests
 
         Assert.Contains("POWER_OFFICE_ENVIRONMENT", ex.Message);
         Assert.Empty(handler.Requests);
+    }
+
+    [Fact]
+    public async Task Should_Note_On_The_Sales_Order_Who_Changed_The_Customer()
+    {
+        const string customer =
+            """[{"Id":11,"Number":10001,"Name":"Firma AS","OrganizationNumber":"974760673","InvoiceDeliveryType":"EHF"}]""";
+        var handler = new FakePowerOfficeHandler()
+            .Respond(HttpStatusCode.OK, customer)
+            .Respond(HttpStatusCode.OK, customer)
+            .Respond(HttpStatusCode.OK, customer.Trim('[', ']'))
+            .Respond(HttpStatusCode.OK, """[{"Id":1,"Code":"KURS","Name":"Kurs"}]""")
+            .Respond(HttpStatusCode.OK, """[{"Id":2,"Code":"MAT","Name":"Lunsj"}]""")
+            .Respond(HttpStatusCode.Created,
+                """{"Id":"0193f5a2-7b1c-7000-8000-000000000001","SalesOrderNo":5,"CustomerNo":10001}""")
+            .Respond(HttpStatusCode.Created, """{"Id":3}""");
+
+        var info = Invoice();
+        info.InvoicedBy = "Ola Admin";
+        var result = await Service(handler).CreateInvoiceAsync(info);
+
+        Assert.Contains(result.CustomerSync.Changes, c => c.Field == CustomerField.Email && c.Applied);
+        var note = Assert.Single(handler.ApiRequests,
+            r => r.Uri.AbsolutePath.EndsWith("/SalesOrders/0193f5a2-7b1c-7000-8000-000000000001/Notes"));
+        var text = JsonDocument.Parse(note.Body!).RootElement.GetProperty("NoteText").GetString();
+        Assert.StartsWith("Kundeopplysninger oppdatert fra Eventuras av Ola Admin:", text);
+        Assert.Contains("E-post: (tom) → faktura@firma.example", text);
+    }
+
+    [Fact]
+    public async Task Should_Not_Note_Anything_When_The_Customer_Is_Unchanged()
+    {
+        var handler = new FakePowerOfficeHandler()
+            .Respond(HttpStatusCode.OK,
+                """[{"Id":11,"Number":10001,"Name":"Firma AS","OrganizationNumber":"974760673","InvoiceEmailAddress":"faktura@firma.example","InvoiceDeliveryType":"EHF"}]""")
+            .Respond(HttpStatusCode.OK, """[{"Id":1,"Code":"KURS","Name":"Kurs"}]""")
+            .Respond(HttpStatusCode.OK, """[{"Id":2,"Code":"MAT","Name":"Lunsj"}]""")
+            .Respond(HttpStatusCode.Created,
+                """{"Id":"0193f5a2-7b1c-7000-8000-000000000001","SalesOrderNo":5,"CustomerNo":10001}""");
+
+        await Service(handler).CreateInvoiceAsync(Invoice());
+
+        Assert.DoesNotContain(handler.ApiRequests, r => r.Uri.AbsolutePath.EndsWith("/Notes"));
     }
 }
