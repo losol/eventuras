@@ -109,14 +109,14 @@ importers:
         specifier: workspace:^
         version: link:../../libs/event-sdk
       '@eventuras/fides-auth':
-        specifier: 1.0.0-beta.11
-        version: 1.0.0-beta.11
+        specifier: 1.0.0
+        version: 1.0.0
       '@eventuras/fides-auth-next':
         specifier: 1.0.0-beta.10
-        version: 1.0.0-beta.10(@eventuras/fides-auth@1.0.0-beta.11)(next@16.5.0(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react@19.3.1)
+        version: 1.0.0-beta.10(@eventuras/fides-auth@1.0.0)(next@16.5.0(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react@19.3.1)
       '@eventuras/fides-auth-react':
         specifier: 1.0.0
-        version: 1.0.0(@eventuras/fides-auth@1.0.0-beta.11)(react@19.3.1)
+        version: 1.0.0(@eventuras/fides-auth@1.0.0)(react@19.3.1)
       '@eventuras/logger':
         specifier: ^0.10.0
         version: 0.10.0(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-logs@0.220.0(@opentelemetry/api@1.10.0))
@@ -171,7 +171,7 @@ importers:
     devDependencies:
       '@eventuras/eslint-config':
         specifier: ^1.0.6
-        version: 1.0.6(eslint@10.16.0(jiti@2.7.0))(turbo@2.11.13)
+        version: 1.0.6(eslint@10.16.0(jiti@2.7.0))(turbo@2.11.14)
       '@types/node':
         specifier: ^24.12.0
         version: 24.13.3
@@ -353,7 +353,7 @@ importers:
     devDependencies:
       '@eventuras/eslint-config':
         specifier: ^1.0.6
-        version: 1.0.6(eslint@10.16.0(jiti@2.7.0))(turbo@2.11.13)
+        version: 1.0.6(eslint@10.16.0(jiti@2.7.0))(turbo@2.11.14)
       '@eventuras/typescript-config':
         specifier: ^1.1.1
         version: 1.1.1
@@ -424,7 +424,7 @@ importers:
     devDependencies:
       '@eventuras/eslint-config':
         specifier: ^1.0.6
-        version: 1.0.6(eslint@10.16.0(jiti@2.7.0))(turbo@2.11.13)
+        version: 1.0.6(eslint@10.16.0(jiti@2.7.0))(turbo@2.11.14)
       '@eventuras/typescript-config':
         specifier: ^1.1.1
         version: 1.1.1
@@ -447,8 +447,8 @@ importers:
         specifier: workspace:*
         version: link:../../libs/event-sdk
       '@eventuras/fides-auth':
-        specifier: 1.0.0-beta.11
-        version: 1.0.0-beta.11
+        specifier: 1.0.0
+        version: 1.0.0
       '@eventuras/google-api':
         specifier: workspace:*
         version: link:../../libs/google-api
@@ -467,7 +467,7 @@ importers:
     devDependencies:
       '@eventuras/eslint-config':
         specifier: ^1.0.6
-        version: 1.0.6(eslint@10.16.0(jiti@2.7.0))(turbo@2.11.13)
+        version: 1.0.6(eslint@10.16.0(jiti@2.7.0))(turbo@2.11.14)
       '@eventuras/typescript-config':
         specifier: ^1.1.1
         version: 1.1.1
@@ -1209,8 +1209,8 @@ packages:
       '@eventuras/fides-auth': ^1.0.0
       react: ^19.0.0
 
-  '@eventuras/fides-auth@1.0.0-beta.11':
-    resolution: {integrity: sha512-zp156K8s9upGg/MBPZISexOVHWj8tEZkibBvDSj6tnHgVOIwxsIySqpuhSt+hDriRTBw/+/tN1zfIASTRnb2ow==}
+  '@eventuras/fides-auth@1.0.0':
+    resolution: {integrity: sha512-Kz1L13iNPhoSJtNU7fSM8DhtDgjYBz1gBb9QGH5gDKqtDgdvMYatB93dxO6R9lkx3mnp7b9UVbIP6uD3bKQSwA==}
     engines: {node: '>=22'}
 
   '@eventuras/lectio-docs-react@0.1.5':
@@ -2769,8 +2769,18 @@ packages:
     cpu: [x64]
     os: [darwin]
 
+  '@turbo/darwin-64@2.11.14':
+    resolution: {integrity: sha512-ti7YYdhZf2RemBVwDAl1fp3GfpnmSX/mT6tfMzAroFhg6r/b4fB+bTUGLCH8sHDe4Bg2uy91mM4ASsrc84NDRg==}
+    cpu: [x64]
+    os: [darwin]
+
   '@turbo/darwin-arm64@2.11.13':
     resolution: {integrity: sha512-YFJPayVNlhSPRIZSeERiZYGKKqPs6N6qGhim8J3GtBdv5ZjUNF1ixfnAAyCVTqFEnMSkn1W7F0Y07kca8EjWsg==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@turbo/darwin-arm64@2.11.14':
+    resolution: {integrity: sha512-4kT3JrXkyn9DHvBmwkFJBxN1uz83cXoHl/JSlwyi2QADpVhb63Wj8ItRFNssOQcIl5siU44EL0eiXz7JIBQrng==}
     cpu: [arm64]
     os: [darwin]
 
@@ -2779,8 +2789,18 @@ packages:
     cpu: [x64]
     os: [android, linux]
 
+  '@turbo/linux-64@2.11.14':
+    resolution: {integrity: sha512-AqmDeAQy8w4ABe4PQ9letFbE6OW/2VZu+O6yG9mxTPoXtc4kMR3sG6k4oJnzrt01bc7S5csVgxL80zqbp8NMOA==}
+    cpu: [x64]
+    os: [android, linux]
+
   '@turbo/linux-arm64@2.11.13':
     resolution: {integrity: sha512-AwV8pVO/cH/lwx1B7SGfzUA/3e6vmPaygFp9NOSRESs6t3Wr63zrBuXlluDogAOIxIMlHDB2ZbBueDsBnQxh2Q==}
+    cpu: [arm64]
+    os: [android, linux]
+
+  '@turbo/linux-arm64@2.11.14':
+    resolution: {integrity: sha512-iOWbqKASlqtE0hvOAgvdxZkAeC/oeZIzkGNpwjXFHZh+VpGo83PkB5e+LHY04f0/0xxOfCTD75fQ4QCKjGk6Mw==}
     cpu: [arm64]
     os: [android, linux]
 
@@ -2789,8 +2809,18 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@turbo/windows-64@2.11.14':
+    resolution: {integrity: sha512-Yg1b0RZLzcahJiaJKkYdPkFzZjrNBoffe+3moSXsXlHQQD5SW7hrn6xLhwtRdUCjK3wmQbaM9Dt/vKoNun2O5Q==}
+    cpu: [x64]
+    os: [win32]
+
   '@turbo/windows-arm64@2.11.13':
     resolution: {integrity: sha512-YdRHWstBUHWt/eChOEM4f9LT0dPiWK5SNgtV77bLCr3JNke9M5E7metqelNYj+tXe36dH0BZrk2CMnFlWqHKng==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@turbo/windows-arm64@2.11.14':
+    resolution: {integrity: sha512-jPN+YTn5XkP7OY8Wh2qhdbF4XuBCFjIJDAwse2Vp3hHVCxGnosnKYr4bf7Mm1qECxWdeipFObb9WMhA3fvhEAA==}
     cpu: [arm64]
     os: [win32]
 
@@ -4072,8 +4102,8 @@ packages:
   jju@1.4.0:
     resolution: {integrity: sha512-8wb9Yw966OSxApiCt0K3yNJL8pnNeIv+OEq2YMidz4FKP6nonSRoOXc80iXY4JaN2FC11B9qsNmDsm+ZOfMROA==}
 
-  jose@6.2.15:
-    resolution: {integrity: sha512-qdF6ewcZARtef63fJ9AKKZPgxw+t7USH6HLXYcD4CrdmSvDp79rpJSPFEKc90QBeGS63u1KQtN2MZQHC0yDIzA==}
+  jose@6.3.0:
+    resolution: {integrity: sha512-LlJZRLi7aBKfJWPFaikQ28HrxWWDU6a0j6zW0L/N+4rpZ5zdTWuf6QlBwGlsJufZuh/rajqt1Hx4JIZ6LaSqFg==}
 
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
@@ -4579,8 +4609,8 @@ packages:
     resolution: {integrity: sha512-6eZs5Ls3WtCisHWp9S2GUy8dqkpGi4BVSz3GaqiE6ezub0512ESztXUwUB6C6IKbQkY2Pnb/mD4WYojCRwcwLA==}
     engines: {node: '>=0.10.0'}
 
-  oauth4webapi@3.8.8:
-    resolution: {integrity: sha512-8N28E+a/oxfXWBgOMt+ZP/JUf/XR+IFbvkAEPP3gznXOMv9BpAAwiIj0TFNz3tGTPc0ZQ8zmWBNgN1nAys0gng==}
+  oauth4webapi@3.8.9:
+    resolution: {integrity: sha512-gyn4jpaxyYFm1epl3mwqc1sFShLjT9eq/63JW+Nvk286Lz6FC72pVv/SyhJHxo+sQiHEcjIHs4TtFKX/+Md07A==}
 
   object-inspect@1.13.4:
     resolution: {integrity: sha512-W67iLl4J2EXEGTbfeHCffrjDfitvLANg0UlX3wFUUSTx92KXRFegMHUVgSqE+wvhAbi4WqjGg9czysTV2Epbew==}
@@ -4608,8 +4638,8 @@ packages:
     resolution: {integrity: sha512-smsWv2LzFjP03xmvFoJ331ss6h+jixfA4UUV/Bsiyuu4YJPfN+FIQGOIiv4w9/+MoHkfkJ22UIaQWRVFRfH6Vw==}
     engines: {node: '>=20'}
 
-  openid-client@6.8.9:
-    resolution: {integrity: sha512-6mXMRNJxDOf6BflEWLXul1UwzLFz++9Ofz1PYwPwwsJsyXBsbfkO+Jo255SW1qnFNLYz4EJWHz42X4OJJrya/g==}
+  openid-client@6.9.1:
+    resolution: {integrity: sha512-wysSRjtNRRpu1S/HCVaQ7LRPSNc42lhS1szB1SihVTcA2kAarpzKyvAd+sjFX41ky7iDblGerORC8ASwpt3zqA==}
 
   optionator@0.9.4:
     resolution: {integrity: sha512-6IpQ7mKUxRcZNLIObR0hz7lxsapSSIYNZJwXPGeF0mTVqGKFIXj1DQcMoT22S3ROcLyY/rz0PWaWZ9ayWmad9g==}
@@ -5250,11 +5280,11 @@ packages:
     resolution: {integrity: sha512-r3yUlyWK2Y942xGPwo7OOb0Qsb6/XtFfcyZxbCbvHjhg5BsyjbWwaWIrubnOprzT22aJQo5JgC4ChRlg6AscgA==}
     engines: {node: '>=14.0.0'}
 
-  tldts-core@7.6.5:
-    resolution: {integrity: sha512-dcPNRMXwCKhW3IEuq3Z+plhj5O47f0YnAT66YG1TlYcha3pMySDOKI8ywUJI2QNpOWLRAzAVrNuZD3qzDeK+IQ==}
+  tldts-core@7.6.6:
+    resolution: {integrity: sha512-WcgEuYSUY9eVtmGxUBFaKiTsjagUcZnyJJQMcP8db+s4jVItviIr6xScEoXHYrncORvePkWp+1r2jINTAJ/v4g==}
 
-  tldts@7.6.5:
-    resolution: {integrity: sha512-S0E8vCrjPG/ZkkCcE+7j8lgTmTUlhMqEGJ00mnYA4xZs5UY1sVfj2Vhh9X3vL4r2aW09/Okx7T43iBb0CbJykA==}
+  tldts@7.6.6:
+    resolution: {integrity: sha512-adv1gIMp9hXM1LDU2qSVPNvU40sORbc3GFqxN8cyc/dIqEIyOyCrdUu/rTRtnajqbIJtOHcq7To5roZvMymKxw==}
     hasBin: true
 
   to-regex-range@5.0.1:
@@ -5306,6 +5336,10 @@ packages:
 
   turbo@2.11.13:
     resolution: {integrity: sha512-2EZ8StW6tqaj71HGF60oUOmJrPQHidmZ5dcwv2VORofya9JthVrfZhxbzRMx/QxjPwYi754i2h5RFsZSDzpnaQ==}
+    hasBin: true
+
+  turbo@2.11.14:
+    resolution: {integrity: sha512-Gbr1JioMrSQDTDOsDiyTslb5SHtmsoG51U9N10umeX/in6wvQL0Ph978WyMR1e4nc6L9j/xPFLdq/wMJRuEHbw==}
     hasBin: true
 
   type-check@0.4.0:
@@ -6578,21 +6612,38 @@ snapshots:
       - supports-color
       - turbo
 
-  '@eventuras/fides-auth-next@1.0.0-beta.10(@eventuras/fides-auth@1.0.0-beta.11)(next@16.5.0(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react@19.3.1)':
+  '@eventuras/eslint-config@1.0.6(eslint@10.16.0(jiti@2.7.0))(turbo@2.11.14)':
     dependencies:
-      '@eventuras/fides-auth': 1.0.0-beta.11
+      '@eslint/js': 10.0.1(eslint@10.16.0(jiti@2.7.0))
+      '@next/eslint-plugin-next': 16.3.5(eslint@10.16.0(jiti@2.7.0))
+      eslint: 10.16.0(jiti@2.7.0)
+      eslint-config-prettier: 10.1.8(eslint@10.16.0(jiti@2.7.0))
+      eslint-plugin-only-warn: 1.2.1
+      eslint-plugin-react-hooks: 7.1.1(eslint@10.16.0(jiti@2.7.0))
+      eslint-plugin-simple-import-sort: 14.0.0(eslint@10.16.0(jiti@2.7.0))
+      eslint-plugin-turbo: 2.10.12(eslint@10.16.0(jiti@2.7.0))(turbo@2.11.14)
+      globals: 17.12.0
+      typescript: '@typescript/typescript6@6.0.2'
+      typescript-eslint: 8.70.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0))
+    transitivePeerDependencies:
+      - supports-color
+      - turbo
+
+  '@eventuras/fides-auth-next@1.0.0-beta.10(@eventuras/fides-auth@1.0.0)(next@16.5.0(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react@19.3.1)':
+    dependencies:
+      '@eventuras/fides-auth': 1.0.0
       next: 16.5.0(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       react: 19.3.1
 
-  '@eventuras/fides-auth-react@1.0.0(@eventuras/fides-auth@1.0.0-beta.11)(react@19.3.1)':
+  '@eventuras/fides-auth-react@1.0.0(@eventuras/fides-auth@1.0.0)(react@19.3.1)':
     dependencies:
-      '@eventuras/fides-auth': 1.0.0-beta.11
+      '@eventuras/fides-auth': 1.0.0
       react: 19.3.1
 
-  '@eventuras/fides-auth@1.0.0-beta.11':
+  '@eventuras/fides-auth@1.0.0':
     dependencies:
-      jose: 6.2.15
-      openid-client: 6.8.9
+      jose: 6.3.0
+      openid-client: 6.9.1
 
   '@eventuras/lectio-docs-react@0.1.5(@eventuras/ratio-ui@2.23.0(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)':
     dependencies:
@@ -7947,19 +7998,37 @@ snapshots:
   '@turbo/darwin-64@2.11.13':
     optional: true
 
+  '@turbo/darwin-64@2.11.14':
+    optional: true
+
   '@turbo/darwin-arm64@2.11.13':
+    optional: true
+
+  '@turbo/darwin-arm64@2.11.14':
     optional: true
 
   '@turbo/linux-64@2.11.13':
     optional: true
 
+  '@turbo/linux-64@2.11.14':
+    optional: true
+
   '@turbo/linux-arm64@2.11.13':
+    optional: true
+
+  '@turbo/linux-arm64@2.11.14':
     optional: true
 
   '@turbo/windows-64@2.11.13':
     optional: true
 
+  '@turbo/windows-64@2.11.14':
+    optional: true
+
   '@turbo/windows-arm64@2.11.13':
+    optional: true
+
+  '@turbo/windows-arm64@2.11.14':
     optional: true
 
   '@types/body-parser@1.19.6':
@@ -8870,6 +8939,12 @@ snapshots:
       eslint: 10.16.0(jiti@2.7.0)
       turbo: 2.11.13
 
+  eslint-plugin-turbo@2.10.12(eslint@10.16.0(jiti@2.7.0))(turbo@2.11.14):
+    dependencies:
+      dotenv: 16.0.3
+      eslint: 10.16.0(jiti@2.7.0)
+      turbo: 2.11.14
+
   eslint-scope@5.1.1:
     dependencies:
       esrecurse: 4.3.0
@@ -9410,7 +9485,7 @@ snapshots:
 
   jju@1.4.0: {}
 
-  jose@6.2.15: {}
+  jose@6.3.0: {}
 
   js-tokens@4.0.0: {}
 
@@ -10206,7 +10281,7 @@ snapshots:
   normalize-path@3.0.0:
     optional: true
 
-  oauth4webapi@3.8.8: {}
+  oauth4webapi@3.8.9: {}
 
   object-inspect@1.13.4: {}
 
@@ -10233,10 +10308,10 @@ snapshots:
       powershell-utils: 0.1.0
       wsl-utils: 0.3.1
 
-  openid-client@6.8.9:
+  openid-client@6.9.1:
     dependencies:
-      jose: 6.2.15
-      oauth4webapi: 3.8.8
+      jose: 6.3.0
+      oauth4webapi: 3.8.9
 
   optionator@0.9.4:
     dependencies:
@@ -11056,12 +11131,12 @@ snapshots:
 
   tinyrainbow@3.2.1: {}
 
-  tldts-core@7.6.5:
+  tldts-core@7.6.6:
     optional: true
 
-  tldts@7.6.5:
+  tldts@7.6.6:
     dependencies:
-      tldts-core: 7.6.5
+      tldts-core: 7.6.6
     optional: true
 
   to-regex-range@5.0.1:
@@ -11074,7 +11149,7 @@ snapshots:
 
   tough-cookie@6.1.0:
     dependencies:
-      tldts: 7.6.5
+      tldts: 7.6.6
     optional: true
 
   tr46@6.0.0:
@@ -11113,6 +11188,15 @@ snapshots:
       '@turbo/linux-arm64': 2.11.13
       '@turbo/windows-64': 2.11.13
       '@turbo/windows-arm64': 2.11.13
+
+  turbo@2.11.14:
+    optionalDependencies:
+      '@turbo/darwin-64': 2.11.14
+      '@turbo/darwin-arm64': 2.11.14
+      '@turbo/linux-64': 2.11.14
+      '@turbo/linux-arm64': 2.11.14
+      '@turbo/windows-64': 2.11.14
+      '@turbo/windows-arm64': 2.11.14
 
   type-check@0.4.0:
     dependencies:
