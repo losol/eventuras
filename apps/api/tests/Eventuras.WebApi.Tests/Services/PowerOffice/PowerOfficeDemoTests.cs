@@ -37,6 +37,9 @@ public class PowerOfficeDemoTests
             .Select(e => (string?)e.Value)
             .FirstOrDefault();
 
+    // Digitaliseringsdirektoratet, a Peppol receiver registered in ELMA.
+    private const string ElmaOrganizationNumber = "991825827";
+
     private static readonly PowerOfficeOptions DemoOptions = new() { Environment = PowerOfficeEnvironment.Demo };
 
     private static void SkipWithoutKeys()
@@ -146,19 +149,21 @@ public class PowerOfficeDemoTests
         var vatNumber = RandomOrganizationNumber();
         var name = $"Test Firma {vatNumber} AS";
 
-        await service.CreateInvoiceAsync(Invoice(name, "faktura@example.com", "Storgata 1", vatNumber));
+        await service.CreateInvoiceAsync(
+            Invoice(name, "faktura@example.com", "Storgata 1", vatNumber, ehf: false));
         await WaitForReplicaAsync();
 
         var preview = await service.PreviewCustomerAsync(
-            Invoice(name, "annen@example.com", "Bryggen 2", vatNumber));
+            Invoice(name, "annen@example.com", "Bryggen 2", vatNumber, ehf: false));
         Assert.Equal([CustomerField.Email, CustomerField.Address], preview.Changes.Select(c => c.Field));
         Assert.All(preview.Changes, c => Assert.False(c.Applied));
 
         await service.CreateInvoiceAsync(Invoice(name, "annen@example.com", "Bryggen 2", vatNumber,
-            new HashSet<CustomerField> { CustomerField.Address }));
+            new HashSet<CustomerField> { CustomerField.Address }, ehf: false));
         await WaitForReplicaAsync();
 
-        var after = await service.PreviewCustomerAsync(Invoice(name, "annen@example.com", "Bryggen 2", vatNumber));
+        var after = await service.PreviewCustomerAsync(
+            Invoice(name, "annen@example.com", "Bryggen 2", vatNumber, ehf: false));
         Assert.Equal([CustomerField.Email], after.Changes.Select(c => c.Field));
     }
 
@@ -182,23 +187,38 @@ public class PowerOfficeDemoTests
         Assert.Equal(PowerOfficeOrderStatus.Draft, order.SalesOrderStatus);
     }
 
-    [Theory]
-    [InlineData(true, PowerOfficeInvoiceDeliveryType.EHF)]
-    [InlineData(false, PowerOfficeInvoiceDeliveryType.PdfByEmail)]
-    public async Task Should_Create_An_Organization_With_The_Chosen_Delivery_In_The_Demo_Client(bool ehf,
-        PowerOfficeInvoiceDeliveryType expected)
+    [Fact]
+    public async Task Should_Create_An_Organization_With_Email_Delivery_In_The_Demo_Client()
     {
         var client = CreateClient();
         var service = CreateService();
         var vatNumber = RandomOrganizationNumber();
 
         await service.CreateInvoiceAsync(Invoice($"Test Firma {vatNumber} AS", "faktura@example.com", "Storgata 1",
-            vatNumber, ehf: ehf));
+            vatNumber, ehf: false));
         await WaitForReplicaAsync();
 
         var customer = Assert.Single(await client.GetCustomersByOrganizationNumberAsync(vatNumber));
         Assert.False(customer.IsPerson);
-        Assert.Equal(expected, customer.InvoiceDeliveryType);
+        Assert.Equal(PowerOfficeInvoiceDeliveryType.PdfByEmail, customer.InvoiceDeliveryType);
+    }
+
+    // PowerOffice only accepts EHF for numbers registered in ELMA, so this uses a real receiver.
+    // The customer persists between runs; assert on delivery and the order, not on creation.
+    [Fact]
+    public async Task Should_Create_A_Draft_Sales_Order_For_An_Ehf_Organization_In_The_Demo_Client()
+    {
+        var client = CreateClient();
+        var service = CreateService();
+
+        var created = await service.CreateInvoiceAsync(Invoice("Digitaliseringsdirektoratet",
+            "faktura@example.com", "Storgata 1", ElmaOrganizationNumber));
+        await WaitForReplicaAsync();
+
+        var customer = Assert.Single(await client.GetCustomersByOrganizationNumberAsync(ElmaOrganizationNumber));
+        Assert.Equal(PowerOfficeInvoiceDeliveryType.EHF, customer.InvoiceDeliveryType);
+        var order = await client.SendAsync<PowerOfficeSalesOrder>(HttpMethod.Get, $"SalesOrders/{created.InvoiceId}");
+        Assert.Equal(PowerOfficeOrderStatus.Draft, order.SalesOrderStatus);
     }
 
     [Fact]
@@ -229,13 +249,15 @@ public class PowerOfficeDemoTests
         var written = $"NO {vatNumber[..3]} {vatNumber[3..6]} {vatNumber[6..]} MVA";
         var name = $"Test Firma {vatNumber} AS";
 
-        var created = await service.CreateInvoiceAsync(Invoice(name, "faktura@example.com", "Storgata 1", written));
+        var created = await service.CreateInvoiceAsync(
+            Invoice(name, "faktura@example.com", "Storgata 1", written, ehf: false));
         await WaitForReplicaAsync();
         Assert.True(created.CustomerSync.Created);
         Assert.Equal(vatNumber,
             Assert.Single(await client.GetCustomersByOrganizationNumberAsync(vatNumber)).OrganizationNumber);
 
-        var again = await service.CreateInvoiceAsync(Invoice(name, "faktura@example.com", "Storgata 1", written));
+        var again = await service.CreateInvoiceAsync(
+            Invoice(name, "faktura@example.com", "Storgata 1", written, ehf: false));
         Assert.False(again.CustomerSync.Created);
         Assert.Equal(created.CustomerSync.Customer.Id, again.CustomerSync.Customer.Id);
     }
