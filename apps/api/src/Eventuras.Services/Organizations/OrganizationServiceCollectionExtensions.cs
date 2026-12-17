@@ -13,6 +13,7 @@ internal static class OrganizationServiceCollectionExtensions
         services.AddTransient<IOrganizationMemberManagementService, OrganizationMemberManagementService>();
         services.AddTransient<IOrganizationMemberRolesManagementService, OrganizationMemberRolesManagementService>();
         services.AddTransient<IOrganizationAccessControlService, OrganizationAccessControlService>();
+        services.AddScoped<IOrganizationPaymentMethodService, OrganizationPaymentMethodService>();
         services.AddOrganizationSettingsServices();
         return services;
     }

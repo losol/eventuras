@@ -1648,6 +1648,152 @@
         }
       }
     },
+    "/v3/organization-payment-methods": {
+      "get": {
+        "tags": [
+          "OrganizationPaymentMethods"
+        ],
+        "summary": "List the current organization's payment methods",
+        "description": "Returns every payment method the current organization (resolved from the Eventuras-Org-Id header, else the orgId query parameter, else the request hostname) has, active or not, ordered by provider. Requires the caller to be SystemAdmin or an Admin member of the organization.",
+        "parameters": [
+          {
+            "name": "Eventuras-Org-Id",
+            "in": "header",
+            "description": "Optional organization Id. Will be required in API version 4.",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrganizationPaymentMethodDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v3/organization-payment-methods/{provider}": {
+      "put": {
+        "tags": [
+          "OrganizationPaymentMethods"
+        ],
+        "summary": "Update one of the current organization's payment methods",
+        "description": "Sets whether the method is active, admin-only and the default. Making it the default unsets the previous one; the default must be active. Requires the caller to be SystemAdmin or an Admin member of the organization.",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PaymentProvider"
+            }
+          },
+          {
+            "name": "Eventuras-Org-Id",
+            "in": "header",
+            "description": "Optional organization Id. Will be required in API version 4.",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganizationPaymentMethodFormDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganizationPaymentMethodFormDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganizationPaymentMethodFormDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationPaymentMethodDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v3/organizations/{organizationId}/members/{userId}/roles": {
       "get": {
         "tags": [
@@ -7570,6 +7716,66 @@
           }
         }
       },
+      "OrganizationPaymentMethodDto": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/PaymentProvider"
+          },
+          "type": {
+            "$ref": "#/components/schemas/PaymentProviderType"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "adminOnly": {
+            "type": "boolean",
+            "description": "Only admins may pick it, for example when registering someone else."
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Used for new registrations. At most one per organization."
+          }
+        }
+      },
+      "OrganizationPaymentMethodFormDto": {
+        "required": [
+          "active",
+          "adminOnly",
+          "isDefault"
+        ],
+        "type": "object",
+        "properties": {
+          "active": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "adminOnly": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "isDefault": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        }
+      },
       "OrganizationSettingDto": {
         "type": "object",
         "properties": {
@@ -7823,6 +8029,12 @@
           "VippsInvoice",
           "VippsDirect",
           null
+        ]
+      },
+      "PaymentProviderType": {
+        "enum": [
+          "Direct",
+          "Invoice"
         ]
       },
       "PeriodMatchingKind": {
@@ -9091,6 +9303,9 @@
     },
     {
       "name": "ProcessingPurposes"
+    },
+    {
+      "name": "OrganizationPaymentMethods"
     },
     {
       "name": "OrganizationMemberRoles"

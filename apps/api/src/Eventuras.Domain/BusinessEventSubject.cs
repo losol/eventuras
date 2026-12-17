@@ -12,6 +12,7 @@ public static class BusinessEventSubjects
     public const string RegistrationType = "registration";
     public const string EventType = "event";
     public const string UserType = "user";
+    public const string OrganizationType = "organization";
 
     public static BusinessEventSubject ForOrder(Guid orderId) =>
         new(OrderType, orderId);
@@ -24,4 +25,7 @@ public static class BusinessEventSubjects
 
     public static BusinessEventSubject ForUser(Guid userId) =>
         new(UserType, userId);
+
+    public static BusinessEventSubject ForOrganization(Guid organizationUuid) =>
+        new(OrganizationType, organizationUuid);
 }

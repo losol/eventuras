@@ -635,6 +635,28 @@ export type OrganizationMemberRoleDto = {
     role?: null | string;
 };
 
+export type OrganizationPaymentMethodDto = {
+    uuid?: string;
+    provider?: PaymentProvider;
+    type?: PaymentProviderType;
+    name?: null | string;
+    active?: boolean;
+    /**
+     * Only admins may pick it, for example when registering someone else.
+     */
+    adminOnly?: boolean;
+    /**
+     * Used for new registrations. At most one per organization.
+     */
+    isDefault?: boolean;
+};
+
+export type OrganizationPaymentMethodFormDto = {
+    active: null | boolean;
+    adminOnly: null | boolean;
+    isDefault: null | boolean;
+};
+
 export type OrganizationSettingDto = {
     /**
      * Identity of the stored setting, null until it has been set once.
@@ -730,6 +752,10 @@ export const PaymentProvider = {
 } as const;
 
 export type PaymentProvider = typeof PaymentProvider[keyof typeof PaymentProvider];
+
+export const PaymentProviderType = { DIRECT: 'Direct', INVOICE: 'Invoice' } as const;
+
+export type PaymentProviderType = typeof PaymentProviderType[keyof typeof PaymentProviderType];
 
 export const PeriodMatchingKind = {
     MATCH: 'Match',
@@ -1798,6 +1824,82 @@ export type PostV3ProcessingPurposesResponses = {
 };
 
 export type PostV3ProcessingPurposesResponse = PostV3ProcessingPurposesResponses[keyof PostV3ProcessingPurposesResponses];
+
+export type GetV3OrganizationPaymentMethodsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Optional organization Id. Will be required in API version 4.
+         */
+        'Eventuras-Org-Id'?: number;
+    };
+    path?: never;
+    query?: never;
+    url: '/v3/organization-payment-methods';
+};
+
+export type GetV3OrganizationPaymentMethodsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetV3OrganizationPaymentMethodsError = GetV3OrganizationPaymentMethodsErrors[keyof GetV3OrganizationPaymentMethodsErrors];
+
+export type GetV3OrganizationPaymentMethodsResponses = {
+    /**
+     * OK
+     */
+    200: Array<OrganizationPaymentMethodDto>;
+};
+
+export type GetV3OrganizationPaymentMethodsResponse = GetV3OrganizationPaymentMethodsResponses[keyof GetV3OrganizationPaymentMethodsResponses];
+
+export type PutV3OrganizationPaymentMethodsByProviderData = {
+    body: OrganizationPaymentMethodFormDto;
+    headers?: {
+        /**
+         * Optional organization Id. Will be required in API version 4.
+         */
+        'Eventuras-Org-Id'?: number;
+    };
+    path: {
+        provider: PaymentProvider;
+    };
+    query?: never;
+    url: '/v3/organization-payment-methods/{provider}';
+};
+
+export type PutV3OrganizationPaymentMethodsByProviderErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PutV3OrganizationPaymentMethodsByProviderError = PutV3OrganizationPaymentMethodsByProviderErrors[keyof PutV3OrganizationPaymentMethodsByProviderErrors];
+
+export type PutV3OrganizationPaymentMethodsByProviderResponses = {
+    /**
+     * OK
+     */
+    200: OrganizationPaymentMethodDto;
+};
+
+export type PutV3OrganizationPaymentMethodsByProviderResponse = PutV3OrganizationPaymentMethodsByProviderResponses[keyof PutV3OrganizationPaymentMethodsByProviderResponses];
 
 export type DeleteV3OrganizationsByOrganizationIdMembersByUserIdRolesData = {
     body: RoleRequestDto;
