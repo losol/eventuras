@@ -33,12 +33,23 @@ public class CustomerSyncTests
     }
 
     [Fact]
-    public void Should_Overwrite_Name_And_Address_When_Payer_Is_A_Person()
+    public void Should_Report_But_Keep_A_Persons_Differing_Fields_By_Default()
     {
-        var (result, changes) = CustomerReconciler.Reconcile(
-            Person(name: "Kari Hansen", address: Bergen), Person(), CustomerSyncPolicy.Default);
+        var current = Person(name: "Kari Hansen", address: Bergen);
+
+        var (result, changes) = CustomerReconciler.Reconcile(current, Person(), CustomerSyncPolicy.Default);
 
         Assert.Equal([CustomerField.Name, CustomerField.Address], changes.Select(c => c.Field));
+        Assert.All(changes, c => Assert.False(c.Applied));
+        Assert.Same(current, result);
+    }
+
+    [Fact]
+    public void Should_Overwrite_A_Persons_Fields_When_Chosen()
+    {
+        var (result, changes) = CustomerReconciler.Reconcile(Person(name: "Kari Hansen", address: Bergen), Person(),
+            CustomerSyncPolicy.Overwrite([CustomerField.Name, CustomerField.Address]));
+
         Assert.All(changes, c => Assert.True(c.Applied));
         Assert.Equal(Person(), result);
     }
@@ -132,7 +143,8 @@ public class CustomerSyncTests
     {
         var store = new FakeStore(new AccountingCustomer("10001", Person(address: Bergen)));
 
-        var sync = await CustomerSynchronizer.SyncAsync(store, Person(), CustomerSyncPolicy.Default);
+        var sync = await CustomerSynchronizer.SyncAsync(store, Person(),
+            CustomerSyncPolicy.Overwrite([CustomerField.Address]));
 
         Assert.False(sync.Created);
         Assert.Equal(Person(), store.Updated);

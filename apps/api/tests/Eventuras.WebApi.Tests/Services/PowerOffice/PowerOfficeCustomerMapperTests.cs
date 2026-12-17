@@ -237,4 +237,24 @@ public class PowerOfficeCustomerMapperTests
 
         Assert.Empty(PowerOfficeCustomerMapper.BuildPatch(customer, PowerOfficeCustomerMapper.ToDetails(customer)));
     }
+
+    [Fact]
+    public void DescribeChanges_Should_Name_Who_And_List_Applied_Fields_With_Both_Values()
+    {
+        var note = PowerOfficeCustomerMapper.DescribeChanges(
+        [
+            new CustomerFieldChange(CustomerField.Name, "Kari Hansen", "Kari Nordmann", true),
+            new CustomerFieldChange(CustomerField.Email, null, "kari@example.com", true),
+            new CustomerFieldChange(CustomerField.Address, "Bryggen 2", "Storgata 1", false)
+        ], "Ola Admin");
+
+        Assert.Equal(
+            "Kundeopplysninger oppdatert fra Eventuras av Ola Admin:\nNavn: Kari Hansen → Kari Nordmann\nE-post: (tom) → kari@example.com",
+            note);
+    }
+
+    [Fact]
+    public void DescribeChanges_Should_Return_Null_When_Nothing_Was_Applied() =>
+        Assert.Null(PowerOfficeCustomerMapper.DescribeChanges(
+            [new CustomerFieldChange(CustomerField.Address, "Bryggen 2", "Storgata 1", false)], "Ola Admin"));
 }

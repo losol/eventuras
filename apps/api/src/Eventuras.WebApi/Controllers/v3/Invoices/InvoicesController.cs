@@ -2,6 +2,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Asp.Versioning;
+using Eventuras.Services.Auth;
 using Eventuras.Services.Invoicing;
 using Eventuras.Services.Orders;
 using Microsoft.AspNetCore.Authorization;
@@ -75,6 +76,7 @@ public class InvoicesController : ControllerBase
             _logger.LogInformation("Creating invoice for {OrderCount} orders", orders.Count);
             var invoiceInfo = InvoiceInfo.CreateFromOrderList(orders);
             invoiceInfo.CustomerFieldsToUpdate = request.CustomerFieldsToUpdate?.ToHashSet();
+            invoiceInfo.InvoicedBy = User.GetName() ?? User.GetEmail();
             _logger.LogDebug("Invoice info generated for {OrderCount} orders", orders.Count);
 
             var created = await _invoicingService.CreateInvoiceAsync(orders.ToArray(), invoiceInfo);

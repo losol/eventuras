@@ -179,4 +179,30 @@ public static class PowerOfficeCustomerMapper
     // PowerOffice rejects empty strings in optional fields with a validation error.
     internal static string? NullIfEmpty(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value;
+
+    /// <summary>
+    ///     A note saying who changed the customer from Eventuras and how, or null when
+    ///     nothing was overwritten. Filling an empty field counts as a change.
+    /// </summary>
+    public static string? DescribeChanges(IEnumerable<CustomerFieldChange> changes, string? changedBy)
+    {
+        var applied = changes.Where(c => c.Applied).ToList();
+        if (applied.Count == 0)
+        {
+            return null;
+        }
+
+        var who = string.IsNullOrWhiteSpace(changedBy) ? "" : $" av {changedBy.Trim()}";
+        var lines = applied.Select(c => $"{FieldName(c.Field)}: {c.Current ?? "(tom)"} → {c.Wanted ?? "(tom)"}");
+        return $"Kundeopplysninger oppdatert fra Eventuras{who}:\n" + string.Join("\n", lines);
+    }
+
+    private static string FieldName(CustomerField field) => field switch
+    {
+        CustomerField.Name => "Navn",
+        CustomerField.Email => "E-post",
+        CustomerField.Address => "Adresse",
+        CustomerField.Delivery => "Levering",
+        _ => field.ToString()
+    };
 }

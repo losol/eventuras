@@ -94,7 +94,15 @@
         "Email": "Email",
         "Address": "Address",
         "Delivery": "Delivery"
-      }
+      },
+      "checking": "Checking customers and sending invoices that match … {done} of {total}",
+      "differs": "The customer in the accounting system differs from the payer. Choose what to update. Fields you leave are kept.",
+      "payer": "Payer",
+      "product": "Product",
+      "quantity": "Quantity",
+      "amount": "Amount",
+      "total": "Total",
+      "differsOverwrite": "The customer in the accounting system differs from the payer. The fields below are updated when you send. Choose «Keep» to leave a field as it is."
     }
   },
   "editEvent": {

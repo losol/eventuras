@@ -19,6 +19,9 @@ public static class InvoiceFeedbackCodes
 {
     /// <summary>The customer can't receive the requested delivery (e.g. EHF), so another one is used.</summary>
     public const string DeliveryFallback = "customer.delivery.fallback";
+
+    /// <summary>The customer was updated, but the note saying so could not be added.</summary>
+    public const string ChangeNoteFailed = "customer.change-note.failed";
 }
 
 /// <summary>A created invoice and the feedback from the accounting system.</summary>

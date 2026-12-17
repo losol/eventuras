@@ -1,4 +1,8 @@
-import type { CustomerField, CustomerFieldDifferenceDto } from '@/lib/eventuras-sdk';
+import type {
+  CustomerField,
+  CustomerFieldDifferenceDto,
+  InvoicePreviewDto,
+} from '@/lib/eventuras-sdk';
 
 export type FieldChoice = 'keep' | 'update';
 export type FieldChoices = Partial<Record<CustomerField, FieldChoice>>;
@@ -25,3 +29,7 @@ export function fieldsToUpdate(choices: FieldChoices): CustomerField[] {
     .filter(([, choice]) => choice === 'update')
     .map(([field]) => field);
 }
+
+/** An existing customer with a field that differs: someone has to choose before sending. */
+export const needsReview = (preview: InvoicePreviewDto): boolean =>
+  Boolean(preview.customerExists) && (preview.fields ?? []).some(f => !isFilledIn(f));

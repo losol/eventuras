@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Logger } from '@eventuras/logger';
 import { Button } from '@eventuras/ratio-ui/core/Button';
 import { Text } from '@eventuras/ratio-ui/core/Text';
-import { Checkbox, CheckBoxLabel, RadioGroup, Switch } from '@eventuras/ratio-ui/forms';
+import { Checkbox, CheckBoxLabel } from '@eventuras/ratio-ui/forms';
 import { Drawer } from '@eventuras/ratio-ui/layout/Drawer';
 import { Stack } from '@eventuras/ratio-ui/layout/Stack';
 import { useToast } from '@eventuras/ratio-ui/toast';
@@ -15,14 +15,8 @@ import { InvoicePreviewDto, OrderDto } from '@/lib/eventuras-sdk';
 import { showInvoiceFeedback } from '@/lib/invoice-feedback';
 import { getPaymentMethodLabel } from '@/lib/paymentMethod';
 
-import {
-  defaultChoices,
-  FieldChoice,
-  FieldChoices,
-  fieldsToUpdate,
-  isFilledIn,
-  overwriteAll,
-} from './customerFieldChoices';
+import { defaultChoices, FieldChoices, fieldsToUpdate, needsReview } from './customerFieldChoices';
+import { CustomerFieldReview } from './CustomerFieldReview';
 import { getInvoiceableOrders, previewInvoice, sendInvoice } from './invoicingActions';
 
 const logger = Logger.create({
@@ -44,16 +38,18 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [queue, setQueue] = useState<OrderDto[]>([]);
   const [index, setIndex] = useState(0);
-  const [preview, setPreview] = useState<InvoicePreviewDto | null>(null);
+  const [previews, setPreviews] = useState<Record<number, InvoicePreviewDto>>({});
   const [choices, setChoices] = useState<FieldChoices>({});
-  const [overwrite, setOverwrite] = useState(false);
+  const [checking, setChecking] = useState<{ done: number; total: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [outcomes, setOutcomes] = useState<Record<number, Outcome>>({});
 
   const current = queue[index];
+  const preview = current ? previews[current.orderId!] : undefined;
   const step = (() => {
     if (orders === null) return 'loading';
-    if (queue.length === 0) return 'select';
+    if (checking) return 'checking';
+    if (queue.length === 0 && Object.keys(outcomes).length === 0) return 'select';
     return current ? 'review' : 'done';
   })();
 
@@ -63,6 +59,7 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
     setQueue([]);
     setIndex(0);
     setOutcomes({});
+    setPreviews({});
     const result = await getInvoiceableOrders(eventId);
     if (!result.success) {
       toast.error(result.error.message);
@@ -73,44 +70,61 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
     setSelected(new Set(result.data.map(o => o.orderId!)));
   };
 
-  const loadPreview = async (order: OrderDto | undefined) => {
-    setPreview(null);
-    setOverwrite(false);
-    if (!order) return;
-    const result = await previewInvoice(order.orderId!);
+  const record = (order: OrderDto, outcome: Outcome) =>
+    setOutcomes(o => ({ ...o, [order.orderId!]: outcome }));
+
+  const deliver = async (order: OrderDto, fields: FieldChoices) => {
+    const result = await sendInvoice(eventId, order.orderId!, fieldsToUpdate(fields));
     if (!result.success) {
-      toast.error(result.error.message);
-      return;
+      logger.error({ orderId: order.orderId, error: result.error }, 'Failed to send invoice');
+      toast.error(t('sendFailed'));
+      return 'failed' as const;
     }
-    setPreview(result.data);
-    setChoices(defaultChoices(result.data.fields ?? []));
+    showInvoiceFeedback(toast, result.data);
+    return 'sent' as const;
   };
 
-  const start = () => {
+  // Orders whose customer matches go straight through; the rest wait for a choice.
+  const start = async () => {
     const chosen = (orders ?? []).filter(o => selected.has(o.orderId!));
-    setQueue(chosen);
+    const toReview: OrderDto[] = [];
+    const found: Record<number, InvoicePreviewDto> = {};
+    setChecking({ done: 0, total: chosen.length });
+
+    for (const [i, order] of chosen.entries()) {
+      const result = await previewInvoice(order.orderId!);
+      if (!result.success) {
+        toast.error(result.error.message);
+        record(order, 'failed');
+      } else if (needsReview(result.data)) {
+        found[order.orderId!] = result.data;
+        toReview.push(order);
+      } else {
+        record(order, await deliver(order, defaultChoices(result.data.fields ?? [])));
+      }
+      setChecking({ done: i + 1, total: chosen.length });
+    }
+
+    setPreviews(found);
+    setQueue(toReview);
     setIndex(0);
-    void loadPreview(chosen[0]);
+    const first = toReview[0];
+    if (first) setChoices(defaultChoices(found[first.orderId!]?.fields ?? []));
+    setChecking(null);
   };
 
   const next = (order: OrderDto, outcome: Outcome) => {
-    setOutcomes(o => ({ ...o, [order.orderId!]: outcome }));
+    record(order, outcome);
+    const following = queue[index + 1];
     setIndex(index + 1);
-    void loadPreview(queue[index + 1]);
+    if (following) setChoices(defaultChoices(previews[following.orderId!]?.fields ?? []));
   };
 
   const send = async (order: OrderDto) => {
     setBusy(true);
-    const result = await sendInvoice(eventId, order.orderId!, fieldsToUpdate(choices));
+    const outcome = await deliver(order, choices);
     setBusy(false);
-    if (!result.success) {
-      logger.error({ orderId: order.orderId, error: result.error }, 'Failed to send invoice');
-      toast.error(t('sendFailed'));
-      next(order, 'failed');
-      return;
-    }
-    showInvoiceFeedback(toast, result.data);
-    next(order, 'sent');
+    next(order, outcome);
   };
 
   const fields = preview?.fields ?? [];
@@ -161,66 +175,18 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
             </Stack>
           )}
 
-          {step === 'review' && current && (
+          {step === 'checking' && checking && (
+            <Text>{t('checking', { done: checking.done, total: checking.total })}</Text>
+          )}
+
+          {step === 'review' && current && preview && (
             <Stack gap="md">
               <Text>
                 {t('progress', { current: index + 1, total: queue.length })}: {payerOf(current)} · #
                 {current.orderId}
               </Text>
-              {!preview && <Text>{t('lookingUp')}</Text>}
-              {preview && !preview.supportsCustomers && <Text>{t('noCustomers')}</Text>}
-              {preview?.supportsCustomers && !preview.customerExists && (
-                <Text>{t('newCustomer')}</Text>
-              )}
-              {preview?.customerExists && fields.length === 0 && <Text>{t('noDifferences')}</Text>}
-              {preview?.customerExists && fields.length > 0 && (
-                <>
-                  <Switch
-                    isSelected={overwrite}
-                    onChange={value => {
-                      setOverwrite(value);
-                      setChoices(value ? overwriteAll(fields) : defaultChoices(fields));
-                    }}
-                  >
-                    {t('overwriteAll')}
-                  </Switch>
-                  <table className="w-full text-left">
-                    <thead>
-                      <tr>
-                        <th scope="col">{t('field')}</th>
-                        <th scope="col">{t('accountingValue')}</th>
-                        <th scope="col">{t('eventurasValue')}</th>
-                        <th scope="col">{t('choice')}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {fields.map(f => (
-                        <tr key={f.field}>
-                          <th scope="row">{t(`fields.${f.field}`)}</th>
-                          <td>{f.accountingValue ?? '–'}</td>
-                          <td>{f.eventurasValue ?? '–'}</td>
-                          <td>
-                            {isFilledIn(f) ? (
-                              t('filledIn')
-                            ) : (
-                              <RadioGroup<FieldChoice>
-                                name={`choice-${f.field}`}
-                                value={choices[f.field!] ?? 'keep'}
-                                disabled={overwrite}
-                                onChange={value => setChoices(c => ({ ...c, [f.field!]: value }))}
-                                options={[
-                                  { value: 'keep', label: t('keep') },
-                                  { value: 'update', label: t('update') },
-                                ]}
-                              />
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </>
-              )}
+              <Text>{t('differs')}</Text>
+              <CustomerFieldReview fields={fields} choices={choices} onChange={setChoices} />
             </Stack>
           )}
 
@@ -236,13 +202,13 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
         </Drawer.Body>
         <Drawer.Footer>
           {step === 'select' && (
-            <Button variant="primary" disabled={selected.size === 0} onClick={start}>
+            <Button variant="primary" disabled={selected.size === 0} onClick={() => void start()}>
               {t('start', { count: selected.size })}
             </Button>
           )}
           {step === 'review' && current && (
             <>
-              <Button variant="primary" disabled={!preview || busy} onClick={() => send(current)}>
+              <Button variant="primary" disabled={busy} onClick={() => send(current)}>
                 {t('send')}
               </Button>
               <Button variant="secondary" disabled={busy} onClick={() => next(current, 'skipped')}>

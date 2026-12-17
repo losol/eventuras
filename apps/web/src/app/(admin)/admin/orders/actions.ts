@@ -8,6 +8,7 @@ import { Logger } from '@eventuras/logger';
 
 import { client } from '@/lib/eventuras-client';
 import {
+  CustomerField,
   getV3Orders,
   InvoiceFeedbackDto,
   InvoiceRequestDto,
@@ -138,7 +139,8 @@ export async function verifyOrderAction(orderId: number): Promise<ServerActionRe
 }
 
 export async function invoiceOrderAction(
-  orderId: number
+  orderId: number,
+  customerFieldsToUpdate: CustomerField[] = []
 ): Promise<ServerActionResult<InvoiceFeedbackDto[]>> {
   logger.info({ orderId }, 'Creating invoice for order...');
 
@@ -147,6 +149,7 @@ export async function invoiceOrderAction(
   try {
     const invoiceRequest: InvoiceRequestDto = {
       orderIds: [orderId],
+      customerFieldsToUpdate,
     };
 
     const response = await postV3Invoices({

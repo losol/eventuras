@@ -1,3 +1,4 @@
+using System.Text.Json;
 #nullable enable
 using System;
 using System.Collections.Generic;
@@ -27,5 +28,10 @@ public partial class PowerOfficeClient
     public Task<PowerOfficeSalesOrder> CreateSalesOrderAsync(PowerOfficeSalesOrder order,
         CancellationToken cancellationToken = default) =>
         SendAsync<PowerOfficeSalesOrder>(HttpMethod.Post, "SalesOrders/Complete", order,
+            cancellationToken: cancellationToken);
+
+    public Task AddSalesOrderNoteAsync(Guid salesOrderId, string text,
+        CancellationToken cancellationToken = default) =>
+        SendAsync<JsonElement>(HttpMethod.Post, $"SalesOrders/{salesOrderId}/Notes", new { NoteText = text },
             cancellationToken: cancellationToken);
 }

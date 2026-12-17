@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import type { CustomerFieldDifferenceDto } from '@/lib/eventuras-sdk';
 
-import { defaultChoices, fieldsToUpdate, isFilledIn, overwriteAll } from './customerFieldChoices';
+import {
+  defaultChoices,
+  fieldsToUpdate,
+  isFilledIn,
+  needsReview,
+  overwriteAll,
+} from './customerFieldChoices';
 
 const fields: CustomerFieldDifferenceDto[] = [
   {
@@ -38,5 +44,16 @@ describe('customer field choices', () => {
   it('treats an empty accounting value as filled in', () => {
     expect(isFilledIn(fields[1])).toBe(true);
     expect(isFilledIn(fields[0])).toBe(false);
+  });
+
+  it('asks only when an existing customer has a field that differs', () => {
+    expect(needsReview({ supportsCustomers: true, customerExists: true, fields })).toBe(true);
+    expect(
+      needsReview({ supportsCustomers: true, customerExists: true, fields: [fields[1]] })
+    ).toBe(false);
+    expect(needsReview({ supportsCustomers: true, customerExists: false, fields: [] })).toBe(false);
+    expect(needsReview({ supportsCustomers: false, customerExists: false, fields: [] })).toBe(
+      false
+    );
   });
 });
