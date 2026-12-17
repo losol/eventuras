@@ -36,13 +36,11 @@ public class OrganizationPaymentMethodsControllerTest : IClassFixture<CustomWebA
     private async Task SeedAsync(Organization org)
     {
         using var scope = _factory.Services.NewTestScope();
-        foreach (var provider in new[] { PaymentProvider.EmailInvoice, PaymentProvider.PowerOfficeEmailInvoice })
-        {
-            if (!await scope.Db.PaymentMethods.AnyAsync(p => p.Provider == provider))
-            {
-                scope.Db.PaymentMethods.Add(new PaymentMethod { Provider = provider, Name = provider.ToString() });
-            }
-        }
+        PaymentProvider[] providers = [PaymentProvider.EmailInvoice, PaymentProvider.PowerOfficeEmailInvoice];
+        var existing = await scope.Db.PaymentMethods.Select(p => p.Provider).ToListAsync();
+        scope.Db.PaymentMethods.AddRange(providers
+            .Where(p => !existing.Contains(p))
+            .Select(p => new PaymentMethod { Provider = p, Name = p.ToString() }));
 
         scope.Db.OrganizationPaymentMethods.AddRange(
             new OrganizationPaymentMethod { OrganizationUuid = org.Uuid, Provider = PaymentProvider.EmailInvoice, Active = true, IsDefault = true },
