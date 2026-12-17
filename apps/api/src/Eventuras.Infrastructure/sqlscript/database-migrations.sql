@@ -2762,3 +2762,58 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261216230102_AddOrganizationPaymentMethods') THEN
+    CREATE TABLE "OrganizationPaymentMethods" (
+        "OrganizationUuid" uuid NOT NULL,
+        "Provider" integer NOT NULL,
+        "Uuid" uuid NOT NULL,
+        "Active" boolean NOT NULL,
+        "AdminOnly" boolean NOT NULL,
+        "IsDefault" boolean NOT NULL,
+        CONSTRAINT "PK_OrganizationPaymentMethods" PRIMARY KEY ("OrganizationUuid", "Provider"),
+        CONSTRAINT "FK_OrganizationPaymentMethods_Organizations_OrganizationUuid" FOREIGN KEY ("OrganizationUuid") REFERENCES "Organizations" ("Uuid") ON DELETE CASCADE,
+        CONSTRAINT "FK_OrganizationPaymentMethods_PaymentMethods_Provider" FOREIGN KEY ("Provider") REFERENCES "PaymentMethods" ("Provider") ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261216230102_AddOrganizationPaymentMethods') THEN
+    CREATE INDEX "IX_OrganizationPaymentMethods_Provider" ON "OrganizationPaymentMethods" ("Provider");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261216230102_AddOrganizationPaymentMethods') THEN
+    CREATE UNIQUE INDEX "IX_OrganizationPaymentMethods_Uuid" ON "OrganizationPaymentMethods" ("Uuid");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261216230102_AddOrganizationPaymentMethods') THEN
+    ALTER TABLE "OrganizationPaymentMethods" ALTER COLUMN "Uuid" SET DEFAULT uuidv7();
+
+    INSERT INTO "OrganizationPaymentMethods" ("OrganizationUuid", "Provider", "Active", "AdminOnly", "IsDefault")
+    SELECT o."Uuid", p."Provider", p."Active", p."AdminOnly", p."IsDefault"
+    FROM "Organizations" o
+    CROSS JOIN "PaymentMethods" p
+    ON CONFLICT DO NOTHING;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261216230102_AddOrganizationPaymentMethods') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261216230102_AddOrganizationPaymentMethods', '10.0.11');
+    END IF;
+END $EF$;
+COMMIT;
+

@@ -844,6 +844,36 @@ namespace Eventuras.Infrastructure.Migrations
                     b.ToTable("OrganizationMemberRoles");
                 });
 
+            modelBuilder.Entity("Eventuras.Domain.OrganizationPaymentMethod", b =>
+                {
+                    b.Property<Guid>("OrganizationUuid")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Provider")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("AdminOnly")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("Uuid")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("OrganizationUuid", "Provider");
+
+                    b.HasIndex("Provider");
+
+                    b.HasIndex("Uuid")
+                        .IsUnique();
+
+                    b.ToTable("OrganizationPaymentMethods");
+                });
+
             modelBuilder.Entity("Eventuras.Domain.OrganizationSetting", b =>
                 {
                     b.Property<int>("OrganizationId")
@@ -1511,6 +1541,26 @@ namespace Eventuras.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("OrganizationMember");
+                });
+
+            modelBuilder.Entity("Eventuras.Domain.OrganizationPaymentMethod", b =>
+                {
+                    b.HasOne("Eventuras.Domain.Organization", "Organization")
+                        .WithMany()
+                        .HasForeignKey("OrganizationUuid")
+                        .HasPrincipalKey("Uuid")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Eventuras.Domain.PaymentMethod", "PaymentMethod")
+                        .WithMany()
+                        .HasForeignKey("Provider")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Organization");
+
+                    b.Navigation("PaymentMethod");
                 });
 
             modelBuilder.Entity("Eventuras.Domain.OrganizationSetting", b =>

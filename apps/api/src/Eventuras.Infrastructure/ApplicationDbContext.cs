@@ -34,6 +34,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<EventCollection> EventCollections { get; set; }
     public DbSet<EventCollectionMapping> EventCollectionMappings { get; set; }
     public DbSet<OrganizationSetting> OrganizationSettings { get; set; }
+    public DbSet<OrganizationPaymentMethod> OrganizationPaymentMethods { get; set; }
     public DbSet<BusinessEvent> BusinessEvents { get; set; }
     public DbSet<ProcessingPurpose> ProcessingPurposes { get; set; }
     public DbSet<PurposeDecision> PurposeDecisions { get; set; }
@@ -70,6 +71,25 @@ public class ApplicationDbContext : DbContext
 
         builder.Entity<OrganizationSetting>()
             .HasIndex(s => s.Uuid)
+            .IsUnique();
+
+        builder.Entity<OrganizationPaymentMethod>()
+            .HasKey(m => new { m.OrganizationUuid, m.Provider });
+
+        builder.Entity<OrganizationPaymentMethod>()
+            .HasOne(m => m.Organization)
+            .WithMany()
+            .HasForeignKey(m => m.OrganizationUuid)
+            .HasPrincipalKey(o => o.Uuid)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<OrganizationPaymentMethod>()
+            .HasOne(m => m.PaymentMethod)
+            .WithMany()
+            .HasForeignKey(m => m.Provider);
+
+        builder.Entity<OrganizationPaymentMethod>()
+            .HasIndex(m => m.Uuid)
             .IsUnique();
 
         var eventInfo = builder.Entity<EventInfo>();
