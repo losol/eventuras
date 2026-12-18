@@ -165,7 +165,8 @@ public class RegistrationsController : ControllerBase
                 CreateOrder = dto.CreateOrder,
                 Products = dto.Products,
                 Verified = true,
-                EnforceCapacity = !User.IsAdmin()
+                EnforceCapacity = !User.IsAdmin(),
+                PaymentMethod = dto.PaymentMethod
             }, cancellationToken);
 
         if (!dto.Empty)

@@ -71,6 +71,17 @@ public class OrderManagementService : IOrderManagementService
             .AsNoTracking()
             .FirstOrDefaultAsync(o => o.OrderId == order.OrderId, cancellationToken);
 
+        if (before != null && before.PaymentMethod != order.PaymentMethod)
+        {
+            var registration = order.Registration ?? await _registrationRetrievalService
+                .GetRegistrationByIdAsync(order.RegistrationId, null, cancellationToken);
+            var organizationUuid = await _registrationRetrievalService
+                .GetOrganizationUuidAsync(order.RegistrationId, cancellationToken);
+            await RegistrationPaymentMethods.CheckSelectableAsync(_context, organizationUuid, order.PaymentMethod,
+                () => _registrationAccessControlService.HasAdminAccessAsync(registration, cancellationToken),
+                cancellationToken);
+        }
+
         if (before != null && before.Status != order.Status)
         {
             var organizationUuid = await _registrationRetrievalService

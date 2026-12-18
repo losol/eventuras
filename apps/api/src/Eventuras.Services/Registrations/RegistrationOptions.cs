@@ -29,4 +29,10 @@ public class RegistrationOptions
     ///     false; self-service registrations keep it true.
     /// </summary>
     public bool EnforceCapacity { get; set; } = true;
+
+    /// <summary>
+    ///     Payment method chosen by the caller. Checked against the event organization's
+    ///     methods before the registration is saved; null uses the organization's default.
+    /// </summary>
+    public Domain.PaymentMethod.PaymentProvider? PaymentMethod { get; set; }
 }

@@ -155,6 +155,72 @@ public class RegistrationManagementServiceTests : IDisposable
             Times.Never);
     }
 
+    [Fact]
+    public async Task Should_Use_Organization_Default_PaymentMethod_When_Creating_Registration()
+    {
+        var eventInfo = MakeFullEvent(maxParticipants: 0, verifiedRegistrations: 0);
+        var service = BuildService(eventInfo);
+        var orgUuid = _context.Organizations.Single(o => o.OrganizationId == eventInfo.OrganizationId).Uuid;
+        _context.PaymentMethods.Add(new PaymentMethod
+        {
+            Provider = PaymentMethod.PaymentProvider.EmailInvoice,
+            Name = "Email",
+            Active = true,
+            IsDefault = true
+        });
+        _context.OrganizationPaymentMethods.AddRange(
+            new OrganizationPaymentMethod
+            {
+                OrganizationUuid = orgUuid,
+                Provider = PaymentMethod.PaymentProvider.EmailInvoice,
+                Active = true
+            },
+            new OrganizationPaymentMethod
+            {
+                OrganizationUuid = orgUuid,
+                Provider = PaymentMethod.PaymentProvider.PowerOfficeEmailInvoice,
+                Active = true,
+                IsDefault = true
+            });
+        await _context.SaveChangesAsync();
+
+        var registration = await service.CreateRegistrationAsync(eventInfo.EventInfoId, Guid.NewGuid());
+
+        Assert.Equal(PaymentMethod.PaymentProvider.PowerOfficeEmailInvoice, registration.PaymentMethod);
+    }
+
+    [Fact]
+    public async Task Should_Fall_Back_To_Global_Default_PaymentMethod_When_Organization_Has_None()
+    {
+        var eventInfo = MakeFullEvent(maxParticipants: 0, verifiedRegistrations: 0);
+        var service = BuildService(eventInfo);
+        _context.PaymentMethods.AddRange(
+            new PaymentMethod { Provider = PaymentMethod.PaymentProvider.EmailInvoice, Name = "Email", Active = true },
+            new PaymentMethod
+            {
+                Provider = PaymentMethod.PaymentProvider.StripeInvoice,
+                Name = "Stripe",
+                Active = true,
+                IsDefault = true
+            });
+        await _context.SaveChangesAsync();
+
+        var registration = await service.CreateRegistrationAsync(eventInfo.EventInfoId, Guid.NewGuid());
+
+        Assert.Equal(PaymentMethod.PaymentProvider.StripeInvoice, registration.PaymentMethod);
+    }
+
+    [Fact]
+    public async Task Should_Keep_Fallback_PaymentMethod_When_No_Methods_Are_Set_Up()
+    {
+        var eventInfo = MakeFullEvent(maxParticipants: 0, verifiedRegistrations: 0);
+        var service = BuildService(eventInfo);
+
+        var registration = await service.CreateRegistrationAsync(eventInfo.EventInfoId, Guid.NewGuid());
+
+        Assert.Equal(PaymentMethod.PaymentProvider.EmailInvoice, registration.PaymentMethod);
+    }
+
     private static EventInfo MakeFullEvent(int maxParticipants, int verifiedRegistrations)
     {
         var eventInfo = new EventInfo

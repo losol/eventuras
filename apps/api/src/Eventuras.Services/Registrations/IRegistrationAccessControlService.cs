@@ -31,6 +31,11 @@ public interface IRegistrationAccessControlService
     Task CheckRegistrationUpdateAccessAsync(Registration registration, CancellationToken cancellationToken = default);
 
     /// <summary>
+    ///     True for a system admin, or an admin member of the current organization when it owns the event.
+    /// </summary>
+    Task<bool> HasAdminAccessAsync(Registration registration, CancellationToken cancellationToken = default);
+
+    /// <summary>
     ///     Anonymous users are not permitted to list any registrations.<br />
     ///     Admins can list registrations to events of their org.<br />
     ///     Super admins and system admins can read all registrations.<br />
