@@ -102,7 +102,12 @@
       "quantity": "Antall",
       "amount": "Beløp",
       "total": "Sum",
-      "differsOverwrite": "Kunden i regnskapssystemet er ikke lik betaleren. Feltene under blir oppdatert når du sender. Velg «Behold» for å la et felt stå."
+      "differsOverwrite": "Kunden i regnskapssystemet er ikke lik betaleren. Feltene under blir oppdatert når du sender. Velg «Behold» for å la et felt stå.",
+      "draftsIntro": "{count, plural, one {# ordre} other {# ordre}} er ikke verifisert ennå. Verifiser dem først, så kan de faktureres nå.",
+      "verifyDrafts": "Verifiser {count}",
+      "skipDrafts": "Hopp over",
+      "verifying": "Verifiserer … {done} av {total}",
+      "verifyFailed": "{count, plural, one {# ordre} other {# ordre}} kunne ikke verifiseres."
     }
   },
   "editEvent": {
@@ -301,7 +306,8 @@
       "openFullPage": "Åpne ordresiden",
       "open": "Vis ordre #{id}",
       "loadFailed": "Kunne ikke hente ordren.",
-      "actions": "Handlinger"
+      "actions": "Handlinger",
+      "invoicedWithoutInvoice": "Fakturert, men ingen faktura er knyttet til ordren"
     }
   },
   "organizations": {

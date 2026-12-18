@@ -102,7 +102,12 @@
       "quantity": "Quantity",
       "amount": "Amount",
       "total": "Total",
-      "differsOverwrite": "The customer in the accounting system differs from the payer. The fields below are updated when you send. Choose «Keep» to leave a field as it is."
+      "differsOverwrite": "The customer in the accounting system differs from the payer. The fields below are updated when you send. Choose «Keep» to leave a field as it is.",
+      "draftsIntro": "{count, plural, one {# order is} other {# orders are}} not verified yet. Verify them first so they can be invoiced now.",
+      "verifyDrafts": "Verify {count}",
+      "skipDrafts": "Skip",
+      "verifying": "Verifying … {done} of {total}",
+      "verifyFailed": "{count, plural, one {# order} other {# orders}} could not be verified."
     }
   },
   "editEvent": {
@@ -301,7 +306,8 @@
       "openFullPage": "Open order page",
       "open": "View order #{id}",
       "loadFailed": "Could not load the order.",
-      "actions": "Actions"
+      "actions": "Actions",
+      "invoicedWithoutInvoice": "Invoiced, but no invoice is linked to the order"
     }
   },
   "organizations": {
