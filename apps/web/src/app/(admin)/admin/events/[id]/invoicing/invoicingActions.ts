@@ -28,6 +28,18 @@ const PAGE_SIZE = 250;
 export async function getInvoiceableOrders(
   eventId: number
 ): Promise<ServerActionResult<OrderDto[]>> {
+  return getEventOrders(eventId, 'Verified');
+}
+
+/** Orders on the event still in draft, to verify before invoicing. */
+export async function getDraftOrders(eventId: number): Promise<ServerActionResult<OrderDto[]>> {
+  return getEventOrders(eventId, 'Draft');
+}
+
+async function getEventOrders(
+  eventId: number,
+  status: 'Draft' | 'Verified'
+): Promise<ServerActionResult<OrderDto[]>> {
   try {
     const organizationId = getOrganizationId();
     const orders: OrderDto[] = [];
@@ -38,7 +50,7 @@ export async function getInvoiceableOrders(
         headers: { 'Eventuras-Org-Id': organizationId },
         query: {
           EventId: eventId,
-          Status: 'Verified',
+          Status: status,
           OrganizationId: organizationId,
           IncludeRegistration: true,
           IncludeUser: true,

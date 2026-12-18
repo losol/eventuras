@@ -142,7 +142,11 @@ const Row = ({ term, children }: { term: string; children: ReactNode }) => (
 function InvoiceInfo({ order, onChanged }: Readonly<{ order: OrderDto; onChanged?: () => void }>) {
   const t = useTranslations('admin.orders.details');
   const invoiceId = order.invoice?.invoiceId ?? order.invoiceId;
-  if (invoiceId == null) return <>{t('notInvoiced')}</>;
+  if (invoiceId == null) {
+    // Status can say invoiced without a linked invoice, e.g. when set by hand.
+    const invoiced = order.status === 'Invoiced' || order.status === 'Refunded';
+    return <>{t(invoiced ? 'invoicedWithoutInvoice' : 'notInvoiced')}</>;
+  }
   const externalId = order.invoice?.externalInvoiceId;
 
   return (

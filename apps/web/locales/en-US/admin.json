@@ -102,7 +102,12 @@
       "quantity": "Quantity",
       "amount": "Amount",
       "total": "Total",
-      "differsOverwrite": "The customer in the accounting system differs from the payer. The fields below are updated when you send. Choose «Keep» to leave a field as it is."
+      "differsOverwrite": "The customer in the accounting system differs from the payer. The fields below are updated when you send. Choose «Keep» to leave a field as it is.",
+      "draftsIntro": "{count, plural, one {# order is} other {# orders are}} not verified yet. Verify them first so they can be invoiced now.",
+      "verifyDrafts": "Verify {count}",
+      "skipDrafts": "Skip",
+      "verifying": "Verifying … {done} of {total}",
+      "verifyFailed": "{count, plural, one {# order} other {# orders}} could not be verified."
     }
   },
   "editEvent": {
@@ -313,7 +318,8 @@
       "openFullPage": "Open order page",
       "open": "View order #{id}",
       "loadFailed": "Could not load the order.",
-      "actions": "Actions"
+      "actions": "Actions",
+      "invoicedWithoutInvoice": "Invoiced, but no invoice is linked to the order"
     }
   },
   "organizations": {
@@ -461,7 +467,39 @@
       "save": "Save",
       "cancel": "Cancel",
       "saved": "Setting saved.",
-      "choose": "Choose …"
+      "choose": "Choose …",
+      "about": "About {label}",
+      "copyKey": "Copy the key",
+      "labels": {
+        "POWER_OFFICE_ENVIRONMENT": "Environment",
+        "POWER_OFFICE_APP_KEY": "Application key",
+        "POWER_OFFICE_CLIENT_KEY": "Client key",
+        "POWER_OFFICE_SUBSCRIPTION_KEY": "Subscription key",
+        "POWER_OFFICE_DEFAULT_SALES_ACCOUNT": "Default sales account",
+        "POWER_OFFICE_CREATE_PROJECTS": "Create projects",
+        "POWER_OFFICE_PROJECT_CODE_PREFIX": "Project code prefix",
+        "OrganizationSmtpSettings": {
+          "Host": "Server",
+          "Port": "Port",
+          "User": "Username",
+          "Password": "Password",
+          "FromAddress": "From address",
+          "FromName": "From name",
+          "Enabled": "Enabled"
+        },
+        "OrganizationSendGridSettings": {
+          "Key": "API key",
+          "FromAddress": "From address",
+          "FromName": "From name",
+          "Enabled": "Enabled"
+        },
+        "OrganizationTwilioSettings": {
+          "From": "From number",
+          "Sid": "Account SID",
+          "AuthToken": "Auth token",
+          "Enabled": "Enabled"
+        }
+      }
     },
     "systemAdminOnly": "System admin only",
     "version": {
