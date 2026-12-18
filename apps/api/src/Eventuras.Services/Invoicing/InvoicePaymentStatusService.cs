@@ -83,7 +83,7 @@ internal class InvoicePaymentStatusService : IInvoicePaymentStatusService
                      ?? throw new InvoicingException(
                          $"The accounting system for {paymentMethod} does not report payment status.");
 
-        var changed = Apply(invoice, status, organization.Uuid);
+        var changed = await ApplyAsync(invoice, status, organization.Uuid, cancellationToken);
         if (changed)
         {
             await _db.SaveChangesAsync(cancellationToken);
@@ -94,35 +94,69 @@ internal class InvoicePaymentStatusService : IInvoicePaymentStatusService
         return new InvoicePaymentRefresh(status, invoice.Paid, changed, SystemClock.Instance.GetCurrentInstant());
     }
 
-    // Only a sent invoice decides Paid: an unpaid balance can undo a payment, a draft or an unknown state can't.
-    private bool Apply(Invoice invoice, InvoicePaymentStatus status, Guid organizationUuid)
+    private const string EventPrefix = "invoice.payment.";
+
+    // Settled states and their event names; NotSent and Unknown say nothing about payment.
+    private static readonly Dictionary<InvoicePaymentState, string> SettledStates = new()
     {
-        bool? paid = status.State switch
-        {
-            InvoicePaymentState.Paid => true,
-            InvoicePaymentState.Unpaid => false,
-            _ => null
-        };
-        if (paid == null || paid == invoice.Paid)
+        [InvoicePaymentState.Unpaid] = "unpaid",
+        [InvoicePaymentState.Paid] = "paid",
+        [InvoicePaymentState.Credited] = "credited",
+        [InvoicePaymentState.WrittenOff] = "writtenoff",
+        [InvoicePaymentState.Reversed] = "reversed"
+    };
+
+    // Only Paid sets Paid; credited, written off and reversed invoices were not paid. An event is
+    // recorded when the state differs from the last recorded one, or from Paid when none is.
+    private async Task<bool> ApplyAsync(Invoice invoice, InvoicePaymentStatus status, Guid organizationUuid,
+        CancellationToken cancellationToken)
+    {
+        if (!SettledStates.TryGetValue(status.State, out var name))
         {
             return false;
         }
 
-        invoice.Paid = paid.Value;
+        var paid = status.State == InvoicePaymentState.Paid;
+        var flagChanged = invoice.Paid != paid;
+        var previous = await LastRecordedStateAsync(invoice.Orders[0], cancellationToken)
+                       ?? SettledStates[invoice.Paid ? InvoicePaymentState.Paid : InvoicePaymentState.Unpaid];
+        invoice.Paid = paid;
+        if (previous == name)
+        {
+            return flagChanged;
+        }
+
         var actorUserUuid = _httpContextAccessor.HttpContext?.User?.GetUserId();
         var number = status.InvoiceNo == null ? "Invoice" : $"Invoice {status.InvoiceNo}";
+        var message = status.State switch
+        {
+            InvoicePaymentState.Paid => $"{number} is paid in the accounting system",
+            InvoicePaymentState.Credited => $"{number} is credited in the accounting system",
+            InvoicePaymentState.WrittenOff => $"{number} is written off in the accounting system",
+            InvoicePaymentState.Reversed => $"{number} is reversed in the accounting system",
+            _ => $"{number} has an outstanding balance in the accounting system"
+        };
         foreach (var order in invoice.Orders)
         {
-            _businessEventService.AddEvent(BusinessEventSubjects.ForOrder(order.Uuid),
-                paid.Value ? "invoice.payment.paid" : "invoice.payment.unpaid",
-                paid.Value
-                    ? $"{number} is paid in the accounting system"
-                    : $"{number} has an outstanding balance in the accounting system again",
+            _businessEventService.AddEvent(BusinessEventSubjects.ForOrder(order.Uuid), EventPrefix + name, message,
                 organizationUuid: organizationUuid, actorUserUuid: actorUserUuid,
                 metadata: new { invoiceNo = status.InvoiceNo });
         }
 
         return true;
+    }
+
+    private async Task<string?> LastRecordedStateAsync(Order order, CancellationToken cancellationToken)
+    {
+        var subject = BusinessEventSubjects.ForOrder(order.Uuid);
+        var eventType = await _db.BusinessEvents.AsNoTracking()
+            .Where(e => e.SubjectType == subject.Type && e.SubjectUuid == subject.Uuid &&
+                        e.EventType.StartsWith(EventPrefix))
+            .OrderByDescending(e => e.CreatedAt)
+            .ThenByDescending(e => e.Uuid)
+            .Select(e => e.EventType)
+            .FirstOrDefaultAsync(cancellationToken);
+        return eventType?[EventPrefix.Length..];
     }
 
     private async Task CheckAccessAsync(Invoice invoice, CancellationToken cancellationToken)

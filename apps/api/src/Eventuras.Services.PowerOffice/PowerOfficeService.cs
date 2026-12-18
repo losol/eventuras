@@ -161,7 +161,10 @@ public class PowerOfficeService : IInvoicingProvider
         {
             var outgoing = await client.FindOutgoingInvoiceAsync(salesOrderId);
             var sentState = outgoing == null ? await client.GetSentStateAsync(salesOrderId) : null;
-            var status = PowerOfficePaymentStatusMapper.Map(outgoing, sentState);
+            var matched = outgoing != null && PowerOfficePaymentStatusMapper.NeedsMatch(outgoing)
+                ? await client.GetLedgerEntriesByMatchIdAsync(outgoing.MatchId!.Value)
+                : null;
+            var status = PowerOfficePaymentStatusMapper.Map(outgoing, sentState, matched);
             _logger.LogInformation("PowerOffice sales order {SalesOrderId} payment status: {State}",
                 salesOrderId, status.State);
             return status;

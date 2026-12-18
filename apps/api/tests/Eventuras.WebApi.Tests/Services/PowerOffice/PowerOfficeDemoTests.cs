@@ -319,7 +319,7 @@ public class PowerOfficeDemoTests
 
     // Sends without delivery (PdfPrintForDownload), like the CreateAndSendInvoice flow would.
     [Fact]
-    public async Task Should_Report_A_Draft_As_Not_Sent_And_A_Sent_Invoice_As_Unpaid_In_The_Demo_Client()
+    public async Task Should_Report_A_Draft_As_Not_Sent_A_Sent_Invoice_As_Unpaid_And_A_Credit_As_Credited_In_The_Demo_Client()
     {
         var client = CreateClient();
         var service = CreateService();
@@ -350,6 +350,35 @@ public class PowerOfficeDemoTests
         Assert.False(string.IsNullOrEmpty(status.InvoiceNo));
         Assert.True(status.OutstandingAmount > 0);
         Assert.NotNull(status.DueDate);
+
+        // A credit note for the invoice is matched with it in the customer ledger.
+        var creditNote = await client.SendAsync<PowerOfficeSalesOrder>(HttpMethod.Post, "SalesOrders/Complete",
+            new
+            {
+                CustomerNo = long.Parse(created.CustomerSync.Customer.Id),
+                SalesOrderStatus = "Draft",
+                RelatedInvoiceNo = long.Parse(status.InvoiceNo!),
+                SalesOrderLines = new[]
+                {
+                    new { LineType = "Normal", SortOrder = 0, ProductCode = "EVENTURAS-TEST", Quantity = -1m,
+                        ProductUnitPrice = 1m }
+                }
+            });
+        await WaitForReplicaAsync();
+        await client.SendAsync<JsonElement>(HttpMethod.Post, $"SalesOrders/{creditNote.Id}/CreateAndSendInvoice",
+            new { DeliveryType = "PdfPrintForDownload" });
+
+        for (var attempt = 0; attempt < 10; attempt++)
+        {
+            await WaitForReplicaAsync();
+            status = await service.GetPaymentStatusAsync(invoice);
+            if (status.State == InvoicePaymentState.Credited)
+            {
+                break;
+            }
+        }
+
+        Assert.Equal(InvoicePaymentState.Credited, status.State);
     }
 
     // v2 reads come from a replica; PowerOffice advises waiting 1-2 s after a write.
