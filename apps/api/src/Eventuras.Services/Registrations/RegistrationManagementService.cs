@@ -111,12 +111,23 @@ internal class RegistrationManagementService : IRegistrationManagementService
         var user = await _userRetrievalService.GetUserByIdAsync(userId, null, cancellationToken);
         registration.ParticipantName = user.Name;
 
-        // Use the active default payment method from the database if available
-        var defaultPaymentMethod = await _context.PaymentMethods
-            .FirstOrDefaultAsync(pm => pm.IsDefault && pm.Active, cancellationToken);
-        if (defaultPaymentMethod != null)
+        // Checked before saving, so a refused payment method leaves no registration behind.
+        var organizationUuid = await _context.Organizations
+            .AsNoTracking()
+            .Where(o => o.OrganizationId == eventInfo.OrganizationId)
+            .Select(o => (Guid?)o.Uuid)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (options.PaymentMethod is { } chosen)
         {
-            registration.PaymentMethod = defaultPaymentMethod.Provider;
+            await RegistrationPaymentMethods.CheckSelectableAsync(_context, organizationUuid, chosen,
+                () => _registrationAccessControlService.HasAdminAccessAsync(registration, cancellationToken),
+                cancellationToken);
+            registration.PaymentMethod = chosen;
+        }
+        else if (await RegistrationPaymentMethods.GetDefaultAsync(_context, organizationUuid, cancellationToken)
+                 is { } defaultProvider)
+        {
+            registration.PaymentMethod = defaultProvider;
         }
 
         // Check if the registration should be verified, and only set it if it's a draft
@@ -190,11 +201,6 @@ internal class RegistrationManagementService : IRegistrationManagementService
             // whose registration triggered the auto-flip.
             if (previousStatus != eventInfo.Status)
             {
-                var organizationUuid = await _context.Organizations
-                    .AsNoTracking()
-                    .Where(o => o.OrganizationId == eventInfo.OrganizationId)
-                    .Select(o => (Guid?)o.Uuid)
-                    .FirstOrDefaultAsync(cancellationToken);
                 _businessEventService.AddEvent(
                     BusinessEventSubjects.ForEvent(eventInfo.Uuid),
                     "event.status.changed",
@@ -231,6 +237,16 @@ internal class RegistrationManagementService : IRegistrationManagementService
         var before = await _context.Registrations
             .AsNoTracking()
             .FirstOrDefaultAsync(r => r.RegistrationId == registration.RegistrationId, cancellationToken);
+
+        if (before != null && before.PaymentMethod != registration.PaymentMethod)
+        {
+            var organizationUuid = await _registrationRetrievalService
+                .GetOrganizationUuidAsync(registration.RegistrationId, cancellationToken);
+            await RegistrationPaymentMethods.CheckSelectableAsync(_context, organizationUuid,
+                registration.PaymentMethod,
+                () => _registrationAccessControlService.HasAdminAccessAsync(registration, cancellationToken),
+                cancellationToken);
+        }
 
         // Checked here rather than only on the request DTOs, so every way of changing the
         // payer (POST, PUT, PATCH) is held to the same rules before orders copy it.

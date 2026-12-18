@@ -219,6 +219,9 @@ internal class RegistrationAccessControlService : IRegistrationAccessControlServ
                r.EventInfo.Organization.Members.Any(m => m.UserId == user.GetUserId()));
     }
 
+    public Task<bool> HasAdminAccessAsync(Registration registration, CancellationToken cancellationToken = default)
+        => CheckAdminAccessAsync(_httpContextAccessor.HttpContext!.User, registration, cancellationToken);
+
     private async Task<bool> CheckAdminAccessAsync(ClaimsPrincipal user, Registration registration,
         CancellationToken cancellationToken = default)
     {
