@@ -34,9 +34,11 @@ export function OrderSummaryList({ orders, onOpenOrder }: Readonly<OrderSummaryL
             )}
           </span>
           <span className="flex flex-wrap items-center gap-2">
-            <span className="tabular-nums">
-              {formatPrice(orderTotals(order).incVat, undefined, locale)}
-            </span>
+            {(order.totalIncVat != null || (order.items?.length ?? 0) > 0) && (
+              <span className="tabular-nums">
+                {formatPrice(orderTotals(order).incVat, undefined, locale)}
+              </span>
+            )}
             <Badge variant="subtle" status={orderBadgeStatus(order.status)}>
               {t(orderStatusLabelKey(order.status))}
             </Badge>
