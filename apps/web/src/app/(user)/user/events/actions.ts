@@ -11,8 +11,10 @@ import { Logger } from '@eventuras/logger';
 
 import { client } from '@/lib/eventuras-client';
 import {
+  getV3EventsByEventIdPaymentMethods,
   NewRegistrationDto,
   OrderLineModel,
+  PaymentMethodOptionDto,
   postV3Registrations,
   postV3RegistrationsByIdProducts,
   ProductDto,
@@ -104,6 +106,27 @@ async function addProductsToRegistration(
     'Products added successfully'
   );
   return response.data;
+}
+
+/**
+ * The payment methods a registration for the event may use. An empty list leaves the
+ * choice to the payer type, as before, so a failed lookup doesn't block registering.
+ */
+export async function getEventPaymentMethods(eventId: number): Promise<PaymentMethodOptionDto[]> {
+  try {
+    const response = await getV3EventsByEventIdPaymentMethods({
+      client,
+      path: { eventId },
+    });
+    if (!response.data) {
+      logger.warn({ eventId, error: response.error }, 'Failed to load payment methods');
+      return [];
+    }
+    return response.data;
+  } catch (error) {
+    logger.warn({ eventId, error }, 'Unexpected error loading payment methods');
+    return [];
+  }
 }
 
 /**
