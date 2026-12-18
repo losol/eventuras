@@ -42,10 +42,12 @@ public class InvoiceInfo
             OrderId = string.Join('-', orders.Select(o => o.OrderId)),
             OrderDate = orders.Min(o => o.OrderTime.ToLocalDate()),
             DueDate = orders.CalculateDueDate(),
+            // Blank counts as missing: new orders start with CustomerName "", and an empty
+            // payer field in the form arrives as "". `??` would stop at those.
             CustomerEmail = orders.FirstFilled(o =>
-                o.CustomerEmail ?? o.Registration.CustomerEmail ?? o.Registration.User.Email),
+                FirstNonBlank(o.CustomerEmail, o.Registration.CustomerEmail, o.Registration.User.Email)),
             CustomerName = orders.FirstFilled(o =>
-                o.CustomerName ?? o.Registration.ParticipantName ?? o.Registration.User.Name),
+                FirstNonBlank(o.CustomerName, o.Registration.ParticipantName, o.Registration.User.Name)),
             CustomerVatNumber = orders.FirstFilled(o => o.CustomerVatNumber),
             CustomerAddress = orders.FirstFilled(o => o.Registration.CustomerAddress),
             CustomerCity = orders.FirstFilled(o => o.Registration.CustomerCity),
@@ -74,9 +76,10 @@ public class InvoiceInfo
     private static string FormatDescription(Order order)
     {
         // The participant, not the payer: when an organization pays, CustomerName is the organization.
-        var participantName = order.Registration.ParticipantName
-                              ?? order.Registration.User?.Name
-                              ?? order.CustomerName;
+        var participantName = FirstNonBlank(
+            order.Registration.ParticipantName,
+            order.Registration.User?.Name,
+            order.CustomerName);
 
         var eventInfoTitle = order.Registration.EventInfo.Title;
         var invoiceDescription = $"Deltakelse for {participantName} på {eventInfoTitle}";
@@ -93,4 +96,7 @@ public class InvoiceInfo
 
         return invoiceDescription;
     }
+
+    private static string FirstNonBlank(params string[] values) =>
+        values.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v));
 }
