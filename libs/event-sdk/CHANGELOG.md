@@ -1,5 +1,24 @@
 # @eventuras/event-sdk
 
+## 3.11.0
+
+### Minor Changes
+
+- 85ae9e0: New `GET /v3/events/{id}/payment-methods` lists the payment methods a registration for the event may use: the organization's active methods, with admin-only ones only for its admins.
+- 8d6f9c4: Creating an invoice now returns `feedback`: a list of items with a code, a severity (`Info` or `Warning`) and a message. When PowerOffice refuses EHF because the organization number is not registered in ELMA, the invoice is sent as PDF by email instead of failing. The admin then sees a warning with code `customer.delivery.fallback`, and the order history records it.
+- c378480: Admins can list and update the current organization's payment methods: active, admin-only and default. Only one method is the default, and it must be active.
+
+### Patch Changes
+
+- Updated dependencies [8d6f9c4]
+- Updated dependencies [ea01dde]
+- Updated dependencies [85ae9e0]
+- Updated dependencies [8d6f9c4]
+- Updated dependencies [c378480]
+- Updated dependencies [8d6f9c4]
+- Updated dependencies [7ede474]
+  - @eventuras/api@3.17.0
+
 ## 3.10.0
 
 ### Minor Changes

@@ -1,5 +1,17 @@
 # @eventuras/api
 
+## 3.17.0
+
+### Minor Changes
+
+- 8d6f9c4: When an invoice is made, the payer's customer in PowerOffice is compared with the payer in Eventuras. Empty fields are filled in; a field that differs is only overwritten when the person invoicing chooses it, for persons and organizations alike. The order's activity log shows what was created, updated or left as it was, by field name.
+- ea01dde: When invoicing changes a customer in PowerOffice, a note on the sales order says who changed it from Eventuras and which fields, with the old and new value. PowerOffice has no notes on customers, so the sales order is where the change is recorded.
+- 85ae9e0: New `GET /v3/events/{id}/payment-methods` lists the payment methods a registration for the event may use: the organization's active methods, with admin-only ones only for its admins.
+- 8d6f9c4: Creating an invoice now returns `feedback`: a list of items with a code, a severity (`Info` or `Warning`) and a message. When PowerOffice refuses EHF because the organization number is not registered in ELMA, the invoice is sent as PDF by email instead of failing. The admin then sees a warning with code `customer.delivery.fallback`, and the order history records it.
+- c378480: Admins can list and update the current organization's payment methods: active, admin-only and default. Only one method is the default, and it must be active.
+- 8d6f9c4: The PowerOffice integration now uses the PowerOffice Go v2 API instead of the v1 SDK. Each organization that invoices through PowerOffice needs the new secret setting `POWER_OFFICE_SUBSCRIPTION_KEY` (the product subscription key from PowerOffice's developer portal), and its application key must have v2 access. The new, required organization setting `POWER_OFFICE_ENVIRONMENT` (`Production` or `Demo`) names the environment its keys belong to; `PowerOffice__Mode` and `PowerOffice__TokenStoreName` are no longer read. Invoice drafts are now sales orders in PowerOffice, and the invoice id is the sales order's id.
+- 7ede474: New registrations get the default payment method of the event's organization, and a payment method chosen on a registration or order must be one the organization has active; admin-only methods can only be chosen by its admins.
+
 ## 3.16.0
 
 ### Minor Changes
