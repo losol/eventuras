@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Eventuras.Domain;
 using Eventuras.Services;
@@ -604,6 +605,133 @@ public class OrdersControllerTest : IClassFixture<CustomWebApiApplicationFactory
             await client.GetAsync($"/v3/orders/{order.Entity.OrderId}?includeUser=true&includeRegistration=true");
         var json = await response.CheckOk().AsTokenAsync();
         json.CheckOrder(order.Entity, true, checkRegistration: true);
+    }
+
+    [Fact]
+    public async Task Should_Return_Line_Price_Snapshot_When_Product_Price_Changed()
+    {
+        using var scope = _factory.Services.NewTestScope();
+        using var user = await scope.CreateUserAsync();
+        using var evt = await scope.CreateEventAsync();
+        using var reg = await scope.CreateRegistrationAsync(evt.Entity, user.Entity);
+        using var p = await scope.CreateProductAsync(evt.Entity, name: "Course day", price: 1000, vatPercent: 25);
+        using var order = await scope.CreateOrderAsync(reg.Entity, p.Entity, quantity: 2);
+
+        p.Entity.Price = 1500;
+        p.Entity.VatPercent = 0;
+        p.Entity.Name = "Renamed product";
+        await scope.Db.SaveChangesAsync();
+
+        var client = _factory.CreateClient().AuthenticatedAs(user.Entity);
+        var response = await client.GetAsync($"/v3/orders/{order.Entity.OrderId}");
+        var json = await response.CheckOk().AsTokenAsync();
+
+        var line = json.GetValue<JsonElement>("items").EnumerateArray().Single();
+        Assert.Equal(1000m, line.GetValue<decimal>("price"));
+        Assert.Equal(25m, line.GetValue<decimal>("vatPercent"));
+        Assert.Equal(2500m, line.GetValue<decimal>("lineTotal"));
+        Assert.Equal("Course day", line.GetValue<string>("productName"));
+        Assert.False(line.GetValue<bool>("isRefund"));
+
+        Assert.Equal(2000m, json.GetValue<decimal>("totalExVat"));
+        Assert.Equal(500m, json.GetValue<decimal>("vatTotal"));
+        Assert.Equal(2500m, json.GetValue<decimal>("totalIncVat"));
+    }
+
+    [Fact]
+    public async Task Should_Return_Customer_Snapshot_When_Getting_Order()
+    {
+        using var scope = _factory.Services.NewTestScope();
+        using var user = await scope.CreateUserAsync();
+        using var evt = await scope.CreateEventAsync();
+        using var reg = await scope.CreateRegistrationAsync(evt.Entity, user.Entity);
+        using var order = await scope.CreateOrderAsync(reg.Entity);
+
+        order.Entity.CustomerName = "Acme AS";
+        order.Entity.CustomerEmail = "invoice@acme.test";
+        order.Entity.CustomerVatNumber = "999888777";
+        order.Entity.CustomerInvoiceReference = "PO-42";
+        await scope.Db.SaveChangesAsync();
+
+        var client = _factory.CreateClient().AuthenticatedAsSystemAdmin();
+        var response = await client.GetAsync($"/v3/orders/{order.Entity.OrderId}");
+        var json = await response.CheckOk().AsTokenAsync();
+
+        Assert.Equal("Acme AS", json.GetValue<string>("customerName"));
+        Assert.Equal("invoice@acme.test", json.GetValue<string>("customerEmail"));
+        Assert.Equal("999888777", json.GetValue<string>("customerVatNumber"));
+        Assert.Equal("PO-42", json.GetValue<string>("customerInvoiceReference"));
+    }
+
+    [Fact]
+    public async Task Should_Return_Invoice_Info_When_Order_Is_Invoiced()
+    {
+        using var scope = _factory.Services.NewTestScope();
+        using var user = await scope.CreateUserAsync();
+        using var admin = await scope.CreateUserAsync(role: Roles.Admin);
+        using var org = await scope.CreateOrganizationAsync();
+        using var member = await scope
+            .CreateOrganizationMemberAsync(admin.Entity, org.Entity, role: Roles.Admin);
+        using var evt = await scope.CreateEventAsync(organization: org.Entity);
+        using var reg = await scope.CreateRegistrationAsync(evt.Entity, user.Entity);
+        using var order = await scope.CreateOrderAsync(reg.Entity, status: Order.OrderStatus.Invoiced);
+
+        var invoice = new Invoice { ExternalInvoiceId = "po-sales-order-1", Orders = [order.Entity] };
+        scope.Db.Invoices.Add(invoice);
+        await scope.Db.SaveChangesAsync();
+
+        var client = _factory.CreateClient().AuthenticatedAs(admin.Entity, Roles.Admin);
+        var response =
+            await client.GetAsync($"/v3/orders/{order.Entity.OrderId}?orgId={org.Entity.OrganizationId}");
+        var json = await response.CheckOk().AsTokenAsync();
+
+        Assert.Equal(invoice.InvoiceId, json.GetValue<int?>("invoiceId"));
+        var invoiceJson = json.GetValue<JsonElement>("invoice");
+        Assert.Equal(invoice.InvoiceId, invoiceJson.GetValue<int>("invoiceId"));
+        Assert.Equal(invoice.Uuid.ToString(), invoiceJson.GetValue<string>("uuid"));
+        Assert.Equal("po-sales-order-1", invoiceJson.GetValue<string>("externalInvoiceId"));
+        Assert.False(invoiceJson.GetValue<bool>("paid"));
+    }
+
+    [Fact]
+    public async Task Should_Not_Return_Invoiced_Order_When_Admin_Of_Other_Org()
+    {
+        using var scope = _factory.Services.NewTestScope();
+        using var user = await scope.CreateUserAsync();
+        using var admin = await scope.CreateUserAsync(role: Roles.Admin);
+        using var org = await scope.CreateOrganizationAsync();
+        using var otherOrg = await scope.CreateOrganizationAsync();
+        using var member = await scope
+            .CreateOrganizationMemberAsync(admin.Entity, org.Entity, role: Roles.Admin);
+        using var evt = await scope.CreateEventAsync(organization: otherOrg.Entity);
+        using var reg = await scope.CreateRegistrationAsync(evt.Entity, user.Entity);
+        using var order = await scope.CreateOrderAsync(reg.Entity, status: Order.OrderStatus.Invoiced);
+
+        scope.Db.Invoices.Add(new Invoice { ExternalInvoiceId = "po-sales-order-2", Orders = [order.Entity] });
+        await scope.Db.SaveChangesAsync();
+
+        var client = _factory.CreateClient().AuthenticatedAs(admin.Entity, Roles.Admin);
+        var response =
+            await client.GetAsync($"/v3/orders/{order.Entity.OrderId}?orgId={otherOrg.Entity.OrganizationId}");
+        response.CheckForbidden();
+    }
+
+    [Fact]
+    public async Task Should_Return_Registration_Event_When_IncludeRegistration_Is_Set()
+    {
+        using var scope = _factory.Services.NewTestScope();
+        using var user = await scope.CreateUserAsync();
+        using var evt = await scope.CreateEventAsync();
+        using var reg = await scope.CreateRegistrationAsync(evt.Entity, user.Entity);
+        using var order = await scope.CreateOrderAsync(reg.Entity);
+
+        var client = _factory.CreateClient().AuthenticatedAsSystemAdmin();
+        var response = await client.GetAsync($"/v3/orders/{order.Entity.OrderId}?includeRegistration=true");
+        var json = await response.CheckOk().AsTokenAsync();
+
+        var registration = json.GetValue<JsonElement>("registration");
+        Assert.Equal(evt.Entity.EventInfoId, registration.GetValue<int>("eventId"));
+        Assert.Equal(evt.Entity.Title, registration.GetValue<JsonElement>("event").GetValue<string>("title"));
     }
 
     [Fact]
