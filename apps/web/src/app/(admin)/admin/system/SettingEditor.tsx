@@ -5,12 +5,13 @@ import { useTranslations } from 'next-intl';
 
 import { Badge } from '@eventuras/ratio-ui/core/Badge';
 import { Button } from '@eventuras/ratio-ui/core/Button';
-import { Input, Select } from '@eventuras/ratio-ui/forms';
+import { Input, Select, Switch } from '@eventuras/ratio-ui/forms';
 import { useToast } from '@eventuras/ratio-ui/toast';
 
 import type { OrganizationSettingDto } from '@/lib/eventuras-sdk';
 
 import { updateOrganizationSetting } from './organizationSettingsActions';
+import { booleanSettingValue, isBooleanSetting, isSettingOn } from './settingPresentation';
 
 const inputTypes: Partial<Record<string, string>> = {
   Number: 'number',
@@ -22,17 +23,20 @@ const inputType = (type: OrganizationSettingDto['type']) => inputTypes[type ?? '
 /**
  * Edits one organization setting. A secret is write-only: the page shows whether it
  * is set and takes a new value, but never has the current one to show.
+ * A true/false setting is a switch that saves when flipped.
  */
 export function SettingEditor({
   setting,
+  label,
   secret,
   isSet,
-}: Readonly<{ setting: OrganizationSettingDto; secret: boolean; isSet: boolean }>) {
+}: Readonly<{ setting: OrganizationSettingDto; label: string; secret: boolean; isSet: boolean }>) {
   const t = useTranslations('admin.system.settings');
   const toast = useToast();
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState('');
   const [saving, setSaving] = useState(false);
+  const [on, setOn] = useState(() => isSettingOn(setting.value));
   const name = setting.name ?? '';
 
   const save = async (next: string) => {
@@ -41,11 +45,12 @@ export function SettingEditor({
     setSaving(false);
     if (!result.success) {
       toast.error(result.error.message);
-      return;
+      return false;
     }
     toast.success(t('saved'));
     setValue('');
     setEditing(false);
+    return true;
   };
 
   const status = (
@@ -54,10 +59,25 @@ export function SettingEditor({
     </Badge>
   );
 
+  if (!secret && isBooleanSetting(setting)) {
+    return (
+      <Switch
+        size="sm"
+        aria-label={label}
+        isSelected={on}
+        isDisabled={saving}
+        onChange={async next => {
+          setOn(next);
+          if (!(await save(booleanSettingValue(setting, next)))) setOn(!next);
+        }}
+      />
+    );
+  }
+
   if (setting.allowedValues?.length) {
     return (
       <Select
-        aria-label={setting.description ?? name}
+        aria-label={label}
         size="sm"
         isDisabled={saving}
         value={setting.value ?? ''}
@@ -107,7 +127,7 @@ export function SettingEditor({
       }}
     >
       <Input
-        aria-label={setting.description ?? name}
+        aria-label={label}
         name={name}
         type={secret ? 'password' : inputType(setting.type)}
         autoComplete={secret ? 'new-password' : 'off'}

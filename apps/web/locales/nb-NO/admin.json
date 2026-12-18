@@ -449,7 +449,39 @@
       "save": "Lagre",
       "cancel": "Avbryt",
       "saved": "Innstillingen er lagret.",
-      "choose": "Velg …"
+      "choose": "Velg …",
+      "about": "Om {label}",
+      "copyKey": "Kopier nøkkelen",
+      "labels": {
+        "POWER_OFFICE_ENVIRONMENT": "Miljø",
+        "POWER_OFFICE_APP_KEY": "Applikasjonsnøkkel",
+        "POWER_OFFICE_CLIENT_KEY": "Klientnøkkel",
+        "POWER_OFFICE_SUBSCRIPTION_KEY": "Abonnementsnøkkel",
+        "POWER_OFFICE_DEFAULT_SALES_ACCOUNT": "Standard salgskonto",
+        "POWER_OFFICE_CREATE_PROJECTS": "Opprett prosjekter",
+        "POWER_OFFICE_PROJECT_CODE_PREFIX": "Prefiks for prosjektkode",
+        "OrganizationSmtpSettings": {
+          "Host": "Server",
+          "Port": "Port",
+          "User": "Brukernavn",
+          "Password": "Passord",
+          "FromAddress": "Avsenderadresse",
+          "FromName": "Avsendernavn",
+          "Enabled": "Aktivert"
+        },
+        "OrganizationSendGridSettings": {
+          "Key": "API-nøkkel",
+          "FromAddress": "Avsenderadresse",
+          "FromName": "Avsendernavn",
+          "Enabled": "Aktivert"
+        },
+        "OrganizationTwilioSettings": {
+          "From": "Avsendernummer",
+          "Sid": "Konto-SID",
+          "AuthToken": "Autentiseringstoken",
+          "Enabled": "Aktivert"
+        }
+      }
     },
     "systemAdminOnly": "Kun systemadmin",
     "version": {
