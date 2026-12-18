@@ -371,6 +371,40 @@ export const InvoiceFeedbackSeverity = { INFO: 'Info', WARNING: 'Warning' } as c
 
 export type InvoiceFeedbackSeverity = typeof InvoiceFeedbackSeverity[keyof typeof InvoiceFeedbackSeverity];
 
+export const InvoicePaymentState = {
+    NOT_SENT: 'NotSent',
+    UNPAID: 'Unpaid',
+    PAID: 'Paid',
+    UNKNOWN: 'Unknown'
+} as const;
+
+export type InvoicePaymentState = typeof InvoicePaymentState[keyof typeof InvoicePaymentState];
+
+/**
+ * An invoice's payment status, as the accounting system reported it at .
+ */
+export type InvoicePaymentStatusDto = {
+    status?: InvoicePaymentState;
+    /**
+     * The invoice's paid flag in Eventuras after the check.
+     */
+    paid?: boolean;
+    /**
+     * What remains to be paid, once the invoice is sent.
+     */
+    outstandingAmount?: null | number;
+    dueDate?: null | LocalDate;
+    /**
+     * The invoice number in the accounting system, once sent.
+     */
+    invoiceNo?: null | string;
+    /**
+     * Why the status is `Unknown`.
+     */
+    message?: null | string;
+    checkedAt?: Instant;
+};
+
 /**
  * The payer's customer in the accounting system, as invoicing would find it.
  */
@@ -2607,6 +2641,51 @@ export type GetV3InvoicesByIdResponses = {
 };
 
 export type GetV3InvoicesByIdResponse = GetV3InvoicesByIdResponses[keyof GetV3InvoicesByIdResponses];
+
+export type PostV3InvoicesByIdPaymentStatusRefreshData = {
+    body?: never;
+    headers?: {
+        /**
+         * Optional organization Id. Will be required in API version 4.
+         */
+        'Eventuras-Org-Id'?: number;
+    };
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/v3/invoices/{id}/payment-status/refresh';
+};
+
+export type PostV3InvoicesByIdPaymentStatusRefreshErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PostV3InvoicesByIdPaymentStatusRefreshError = PostV3InvoicesByIdPaymentStatusRefreshErrors[keyof PostV3InvoicesByIdPaymentStatusRefreshErrors];
+
+export type PostV3InvoicesByIdPaymentStatusRefreshResponses = {
+    /**
+     * OK
+     */
+    200: InvoicePaymentStatusDto;
+};
+
+export type PostV3InvoicesByIdPaymentStatusRefreshResponse = PostV3InvoicesByIdPaymentStatusRefreshResponses[keyof PostV3InvoicesByIdPaymentStatusRefreshResponses];
 
 export type PostV3InvoicesPreviewData = {
     body: InvoiceRequestDto;

@@ -3501,6 +3501,139 @@
         }
       }
     },
+    "/v3/invoices/{id}/payment-status/refresh": {
+      "post": {
+        "tags": [
+          "Invoices"
+        ],
+        "summary": "Refresh an invoice's payment status",
+        "description": "Asks the accounting system whether the invoice is sent and paid, and updates the invoice's paid flag to match. NotSent: the draft is not invoiced yet. Unpaid: sent with an outstanding balance. Paid: nothing outstanding. Unknown: see message. For admins of the invoice's organization, with that organization selected, and system admins.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Eventuras-Org-Id",
+            "in": "header",
+            "description": "Optional organization Id. Will be required in API version 4.",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoicePaymentStatusDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoicePaymentStatusDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoicePaymentStatusDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v3/invoices/preview": {
       "post": {
         "tags": [
@@ -7045,6 +7178,62 @@
           "Info",
           "Warning"
         ]
+      },
+      "InvoicePaymentState": {
+        "enum": [
+          "NotSent",
+          "Unpaid",
+          "Paid",
+          "Unknown"
+        ]
+      },
+      "InvoicePaymentStatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/InvoicePaymentState"
+          },
+          "paid": {
+            "type": "boolean",
+            "description": "The invoice's paid flag in Eventuras after the check."
+          },
+          "outstandingAmount": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "What remains to be paid, once the invoice is sent.",
+            "format": "double"
+          },
+          "dueDate": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LocalDate"
+              }
+            ]
+          },
+          "invoiceNo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The invoice number in the accounting system, once sent."
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why the status is `Unknown`."
+          },
+          "checkedAt": {
+            "$ref": "#/components/schemas/Instant"
+          }
+        },
+        "description": "An invoice's payment status, as the accounting system reported it at ."
       },
       "InvoicePreviewDto": {
         "type": "object",
