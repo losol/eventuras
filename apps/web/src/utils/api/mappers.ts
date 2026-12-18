@@ -1,5 +1,6 @@
 import {
   NewRegistrationDto,
+  PaymentMethodOptionDto,
   ProductDto,
   RegistrationCustomerInfoDto,
   RegistrationDto,
@@ -8,10 +9,10 @@ import {
   RegistrationUpdateDto,
 } from '@/lib/eventuras-sdk';
 import {
+  choosePaymentMethod,
   isNorway,
   isOrganizationPayer,
   normalizeOrganizationNumber,
-  paymentMethodForPayer,
 } from '@/lib/payer';
 import { ParticipationTypes, PaymentFormValues, RegistrationProduct } from '@/types';
 
@@ -88,7 +89,8 @@ export const customerFromPaymentForm = (
 export const mapToNewRegistration = (
   userId: string,
   eventId: number,
-  paymentDetails: PaymentFormValues
+  paymentDetails: PaymentFormValues,
+  paymentMethods: PaymentMethodOptionDto[] = []
 ) => {
   const customer = customerFromPaymentForm(paymentDetails);
   const type: RegistrationType = 'Participant';
@@ -98,7 +100,7 @@ export const mapToNewRegistration = (
     customer,
     type,
     createOrder: true,
-    paymentMethod: paymentMethodForPayer(paymentDetails.payerType),
+    paymentMethod: choosePaymentMethod(paymentDetails.payerType, paymentMethods),
   };
 
   return newRegistration;
@@ -106,12 +108,13 @@ export const mapToNewRegistration = (
 
 export const mapToUpdatedRegistration = (
   registration: RegistrationDto,
-  paymentDetails: PaymentFormValues
+  paymentDetails: PaymentFormValues,
+  paymentMethods: PaymentMethodOptionDto[] = []
 ) => {
   const updatedRegistration: RegistrationUpdateDto = {
     customer: customerFromPaymentForm(paymentDetails),
     type: registration.type,
-    paymentMethod: paymentMethodForPayer(paymentDetails.payerType),
+    paymentMethod: choosePaymentMethod(paymentDetails.payerType, paymentMethods),
   };
   return updatedRegistration;
 };

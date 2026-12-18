@@ -1,4 +1,5 @@
 import type {
+  PaymentMethodOptionDto,
   PaymentProvider,
   RegistrationDto,
   RegistrationPayerType,
@@ -17,6 +18,21 @@ export const isOrganizationPayer = (payerType: RegistrationPayerType): boolean =
  */
 export const paymentMethodForPayer = (payerType: RegistrationPayerType): PaymentProvider =>
   isOrganizationPayer(payerType) ? 'PowerOfficeEHFInvoice' : 'PowerOfficeEmailInvoice';
+
+/**
+ * The payer's usual method when the event's organization offers it, else its default,
+ * else its first method. With no list, the usual method, as before.
+ */
+export const choosePaymentMethod = (
+  payerType: RegistrationPayerType,
+  options: PaymentMethodOptionDto[] = []
+): PaymentProvider => {
+  const preferred = paymentMethodForPayer(payerType);
+  if (options.length === 0 || options.some(o => o.provider === preferred)) {
+    return preferred;
+  }
+  return (options.find(o => o.isDefault) ?? options[0])?.provider ?? preferred;
+};
 
 const norwayNames = new Set(['norway', 'norge', 'noreg', 'no']);
 

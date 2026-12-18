@@ -18,7 +18,17 @@ namespace Eventuras.Services.Registrations;
 /// </summary>
 internal static class RegistrationPaymentMethods
 {
-    private sealed record Option(PaymentProvider Provider, bool Active, bool AdminOnly, bool IsDefault);
+    /// <summary>The active methods someone may pick; admin-only ones only for an admin.</summary>
+    public static async Task<IReadOnlyList<PaymentMethodOption>> ListSelectableAsync(
+        ApplicationDbContext db,
+        Guid? organizationUuid,
+        bool isAdmin,
+        CancellationToken cancellationToken)
+    {
+        var options = await LoadAsync(db, organizationUuid, cancellationToken);
+        return options.Where(m => m.Active && (isAdmin || !m.AdminOnly)).ToList();
+    }
+
 
     /// <summary>The default method, else the first active one anyone may pick; null if none is set up.</summary>
     public static async Task<PaymentProvider?> GetDefaultAsync(
@@ -59,30 +69,50 @@ internal static class RegistrationPaymentMethods
         }
     }
 
-    private static async Task<List<Option>> LoadAsync(
+    private static async Task<List<PaymentMethodOption>> LoadAsync(
         ApplicationDbContext db,
         Guid? organizationUuid,
         CancellationToken cancellationToken)
     {
+        var globals = await db.PaymentMethods
+            .AsNoTracking()
+            .OrderBy(m => m.Provider)
+            .ToListAsync(cancellationToken);
+
         if (organizationUuid is { } orgUuid)
         {
+            // Names and types live on the global row, looked up apart so a missing one drops nothing.
+            var byProvider = globals.ToDictionary(g => g.Provider);
             var own = await db.OrganizationPaymentMethods
                 .AsNoTracking()
                 .Where(m => m.OrganizationUuid == orgUuid)
                 .OrderBy(m => m.Provider)
-                .Select(m => new Option(m.Provider, m.Active, m.AdminOnly, m.IsDefault))
                 .ToListAsync(cancellationToken);
 
             if (own.Count > 0)
             {
-                return own;
+                return own.Select(m => new PaymentMethodOption(
+                        m.Provider,
+                        byProvider.GetValueOrDefault(m.Provider)?.Type ?? PaymentProviderType.Invoice,
+                        byProvider.GetValueOrDefault(m.Provider)?.Name ?? m.Provider.ToString(),
+                        m.Active,
+                        m.AdminOnly,
+                        m.IsDefault))
+                    .ToList();
             }
         }
 
-        return await db.PaymentMethods
-            .AsNoTracking()
-            .OrderBy(m => m.Provider)
-            .Select(m => new Option(m.Provider, m.Active, m.AdminOnly, m.IsDefault))
-            .ToListAsync(cancellationToken);
+        return globals
+            .Select(m => new PaymentMethodOption(m.Provider, m.Type, m.Name, m.Active, m.AdminOnly, m.IsDefault))
+            .ToList();
     }
 }
+
+/// <summary>A payment method as one organization offers it.</summary>
+public sealed record PaymentMethodOption(
+    PaymentProvider Provider,
+    PaymentProviderType Type,
+    string Name,
+    bool Active,
+    bool AdminOnly,
+    bool IsDefault);

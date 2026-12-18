@@ -11,6 +11,7 @@ internal static class RegistrationServiceCollectionExtensions
         services.AddTransient<IRegistrationRetrievalService, RegistrationRetrievalService>();
         services.AddTransient<IRegistrationExportService, RegistrationExportService>();
         services.AddTransient<IRegistrationAccessControlService, RegistrationAccessControlService>();
+        services.AddScoped<IEventPaymentMethodService, EventPaymentMethodService>();
         services.AddTransient<IRegistrationManagementService, RegistrationManagementService>();
 
         // Renderer is stateless; reuse one instance (and its registered-type cache) -> singleton.

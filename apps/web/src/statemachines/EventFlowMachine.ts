@@ -1,7 +1,11 @@
 import { assign, createMachine, fromPromise } from 'xstate';
 
 import { fetchUserEventRegistrations } from '@/app/(admin)/admin/actions/registrations';
-import { createEventRegistration, updateEventRegistration } from '@/app/(user)/user/events/actions';
+import {
+  createEventRegistration,
+  getEventPaymentMethods,
+  updateEventRegistration,
+} from '@/app/(user)/user/events/actions';
 import { EventDto, ProductDto, RegistrationDto, UserDto } from '@/lib/eventuras-sdk';
 import { getInitialPaymentFormValues, paymentFormValuesFromRegistration } from '@/lib/payer';
 import { PaymentFormValues } from '@/types';
@@ -261,17 +265,23 @@ const EventFlowMachine = createMachine({
           } = input as EventFlowMachineContext;
 
           let result;
+          const paymentMethods = await getEventPaymentMethods(eventInfo.id!);
 
           if (!inEditMode) {
             const newRegistrationData = mapToNewRegistration(
               user.id!,
               eventInfo.id!,
-              paymentFormValues
+              paymentFormValues,
+              paymentMethods
             );
             result = await createEventRegistration(newRegistrationData, selectedProducts);
           } else {
             const registration = registrations[0];
-            const updatedRegistration = mapToUpdatedRegistration(registration!, paymentFormValues);
+            const updatedRegistration = mapToUpdatedRegistration(
+              registration!,
+              paymentFormValues,
+              paymentMethods
+            );
 
             result = await updateEventRegistration(
               registration!.registrationId!,

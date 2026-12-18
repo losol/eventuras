@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import type { RegistrationDto, UserDto } from '@/lib/eventuras-sdk';
+import type { PaymentMethodOptionDto, RegistrationDto, UserDto } from '@/lib/eventuras-sdk';
 
 import {
+  choosePaymentMethod,
   isNorway,
   isValidNorwegianOrganizationNumber,
   normalizeOrganizationNumber,
@@ -100,5 +101,28 @@ describe('paymentFormValuesFromRegistration', () => {
       city: 'Oslo',
       country: 'Norway',
     });
+  });
+});
+
+describe('choosePaymentMethod', () => {
+  const option = (provider: PaymentMethodOptionDto['provider'], isDefault = false) =>
+    ({ provider, isDefault }) as PaymentMethodOptionDto;
+
+  it('keeps the usual method when there is no list', () => {
+    expect(choosePaymentMethod('Private')).toBe('PowerOfficeEmailInvoice');
+  });
+
+  it('keeps the usual method when the organization offers it', () => {
+    const options = [option('PowerOfficeEmailInvoice', true), option('PowerOfficeEHFInvoice')];
+    expect(choosePaymentMethod('OwnCompany', options)).toBe('PowerOfficeEHFInvoice');
+  });
+
+  it('falls back to the default when the usual method is not offered', () => {
+    const options = [option('EmailInvoice'), option('StripeInvoice', true)];
+    expect(choosePaymentMethod('Private', options)).toBe('StripeInvoice');
+  });
+
+  it('falls back to the first method when there is no default', () => {
+    expect(choosePaymentMethod('Private', [option('EmailInvoice')])).toBe('EmailInvoice');
   });
 });

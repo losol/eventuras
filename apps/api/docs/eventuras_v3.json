@@ -3644,6 +3644,90 @@
         }
       }
     },
+    "/v3/events/{eventId}/payment-methods": {
+      "get": {
+        "tags": [
+          "EventPaymentMethods"
+        ],
+        "summary": "List the payment methods a registration for the event may use",
+        "description": "Returns the active payment methods of the event's organization, ordered by provider. Admin-only methods are included only for a SystemAdmin or an Admin member of that organization. An organization without methods of its own falls back to the global ones.",
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Eventuras-Org-Id",
+            "in": "header",
+            "description": "Optional organization Id. Will be required in API version 4.",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PaymentMethodOptionDto"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many concurrent anonymous requests.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v3/events": {
       "get": {
         "tags": [
@@ -8019,6 +8103,30 @@
           }
         }
       },
+      "PaymentMethodOptionDto": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "$ref": "#/components/schemas/PaymentProvider"
+          },
+          "type": {
+            "$ref": "#/components/schemas/PaymentProviderType"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "adminOnly": {
+            "type": "boolean"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "What a new registration gets when none is chosen."
+          }
+        }
+      },
       "PaymentProvider": {
         "enum": [
           "EmailInvoice",
@@ -9333,6 +9441,9 @@
     },
     {
       "name": "Invoices"
+    },
+    {
+      "name": "EventPaymentMethods"
     },
     {
       "name": "Events"
