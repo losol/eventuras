@@ -741,6 +741,17 @@ export type PageResponseDtoOfUserDto = {
     data?: null | Array<UserDto>;
 };
 
+export type PaymentMethodOptionDto = {
+    provider?: PaymentProvider;
+    type?: PaymentProviderType;
+    name?: null | string;
+    adminOnly?: boolean;
+    /**
+     * What a new registration gets when none is chosen.
+     */
+    isDefault?: boolean;
+};
+
 export const PaymentProvider = {
     EMAIL_INVOICE: 'EmailInvoice',
     POWER_OFFICE_EMAIL_INVOICE: 'PowerOfficeEmailInvoice',
@@ -2576,6 +2587,47 @@ export type PostV3InvoicesResponses = {
 };
 
 export type PostV3InvoicesResponse = PostV3InvoicesResponses[keyof PostV3InvoicesResponses];
+
+export type GetV3EventsByEventIdPaymentMethodsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Optional organization Id. Will be required in API version 4.
+         */
+        'Eventuras-Org-Id'?: number;
+    };
+    path: {
+        eventId: number;
+    };
+    query?: never;
+    url: '/v3/events/{eventId}/payment-methods';
+};
+
+export type GetV3EventsByEventIdPaymentMethodsErrors = {
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Too many concurrent anonymous requests.
+     */
+    429: ProblemDetails;
+};
+
+export type GetV3EventsByEventIdPaymentMethodsError = GetV3EventsByEventIdPaymentMethodsErrors[keyof GetV3EventsByEventIdPaymentMethodsErrors];
+
+export type GetV3EventsByEventIdPaymentMethodsResponses = {
+    /**
+     * OK
+     */
+    200: Array<PaymentMethodOptionDto>;
+};
+
+export type GetV3EventsByEventIdPaymentMethodsResponse = GetV3EventsByEventIdPaymentMethodsResponses[keyof GetV3EventsByEventIdPaymentMethodsResponses];
 
 export type GetV3EventsData = {
     body?: never;
