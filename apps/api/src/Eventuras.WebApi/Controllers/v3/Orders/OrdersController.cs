@@ -36,7 +36,9 @@ public class OrdersController : ControllerBase
             {
                 IncludeUser = request.IncludeUser,
                 IncludeRegistration = request.IncludeRegistration,
-                IncludeOrderLines = true
+                IncludeEvent = request.IncludeRegistration,
+                IncludeOrderLines = true,
+                IncludeInvoice = true
             },
             cancellationToken);
 

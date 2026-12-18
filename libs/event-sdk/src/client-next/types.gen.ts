@@ -552,8 +552,57 @@ export type OrderDto = {
     comments?: string;
     log?: string;
     items?: null | Array<OrderLineDto>;
+    /**
+     * Payer name as stored on the order (snapshot of the registration's payer).
+     */
+    customerName?: null | string;
+    /**
+     * Payer email as stored on the order.
+     */
+    customerEmail?: null | string;
+    /**
+     * Payer organization or VAT number as stored on the order.
+     */
+    customerVatNumber?: null | string;
+    /**
+     * Payer's invoice reference as stored on the order.
+     */
+    customerInvoiceReference?: null | string;
+    /**
+     * Sum of the lines excluding VAT. Null when the lines are not loaded.
+     */
+    totalExVat?: null | number;
+    /**
+     * VAT amount of the order: totalIncVat minus totalExVat.
+     */
+    vatTotal?: null | number;
+    /**
+     * Sum of the line totals including VAT. Null when the lines are not loaded.
+     */
+    totalIncVat?: null | number;
+    /**
+     * Id of the invoice the order is on, if it has been invoiced.
+     */
+    invoiceId?: null | number;
+    /**
+     * The invoice the order is on. Only set on GET /v3/orders/{id}.
+     */
+    invoice?: null | OrderInvoiceDto;
     registration?: null | RegistrationDto;
     user?: null | UserDto;
+};
+
+/**
+ * The invoice an order is on.
+ */
+export type OrderInvoiceDto = {
+    invoiceId?: number;
+    uuid?: string;
+    /**
+     * Id in the accounting system. For PowerOffice, the sales order id (not its number).
+     */
+    externalInvoiceId?: null | string;
+    paid?: boolean;
 };
 
 export type OrderLineDto = {
@@ -561,6 +610,30 @@ export type OrderLineDto = {
     product?: ProductDto;
     productVariant?: null | ProductVariantDto;
     quantity?: number;
+    /**
+     * Product name as it was when the line was added.
+     */
+    productName?: null | string;
+    /**
+     * Product variant name as it was when the line was added.
+     */
+    productVariantName?: null | string;
+    /**
+     * Unit price excluding VAT, as it was when the line was added.
+     */
+    price?: number;
+    /**
+     * VAT rate in percent, as it was when the line was added.
+     */
+    vatPercent?: number;
+    /**
+     * Line total including VAT: (price + VAT) × quantity. Negative for refund lines.
+     */
+    lineTotal?: number;
+    /**
+     * True when the line refunds an earlier line (negative quantity).
+     */
+    isRefund?: boolean;
 };
 
 export type OrderLineModel = {
