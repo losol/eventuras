@@ -1,5 +1,13 @@
 # @eventuras/event-sdk
 
+## 3.11.1
+
+### Patch Changes
+
+- Updated dependencies [fc8ff03]
+- Updated dependencies [701cf60]
+  - @eventuras/api@3.18.0
+
 ## 3.11.0
 
 ### Minor Changes

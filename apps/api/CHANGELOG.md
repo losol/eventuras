@@ -1,5 +1,15 @@
 # @eventuras/api
 
+## 3.18.0
+
+### Minor Changes
+
+- 701cf60: With the new `POWER_OFFICE_CREATE_PROJECTS` organization setting on, invoicing an event without a project code finds or creates its PowerOffice project (`EV-{event id}`, prefix set by `POWER_OFFICE_PROJECT_CODE_PREFIX`), tags the sales order with it and saves the code on the event.
+
+### Patch Changes
+
+- fc8ff03: Invoicing no longer fails with "Customer name is required" when the payer's name is blank. A blank name or email on the order or the registration, such as the empty name a new order starts with or a payer field left empty in the form, now falls back to the participant, as a missing one already did.
+
 ## 3.17.0
 
 ### Minor Changes
