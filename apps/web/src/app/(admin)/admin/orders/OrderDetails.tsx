@@ -21,6 +21,7 @@ import {
 } from '@/lib/order-rules';
 import { getPaymentMethodLabel } from '@/lib/paymentMethod';
 
+import { InvoicePaymentStatus } from './InvoicePaymentStatus';
 import { OrderActionsMenu } from './OrderActionsMenu';
 import { OrderComments } from './OrderComments';
 import OrderPaymentMethodSelect from './OrderPaymentMethodSelect';
@@ -98,7 +99,7 @@ export function OrderDetails({
         </Row>
         {admin && (
           <Row term={t('admin.orders.details.invoice')}>
-            <InvoiceInfo order={order} />
+            <InvoiceInfo order={order} onChanged={onChanged} />
           </Row>
         )}
       </DescriptionList>
@@ -138,21 +139,32 @@ const Row = ({ term, children }: { term: string; children: ReactNode }) => (
   <DescriptionList.Description term={term}>{children}</DescriptionList.Description>
 );
 
-function InvoiceInfo({ order }: Readonly<{ order: OrderDto }>) {
+function InvoiceInfo({ order, onChanged }: Readonly<{ order: OrderDto; onChanged?: () => void }>) {
   const t = useTranslations('admin.orders.details');
   const invoiceId = order.invoice?.invoiceId ?? order.invoiceId;
   if (invoiceId == null) return <>{t('notInvoiced')}</>;
+  const externalId = order.invoice?.externalInvoiceId;
 
   return (
-    <span className="flex flex-wrap items-center gap-2">
-      {t('invoiceNumber', { id: invoiceId })}
-      {order.invoice && (
-        <Badge variant="soft" status={order.invoice.paid ? 'success' : 'warning'}>
-          {order.invoice.paid ? t('paid') : t('unpaid')}
-        </Badge>
-      )}
-      {order.invoice?.externalInvoiceId && (
-        <span className="text-sm">{t('externalId', { id: order.invoice.externalInvoiceId })}</span>
+    <span className="flex min-w-0 flex-col gap-1">
+      <span className="flex flex-wrap items-center gap-2">
+        {t('invoiceNumber', { id: invoiceId })}
+        {order.invoice && (
+          <InvoicePaymentStatus
+            invoiceId={invoiceId}
+            paid={order.invoice.paid}
+            canRefresh={Boolean(externalId)}
+            onChanged={onChanged}
+          />
+        )}
+      </span>
+      {externalId && (
+        <span
+          className="truncate max-w-full font-mono text-xs text-(--text-muted)"
+          title={externalId}
+        >
+          {t('externalId', { id: externalId })}
+        </span>
       )}
     </span>
   );

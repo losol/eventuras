@@ -14,11 +14,13 @@ import {
   getV3Orders,
   getV3OrdersById,
   InvoiceFeedbackDto,
+  InvoicePaymentStatusDto,
   InvoiceRequestDto,
   OrderDto,
   OrderPatchDto,
   patchV3OrdersById,
   postV3Invoices,
+  postV3InvoicesByIdPaymentStatusRefresh,
 } from '@/lib/eventuras-sdk';
 import { getOrganizationId } from '@/utils/organization';
 
@@ -229,5 +231,38 @@ export async function invoiceOrderAction(
   } catch (error) {
     logger.error({ error, orderId }, 'Error creating invoice');
     return actionError(error instanceof Error ? error.message : 'An unexpected error occurred');
+  }
+}
+
+/** Ask the accounting system whether an invoice is paid; the API updates the paid flag. */
+export async function refreshPaymentStatus(
+  invoiceId: number
+): Promise<ServerActionResult<InvoicePaymentStatusDto>> {
+  try {
+    const orgId = getOrganizationId();
+    const response = await postV3InvoicesByIdPaymentStatusRefresh({
+      client,
+      headers: { 'Eventuras-Org-Id': orgId },
+      path: { id: invoiceId },
+    });
+
+    if (!response.data) {
+      logger.error({ invoiceId, error: response.error }, 'Failed to refresh payment status');
+      return actionError(
+        formatApiError(
+          response.error,
+          'Failed to check payment status',
+          response.response?.status,
+          response.response ? readCorrelationIdFromResponse(response.response) : undefined
+        )
+      );
+    }
+
+    logger.info({ invoiceId, status: response.data.status }, 'Payment status refreshed');
+    revalidatePath('/admin/orders');
+    return actionSuccess(response.data);
+  } catch (error) {
+    logger.error({ error, invoiceId }, 'Unexpected error refreshing payment status');
+    return actionError('An unexpected error occurred');
   }
 }
