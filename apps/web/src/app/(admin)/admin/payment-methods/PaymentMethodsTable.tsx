@@ -8,7 +8,8 @@ import { Table } from '@eventuras/ratio-ui/core/Table';
 import { Switch } from '@eventuras/ratio-ui/forms';
 import { useToast } from '@eventuras/ratio-ui/toast';
 
-import { type OrganizationPaymentMethodDto, PaymentProviderType } from '@/lib/eventuras-sdk';
+// Types only: the SDK barrel configures the server-side API client.
+import type { OrganizationPaymentMethodDto } from '@/lib/eventuras-sdk';
 
 import { updatePaymentMethod } from './actions';
 import {
@@ -63,9 +64,7 @@ export function PaymentMethodsTable({
           return (
             <Table.Row key={method.provider}>
               <Table.HeadCell scope="row">{name}</Table.HeadCell>
-              <Table.Cell>
-                {method.type === PaymentProviderType.INVOICE ? t('invoice') : t('direct')}
-              </Table.Cell>
+              <Table.Cell>{method.type === 'Invoice' ? t('invoice') : t('direct')}</Table.Cell>
               <Table.Cell>
                 <Switch
                   size="sm"
