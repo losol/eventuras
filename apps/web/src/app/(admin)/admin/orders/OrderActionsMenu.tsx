@@ -7,6 +7,7 @@ import { formatPrice } from '@eventuras/core/currency';
 import { Logger } from '@eventuras/logger';
 import { Button } from '@eventuras/ratio-ui/core/Button';
 import { DescriptionList } from '@eventuras/ratio-ui/core/DescriptionList';
+import { Loading } from '@eventuras/ratio-ui/core/Loading';
 import { Panel, type PanelStatus } from '@eventuras/ratio-ui/core/Panel';
 import { Text } from '@eventuras/ratio-ui/core/Text';
 import { AlertTriangle, Check, Info } from '@eventuras/ratio-ui/icons';
@@ -77,6 +78,8 @@ export const OrderActionsMenu = ({ order, inDrawer = false, onChanged }: OrderAc
   const [cancelling, setCancelling] = useState(false);
   const [preview, setPreview] = useState<InvoicePreviewDto | null>(null);
   const [choices, setChoices] = useState<FieldChoices>({});
+  const [verifying, setVerifying] = useState(false);
+  const [invoicing, setInvoicing] = useState(false);
   const router = useRouter();
   const shouldShowInvoiceButton = canInvoiceOrder(order);
   const changed = () => {
@@ -90,7 +93,8 @@ export const OrderActionsMenu = ({ order, inDrawer = false, onChanged }: OrderAc
       return;
     }
 
-    const result = await verifyOrderAction(order.orderId);
+    setVerifying(true);
+    const result = await verifyOrderAction(order.orderId).finally(() => setVerifying(false));
     if (!result.success) {
       logger.error({ error: result.error, orderId: order.orderId }, 'Failed to verify order');
       toast.error(result.error.message);
@@ -151,6 +155,7 @@ export const OrderActionsMenu = ({ order, inDrawer = false, onChanged }: OrderAc
       return;
     }
 
+    setInvoicing(true);
     try {
       const result = await invoiceOrderAction(order.orderId, fieldsToUpdate(choices));
 
@@ -169,13 +174,15 @@ export const OrderActionsMenu = ({ order, inDrawer = false, onChanged }: OrderAc
     } catch (error) {
       logger.error({ error, orderId: order.orderId }, 'Failed to create invoice');
       toast.error('An unexpected error occurred');
+    } finally {
+      setInvoicing(false);
     }
   };
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
         {canVerifyOrder(order.status) && (
-          <Button variant="primary" onClick={handleVerifyOrder}>
+          <Button variant="primary" onClick={handleVerifyOrder} loading={verifying}>
             {t('admin.orders.details.verify')}
           </Button>
         )}
@@ -271,7 +278,7 @@ export const OrderActionsMenu = ({ order, inDrawer = false, onChanged }: OrderAc
             {preview ? (
               <CustomerStatus preview={preview} />
             ) : (
-              <p>{t('admin.economy.invoicing.lookingUp')}</p>
+              <Loading showLabel labels={{ loading: t('admin.economy.invoicing.lookingUp') }} />
             )}
             {preview && needsReview(preview) && (
               <CustomerFieldReview
@@ -283,7 +290,7 @@ export const OrderActionsMenu = ({ order, inDrawer = false, onChanged }: OrderAc
           </section>
         </Drawer.Body>
         <Drawer.Footer>
-          <Button onClick={handleInvoiceOrder} disabled={!preview}>
+          <Button onClick={handleInvoiceOrder} disabled={!preview} loading={invoicing}>
             {t('admin.orders.details.sendToAccounting', {
               channel: order.paymentMethod === 'PowerOfficeEmailInvoice' ? 'email' : 'EHF',
             })}
