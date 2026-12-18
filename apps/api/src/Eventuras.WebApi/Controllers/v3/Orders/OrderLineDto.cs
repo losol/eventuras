@@ -24,6 +24,12 @@ public class OrderLineDto : IEquatable<OrderLineDto>
         }
 
         Quantity = orderLine.Quantity;
+        ProductName = orderLine.ProductName;
+        ProductVariantName = orderLine.ProductVariantName;
+        Price = orderLine.Price;
+        VatPercent = orderLine.VatPercent;
+        LineTotal = orderLine.LineTotal;
+        IsRefund = orderLine.IsRefund;
     }
 
     public int OrderLineId { get; set; }
@@ -33,6 +39,24 @@ public class OrderLineDto : IEquatable<OrderLineDto>
     public ProductVariantDto? ProductVariant { get; set; }
 
     public int Quantity { get; set; }
+
+    /// <summary>Product name as it was when the line was added.</summary>
+    public string? ProductName { get; set; }
+
+    /// <summary>Product variant name as it was when the line was added.</summary>
+    public string? ProductVariantName { get; set; }
+
+    /// <summary>Unit price excluding VAT, as it was when the line was added.</summary>
+    public decimal Price { get; set; }
+
+    /// <summary>VAT rate in percent, as it was when the line was added.</summary>
+    public decimal VatPercent { get; set; }
+
+    /// <summary>Line total including VAT: (price + VAT) × quantity. Negative for refund lines.</summary>
+    public decimal LineTotal { get; set; }
+
+    /// <summary>True when the line refunds an earlier line (negative quantity).</summary>
+    public bool IsRefund { get; set; }
 
     public bool Equals(OrderLineDto? other)
     {

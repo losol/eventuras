@@ -10,6 +10,8 @@ public class OrderRetrievalOptions
 
     public bool IncludeEvent { get; set; }
 
+    public bool IncludeInvoice { get; set; }
+
     public static OrderRetrievalOptions ForInvoicing() =>
         new() { IncludeRegistration = true, IncludeUser = true, IncludeEvent = true, IncludeOrderLines = true };
 }

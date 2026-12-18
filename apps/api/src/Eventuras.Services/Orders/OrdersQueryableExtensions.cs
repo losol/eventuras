@@ -49,6 +49,11 @@ public static class OrdersQueryableExtensions
                 .ThenInclude(l => l.ProductVariant);
         }
 
+        if (options.IncludeInvoice)
+        {
+            query = query.Include(o => o.Invoice);
+        }
+
         return query;
     }
 

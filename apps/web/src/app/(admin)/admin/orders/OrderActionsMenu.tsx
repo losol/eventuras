@@ -1,7 +1,7 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { formatPrice } from '@eventuras/core/currency';
 import { Logger } from '@eventuras/logger';
@@ -9,14 +9,18 @@ import { Button } from '@eventuras/ratio-ui/core/Button';
 import { DescriptionList } from '@eventuras/ratio-ui/core/DescriptionList';
 import { Loading } from '@eventuras/ratio-ui/core/Loading';
 import { Panel, type PanelStatus } from '@eventuras/ratio-ui/core/Panel';
+import { Text } from '@eventuras/ratio-ui/core/Text';
 import { AlertTriangle, Check, Info } from '@eventuras/ratio-ui/icons';
+import { AlertDialog } from '@eventuras/ratio-ui/layout/Dialog';
 import { Drawer } from '@eventuras/ratio-ui/layout/Drawer';
 import { useToast } from '@eventuras/ratio-ui/toast';
 
-import { InvoicePreviewDto, OrderDto, OrderLineDto, PaymentProvider } from '@/lib/eventuras-sdk';
+import type { InvoicePreviewDto, OrderDto } from '@/lib/eventuras-sdk';
 import { showInvoiceFeedback } from '@/lib/invoice-feedback';
+import { canCancelOrder, canInvoiceOrder, canVerifyOrder, orderTotals } from '@/lib/order-rules';
+import { getPaymentMethodLabel } from '@/lib/paymentMethod';
 
-import { invoiceOrderAction, verifyOrderAction } from './actions';
+import { cancelOrderAction, invoiceOrderAction, verifyOrderAction } from './actions';
 import {
   FieldChoices,
   fieldsToUpdate,
@@ -30,8 +34,6 @@ const logger = Logger.create({
   namespace: 'web:admin:orders',
   context: { component: 'OrderActionsMenu' },
 });
-const linePrice = (line: OrderLineDto) =>
-  (line.productVariant?.price ?? line.product?.price ?? 0) * (line.quantity ?? 0);
 
 /** Whether the payer's customer exists in the accounting system, and whether it differs. */
 const CustomerStatus = ({ preview }: { preview: InvoicePreviewDto }) => {
@@ -63,25 +65,27 @@ const CustomerStatus = ({ preview }: { preview: InvoicePreviewDto }) => {
 
 export type OrderActionsMenuProps = {
   order: OrderDto;
+  /** Inside a drawer: the invoice drawer stacks on it without a second scrim. */
+  inDrawer?: boolean;
+  onChanged?: () => void;
 };
-export const OrderActionsMenu = ({ order }: OrderActionsMenuProps) => {
+export const OrderActionsMenu = ({ order, inDrawer = false, onChanged }: OrderActionsMenuProps) => {
   const t = useTranslations();
+  const locale = useLocale();
   const toast = useToast();
   const [invoiceDrawerOpen, setInvoiceDrawerOpen] = useState(false);
+  const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const [preview, setPreview] = useState<InvoicePreviewDto | null>(null);
   const [choices, setChoices] = useState<FieldChoices>({});
   const [verifying, setVerifying] = useState(false);
   const [invoicing, setInvoicing] = useState(false);
   const router = useRouter();
-  logger.info({ order: order, registration: order.registration }, 'Order details');
-  const invoicablePaymentMethods: PaymentProvider[] = [
-    'PowerOfficeEmailInvoice',
-    'PowerOfficeEHFInvoice',
-  ];
-  const isOrderVerified = order.status === 'Verified';
-  const hasInvoicablePaymentMethod =
-    order.paymentMethod != null && invoicablePaymentMethods.includes(order.paymentMethod);
-  const shouldShowInvoiceButton = isOrderVerified && hasInvoicablePaymentMethod;
+  const shouldShowInvoiceButton = canInvoiceOrder(order);
+  const changed = () => {
+    router.refresh();
+    onChanged?.();
+  };
   const handleVerifyOrder = async () => {
     if (!order.orderId) {
       logger.error('Order ID is required');
@@ -98,8 +102,27 @@ export const OrderActionsMenu = ({ order }: OrderActionsMenuProps) => {
     }
 
     logger.info({ orderId: order.orderId }, 'Order verified successfully');
-    toast.success(result.message ?? 'Order verified');
-    router.refresh();
+    toast.success(t('admin.orders.details.verifiedToast'));
+    changed();
+  };
+
+  const handleCancelOrder = async () => {
+    if (!order.orderId) return;
+    setCancelling(true);
+    try {
+      const result = await cancelOrderAction(order.orderId);
+      if (!result.success) {
+        logger.error({ error: result.error, orderId: order.orderId }, 'Failed to cancel order');
+        toast.error(t('admin.orders.details.cancelFailed'));
+        return;
+      }
+      logger.info({ orderId: order.orderId }, 'Order cancelled');
+      toast.success(t('admin.orders.details.cancelledToast'));
+      setConfirmCancelOpen(false);
+      changed();
+    } finally {
+      setCancelling(false);
+    }
   };
 
   // Preview the accounting customer when the drawer opens; differing fields are preselected for update.
@@ -143,11 +166,11 @@ export const OrderActionsMenu = ({ order }: OrderActionsMenuProps) => {
       }
 
       logger.info({ orderId: order.orderId }, 'Invoice created successfully');
-      toast.success('Invoice sent to accounting system');
+      toast.success(t('admin.orders.details.invoiceSent'));
       showInvoiceFeedback(toast, result.data);
       setInvoiceDrawerOpen(false);
       setPreview(null);
-      router.refresh();
+      changed();
     } catch (error) {
       logger.error({ error, orderId: order.orderId }, 'Failed to create invoice');
       toast.error('An unexpected error occurred');
@@ -157,94 +180,122 @@ export const OrderActionsMenu = ({ order }: OrderActionsMenuProps) => {
   };
   return (
     <>
-      {order.status === 'Draft' && (
-        <Button variant="primary" onClick={handleVerifyOrder} loading={verifying}>
-          Verify
-        </Button>
-      )}
-      {order.status !== 'Draft' && (
-        <Button variant="primary" onClick={() => setInvoiceDrawerOpen(!invoiceDrawerOpen)}>
-          {t('admin.labels.invoice')}
-        </Button>
+      <div className="flex flex-wrap items-center gap-2">
+        {canVerifyOrder(order.status) && (
+          <Button variant="primary" onClick={handleVerifyOrder} loading={verifying}>
+            {t('admin.orders.details.verify')}
+          </Button>
+        )}
+        {shouldShowInvoiceButton && (
+          <Button variant="primary" onClick={() => setInvoiceDrawerOpen(true)}>
+            {t('admin.labels.invoice')}
+          </Button>
+        )}
+        {canCancelOrder(order.status) && (
+          <Button variant="danger" onClick={() => setConfirmCancelOpen(true)}>
+            {t('admin.orders.details.cancel')}
+          </Button>
+        )}
+      </div>
+      <AlertDialog
+        isOpen={confirmCancelOpen}
+        onClose={() => setConfirmCancelOpen(false)}
+        variant="destructive"
+        title={t('admin.orders.details.cancelTitle')}
+        primaryActionLabel={t('admin.orders.details.cancel')}
+        cancelLabel={t('admin.orders.details.cancelKeep')}
+        isPrimaryActionDisabled={cancelling}
+        autoFocusButton="cancel"
+        onPrimaryAction={handleCancelOrder}
+      >
+        {t('admin.orders.details.cancelBody', { id: order.orderId ?? '' })}
+      </AlertDialog>
+      {order.status === 'Verified' && !shouldShowInvoiceButton && (
+        <Text className="mt-2 text-sm">{t('admin.orders.details.notInvoiceable')}</Text>
       )}
       <Drawer
         isOpen={invoiceDrawerOpen}
+        scrim={!inDrawer}
         onClose={() => {
           setInvoiceDrawerOpen(false);
           setPreview(null);
         }}
       >
-        <Drawer.Header as="h2">Invoice</Drawer.Header>
+        <Drawer.Header as="h2">{t('admin.orders.details.invoice')}</Drawer.Header>
         <Drawer.Body>
           <DescriptionList>
-            <DescriptionList.Description term="Order">{order.orderId}</DescriptionList.Description>
-            <DescriptionList.Description term="PaymentMethod">
-              {order.paymentMethod}
+            <DescriptionList.Description term={t('common.order.labels.orderId')}>
+              {order.orderId}
             </DescriptionList.Description>
-            <DescriptionList.Description term="Log">{order.log}</DescriptionList.Description>
+            <DescriptionList.Description term={t('common.order.labels.paymentMethod')}>
+              {getPaymentMethodLabel(order.paymentMethod)}
+            </DescriptionList.Description>
           </DescriptionList>
-          {shouldShowInvoiceButton && (
-            <section className="mt-6 space-y-4">
-              <h3>{t('admin.economy.invoicing.payer')}</h3>
-              <p>
-                {order.registration?.customerName ?? '–'}
-                <br />
-                {order.registration?.customerEmail ?? '–'}
-              </p>
-              <table className="w-full text-left">
-                <thead>
-                  <tr>
-                    <th scope="col">{t('admin.economy.invoicing.product')}</th>
-                    <th scope="col">{t('admin.economy.invoicing.quantity')}</th>
-                    <th scope="col">{t('admin.economy.invoicing.amount')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(order.items ?? []).map(line => (
-                    <tr key={line.orderLineId}>
-                      <td>
-                        {line.product?.name}
-                        {line.productVariant?.name ? ` (${line.productVariant.name})` : ''}
-                      </td>
-                      <td>{line.quantity}</td>
-                      <td>{formatPrice(linePrice(line))}</td>
-                    </tr>
-                  ))}
-                </tbody>
-                <tfoot>
-                  <tr>
-                    <th scope="row" colSpan={2}>
-                      {t('admin.economy.invoicing.total')}
-                    </th>
+          <section className="mt-6 space-y-4">
+            <h3>{t('admin.economy.invoicing.payer')}</h3>
+            <p>
+              {order.customerName ?? order.registration?.customerName ?? '–'}
+              <br />
+              {order.customerEmail ?? order.registration?.customerEmail ?? '–'}
+            </p>
+            <table className="w-full text-left">
+              <thead>
+                <tr>
+                  <th scope="col">{t('admin.economy.invoicing.product')}</th>
+                  <th scope="col">{t('admin.economy.invoicing.quantity')}</th>
+                  <th scope="col" className="text-right">
+                    {t('admin.economy.invoicing.amount')}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {(order.items ?? []).map(line => (
+                  <tr key={line.orderLineId}>
                     <td>
-                      {formatPrice((order.items ?? []).reduce((sum, l) => sum + linePrice(l), 0))}
+                      {line.productName ?? line.product?.name}
+                      {(line.productVariantName ?? line.productVariant?.name)
+                        ? ` (${line.productVariantName ?? line.productVariant?.name})`
+                        : ''}
+                    </td>
+                    <td>{line.quantity}</td>
+                    <td className="text-right tabular-nums">
+                      {formatPrice(line.lineTotal ?? 0, undefined, locale)}
                     </td>
                   </tr>
-                </tfoot>
-              </table>
-              {preview ? (
-                <CustomerStatus preview={preview} />
-              ) : (
-                <Loading showLabel labels={{ loading: t('admin.economy.invoicing.lookingUp') }} />
-              )}
-              {preview && needsReview(preview) && (
-                <CustomerFieldReview
-                  fields={preview.fields ?? []}
-                  choices={choices}
-                  onChange={setChoices}
-                />
-              )}
-            </section>
-          )}
+                ))}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th scope="row" colSpan={2}>
+                    {t('common.order.labels.totalIncVat')}
+                  </th>
+                  <td className="text-right tabular-nums">
+                    {formatPrice(orderTotals(order).incVat, undefined, locale)}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+            {preview ? (
+              <CustomerStatus preview={preview} />
+            ) : (
+              <Loading showLabel labels={{ loading: t('admin.economy.invoicing.lookingUp') }} />
+            )}
+            {preview && needsReview(preview) && (
+              <CustomerFieldReview
+                fields={preview.fields ?? []}
+                choices={choices}
+                onChange={setChoices}
+              />
+            )}
+          </section>
         </Drawer.Body>
-        {shouldShowInvoiceButton && (
-          <Drawer.Footer>
-            <Button onClick={handleInvoiceOrder} disabled={!preview} loading={invoicing}>
-              Send to accounting system (
-              {order.paymentMethod === 'PowerOfficeEmailInvoice' ? 'email' : 'ehf'})
-            </Button>
-          </Drawer.Footer>
-        )}
+        <Drawer.Footer>
+          <Button onClick={handleInvoiceOrder} disabled={!preview} loading={invoicing}>
+            {t('admin.orders.details.sendToAccounting', {
+              channel: order.paymentMethod === 'PowerOfficeEmailInvoice' ? 'email' : 'EHF',
+            })}
+          </Button>
+        </Drawer.Footer>
       </Drawer>
     </>
   );

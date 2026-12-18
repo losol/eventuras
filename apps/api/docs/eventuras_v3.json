@@ -7524,6 +7524,77 @@
               "$ref": "#/components/schemas/OrderLineDto"
             }
           },
+          "customerName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Payer name as stored on the order (snapshot of the registration's payer)."
+          },
+          "customerEmail": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Payer email as stored on the order."
+          },
+          "customerVatNumber": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Payer organization or VAT number as stored on the order."
+          },
+          "customerInvoiceReference": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Payer's invoice reference as stored on the order."
+          },
+          "totalExVat": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Sum of the lines excluding VAT. Null when the lines are not loaded.",
+            "format": "double"
+          },
+          "vatTotal": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "VAT amount of the order: totalIncVat minus totalExVat.",
+            "format": "double"
+          },
+          "totalIncVat": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Sum of the line totals including VAT. Null when the lines are not loaded.",
+            "format": "double"
+          },
+          "invoiceId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Id of the invoice the order is on, if it has been invoiced.",
+            "format": "int32"
+          },
+          "invoice": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OrderInvoiceDto"
+              }
+            ],
+            "description": "The invoice the order is on. Only set on GET /v3/orders/{id}."
+          },
           "registration": {
             "oneOf": [
               {
@@ -7545,6 +7616,30 @@
             ]
           }
         }
+      },
+      "OrderInvoiceDto": {
+        "type": "object",
+        "properties": {
+          "invoiceId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "uuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "externalInvoiceId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Id in the accounting system. For PowerOffice, the sales order id (not its number)."
+          },
+          "paid": {
+            "type": "boolean"
+          }
+        },
+        "description": "The invoice an order is on."
       },
       "OrderLineDto": {
         "type": "object",
@@ -7569,6 +7664,39 @@
           "quantity": {
             "type": "integer",
             "format": "int32"
+          },
+          "productName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Product name as it was when the line was added."
+          },
+          "productVariantName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Product variant name as it was when the line was added."
+          },
+          "price": {
+            "type": "number",
+            "description": "Unit price excluding VAT, as it was when the line was added.",
+            "format": "double"
+          },
+          "vatPercent": {
+            "type": "number",
+            "description": "VAT rate in percent, as it was when the line was added.",
+            "format": "double"
+          },
+          "lineTotal": {
+            "type": "number",
+            "description": "Line total including VAT: (price + VAT) × quantity. Negative for refund lines.",
+            "format": "double"
+          },
+          "isRefund": {
+            "type": "boolean",
+            "description": "True when the line refunds an earlier line (negative quantity)."
           }
         }
       },

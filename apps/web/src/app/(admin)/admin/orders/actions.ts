@@ -6,10 +6,13 @@ import { formatApiError } from '@eventuras/core/errors';
 import { actionError, actionSuccess, ServerActionResult } from '@eventuras/core-nextjs/actions';
 import { Logger } from '@eventuras/logger';
 
+import { readCorrelationIdFromResponse } from '@/lib/correlation-id';
 import { client } from '@/lib/eventuras-client';
 import {
   CustomerField,
+  deleteV3OrdersById,
   getV3Orders,
+  getV3OrdersById,
   InvoiceFeedbackDto,
   InvoiceRequestDto,
   OrderDto,
@@ -91,6 +94,63 @@ export async function getOrders(page: number = 1, pageSize: number = 50) {
       error: error instanceof Error ? error.message : 'Unknown error',
       data: null,
     };
+  }
+}
+
+/** Load one order with its registration, user, lines and invoice, for the order drawer. */
+export async function getOrderDetail(orderId: number): Promise<ServerActionResult<OrderDto>> {
+  try {
+    const orgId = getOrganizationId();
+    const response = await getV3OrdersById({
+      client,
+      headers: { 'Eventuras-Org-Id': orgId },
+      path: { id: orderId },
+      query: { IncludeRegistration: true, IncludeUser: true },
+    });
+
+    if (!response.data) {
+      logger.error({ orderId, error: response.error }, 'Failed to fetch order');
+      return actionError(
+        formatApiError(
+          response.error,
+          'Failed to load order',
+          response.response?.status,
+          response.response ? readCorrelationIdFromResponse(response.response) : undefined
+        )
+      );
+    }
+
+    return actionSuccess(response.data);
+  } catch (error) {
+    logger.error({ error, orderId }, 'Unexpected error fetching order');
+    return actionError('An unexpected error occurred');
+  }
+}
+
+/** Cancel an order. DELETE is used because PATCH refuses to leave an editable status. */
+export async function cancelOrderAction(orderId: number): Promise<ServerActionResult<void>> {
+  logger.info({ orderId }, 'Cancelling order');
+
+  try {
+    const orgId = getOrganizationId();
+    const response = await deleteV3OrdersById({
+      client,
+      headers: { 'Eventuras-Org-Id': orgId },
+      path: { id: orderId },
+    });
+
+    if (!response.response?.ok) {
+      logger.error({ orderId, error: response.error }, 'Failed to cancel order');
+      return actionError(formatApiError(response.error, 'Failed to cancel order'));
+    }
+
+    logger.info({ orderId }, 'Order cancelled');
+    revalidatePath('/admin/orders');
+    revalidatePath(`/admin/orders/${orderId}`);
+    return actionSuccess(undefined);
+  } catch (error) {
+    logger.error({ error, orderId }, 'Unexpected error cancelling order');
+    return actionError('An unexpected error occurred');
   }
 }
 
