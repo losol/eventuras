@@ -1,6 +1,5 @@
 import { getTranslations } from 'next-intl/server';
 
-import { DescriptionList } from '@eventuras/ratio-ui/core/DescriptionList';
 import { Heading } from '@eventuras/ratio-ui/core/Heading';
 import { Panel } from '@eventuras/ratio-ui/core/Panel';
 
@@ -12,6 +11,8 @@ import {
 import { getOrganizationId } from '@/utils/organization';
 
 import { SettingEditor } from './SettingEditor';
+import { SettingInfo } from './SettingInfo';
+import { humanizeSettingName } from './settingPresentation';
 
 /** Credential-looking names, for an API old enough not to classify settings itself. */
 const SECRET_NAME = /key|secret|token|password|pwd/i;
@@ -73,31 +74,45 @@ export const OrganizationSettings = async () => {
     return <Panel status="info">{t('admin.system.settings.empty')}</Panel>;
   }
 
+  /** A translated label for a known setting, else one made from its key. */
+  const labelFor = (setting: OrganizationSettingDto) => {
+    const name = setting.name ?? '';
+    const key = `admin.system.settings.labels.${name}`;
+    return name && t.has(key) ? t(key) : humanizeSettingName(name, setting.section);
+  };
+
   return (
     <>
       {groupBySection(response.data).map(([section, settings]) => (
-        <div key={section || 'unsectioned'}>
+        <section key={section || 'unsectioned'} className="mt-4 first:mt-0">
           <Heading as="h3">{section || t('admin.system.settings.otherSection')}</Heading>
-          <DescriptionList>
-            {settings.map((setting, index) => (
-              <DescriptionList.Description
-                key={setting.name ?? `${section}-${index}`}
-                term={
-                  <>
-                    {setting.description}
-                    <span className="block font-mono text-xs break-words">{setting.name}</span>
-                  </>
-                }
-              >
-                <SettingEditor
-                  setting={setting}
-                  secret={isSecret(setting)}
-                  isSet={isSet(setting)}
-                />
-              </DescriptionList.Description>
-            ))}
-          </DescriptionList>
-        </div>
+          <ul className="divide-y divide-border-1">
+            {settings.map((setting, index) => {
+              const label = labelFor(setting);
+              return (
+                <li
+                  key={setting.name ?? `${section}-${index}`}
+                  className="grid items-center gap-x-4 gap-y-2 py-2 md:grid-cols-2"
+                >
+                  <span className="flex min-w-0 items-center gap-1">
+                    <span className="font-medium">{label}</span>
+                    <SettingInfo
+                      label={label}
+                      name={setting.name ?? ''}
+                      description={setting.description}
+                    />
+                  </span>
+                  <SettingEditor
+                    setting={setting}
+                    label={label}
+                    secret={isSecret(setting)}
+                    isSet={isSet(setting)}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       ))}
     </>
   );

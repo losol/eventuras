@@ -455,7 +455,39 @@
       "save": "Save",
       "cancel": "Cancel",
       "saved": "Setting saved.",
-      "choose": "Choose …"
+      "choose": "Choose …",
+      "about": "About {label}",
+      "copyKey": "Copy the key",
+      "labels": {
+        "POWER_OFFICE_ENVIRONMENT": "Environment",
+        "POWER_OFFICE_APP_KEY": "Application key",
+        "POWER_OFFICE_CLIENT_KEY": "Client key",
+        "POWER_OFFICE_SUBSCRIPTION_KEY": "Subscription key",
+        "POWER_OFFICE_DEFAULT_SALES_ACCOUNT": "Default sales account",
+        "POWER_OFFICE_CREATE_PROJECTS": "Create projects",
+        "POWER_OFFICE_PROJECT_CODE_PREFIX": "Project code prefix",
+        "OrganizationSmtpSettings": {
+          "Host": "Server",
+          "Port": "Port",
+          "User": "Username",
+          "Password": "Password",
+          "FromAddress": "From address",
+          "FromName": "From name",
+          "Enabled": "Enabled"
+        },
+        "OrganizationSendGridSettings": {
+          "Key": "API key",
+          "FromAddress": "From address",
+          "FromName": "From name",
+          "Enabled": "Enabled"
+        },
+        "OrganizationTwilioSettings": {
+          "From": "From number",
+          "Sid": "Account SID",
+          "AuthToken": "Auth token",
+          "Enabled": "Enabled"
+        }
+      }
     },
     "systemAdminOnly": "System admin only",
     "version": {
