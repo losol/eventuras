@@ -14,7 +14,9 @@ import { Text } from '@eventuras/ratio-ui/core/Text';
 import { Drawer } from '@eventuras/ratio-ui/layout/Drawer';
 import { Link } from '@eventuras/ratio-ui-next/Link';
 
-import type { OrderDto, RegistrationDto, UserDto } from '@/lib/eventuras-sdk';
+import { OrderButton, OrderDrawer } from '@/app/(admin)/admin/orders/OrderDrawer';
+import type { RegistrationDto, UserDto } from '@/lib/eventuras-sdk';
+import { orderBadgeStatus, orderStatusLabelKey } from '@/lib/order-rules';
 import { registrationBadgeStatus } from '@/utils/registration-helpers';
 
 import { getUserOverview, type UserOverview } from './userActions';
@@ -28,19 +30,6 @@ const logger = Logger.create({
 /** Status enums key their labels by lowering the first letter: NotAttended → notAttended. */
 const labelKey = (status: string) => status.charAt(0).toLowerCase() + status.slice(1);
 
-const orderBadgeStatus = (status?: OrderDto['status']) => {
-  switch (status) {
-    case 'Verified':
-    case 'Invoiced':
-      return 'success' as const;
-    case 'Cancelled':
-    case 'Refunded':
-      return 'error' as const;
-    default:
-      return 'neutral' as const;
-  }
-};
-
 /** A person's profile, registrations and orders — the questions support gets asked about someone. */
 export function UserDetailsDrawer() {
   const t = useTranslations();
@@ -49,6 +38,9 @@ export function UserDetailsDrawer() {
   const isOpen = userId !== null;
   // Tagged with the user it belongs to, so switching users can never show the previous
   // person's data for a render — and loading is derived rather than reset in the effect.
+  // The order drawer opens on top of this one, so this one sits back a step.
+  const [openOrder, setOpenOrder] = useState<{ userId: string; orderId: number } | null>(null);
+  const openOrderId = openOrder && openOrder.userId === userId ? openOrder.orderId : null;
   const [loaded, setLoaded] = useState<{
     userId: string;
     overview?: UserOverview;
@@ -85,7 +77,15 @@ export function UserDetailsDrawer() {
   const user = overview?.user;
 
   return (
-    <Drawer isOpen={isOpen} onClose={() => details?.close()} size="lg">
+    <Drawer
+      isOpen={isOpen}
+      onClose={() => {
+        setOpenOrder(null);
+        details?.close();
+      }}
+      size="lg"
+      stackOffset={openOrderId === null ? 0 : 1}
+    >
       <Drawer.Header as="h3">
         <span className="flex flex-wrap items-center gap-2">
           {user?.name || user?.email || t('admin.users.drawer.title')}
@@ -99,9 +99,13 @@ export function UserDetailsDrawer() {
           <div className="space-y-6">
             <PersonalDetails user={user} />
             <Registrations section={overview.registrations} />
-            <Orders section={overview.orders} />
+            <Orders
+              section={overview.orders}
+              onOpenOrder={orderId => userId !== null && setOpenOrder({ userId, orderId })}
+            />
           </div>
         )}
+        <OrderDrawer orderId={openOrderId} onClose={() => setOpenOrder(null)} stacked />
       </Drawer.Body>
       <Drawer.Footer>
         {userId !== null && (
@@ -234,7 +238,10 @@ function RegistrationRow({ registration }: Readonly<{ registration: Registration
   );
 }
 
-function Orders({ section }: Readonly<{ section: UserOverview['orders'] }>) {
+function Orders({
+  section,
+  onOpenOrder,
+}: Readonly<{ section: UserOverview['orders']; onOpenOrder: (orderId: number) => void }>) {
   const t = useTranslations();
   const locale = useLocale();
   const title = t('admin.users.drawer.orders');
@@ -256,7 +263,7 @@ function Orders({ section }: Readonly<{ section: UserOverview['orders'] }>) {
           {section.items.map(order => (
             <li key={order.orderId} className="flex flex-wrap items-center justify-between gap-2">
               <span>
-                <Link href={`/admin/orders/${order.orderId}`}>#{order.orderId}</Link>
+                <OrderButton orderId={order.orderId} onOpen={onOpenOrder} />
                 {order.time && (
                   <span className="block text-sm">
                     {formatDate(order.time, { locale, showTime: true })}
@@ -265,7 +272,7 @@ function Orders({ section }: Readonly<{ section: UserOverview['orders'] }>) {
               </span>
               {order.status && (
                 <Badge variant="subtle" status={orderBadgeStatus(order.status)}>
-                  {t(`common.order.status.labels.${labelKey(order.status)}`)}
+                  {t(orderStatusLabelKey(order.status))}
                 </Badge>
               )}
             </li>

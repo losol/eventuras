@@ -6,10 +6,12 @@ import { formatApiError } from '@eventuras/core/errors';
 import { actionError, actionSuccess, ServerActionResult } from '@eventuras/core-nextjs/actions';
 import { Logger } from '@eventuras/logger';
 
+import { readCorrelationIdFromResponse } from '@/lib/correlation-id';
 import { client } from '@/lib/eventuras-client';
 import {
   CustomerField,
   getV3Orders,
+  getV3OrdersById,
   InvoiceFeedbackDto,
   InvoiceRequestDto,
   OrderDto,
@@ -91,6 +93,36 @@ export async function getOrders(page: number = 1, pageSize: number = 50) {
       error: error instanceof Error ? error.message : 'Unknown error',
       data: null,
     };
+  }
+}
+
+/** Load one order with its registration, user, lines and invoice, for the order drawer. */
+export async function getOrderDetail(orderId: number): Promise<ServerActionResult<OrderDto>> {
+  try {
+    const orgId = getOrganizationId();
+    const response = await getV3OrdersById({
+      client,
+      headers: { 'Eventuras-Org-Id': orgId },
+      path: { id: orderId },
+      query: { IncludeRegistration: true, IncludeUser: true },
+    });
+
+    if (!response.data) {
+      logger.error({ orderId, error: response.error }, 'Failed to fetch order');
+      return actionError(
+        formatApiError(
+          response.error,
+          'Failed to load order',
+          response.response?.status,
+          response.response ? readCorrelationIdFromResponse(response.response) : undefined
+        )
+      );
+    }
+
+    return actionSuccess(response.data);
+  } catch (error) {
+    logger.error({ error, orderId }, 'Unexpected error fetching order');
+    return actionError('An unexpected error occurred');
   }
 }
 
