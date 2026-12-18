@@ -22,32 +22,41 @@ const logger = Logger.create({
   context: { module: 'invoicingActions' },
 });
 
+const PAGE_SIZE = 250;
+
 /** Verified orders on the event, ready to invoice. */
 export async function getInvoiceableOrders(
   eventId: number
 ): Promise<ServerActionResult<OrderDto[]>> {
   try {
     const organizationId = getOrganizationId();
-    const response = await getV3Orders({
-      headers: { 'Eventuras-Org-Id': organizationId },
-      query: {
-        EventId: eventId,
-        Status: 'Verified',
-        OrganizationId: organizationId,
-        IncludeRegistration: true,
-        IncludeUser: true,
-        Count: 500,
-      },
-    });
+    const orders: OrderDto[] = [];
 
-    if (!response.data) {
-      logger.error({ eventId, error: response.error }, 'Failed to load orders to invoice');
-      return actionError(formatApiError(response.error, 'Failed to load orders'));
+    // The API returns at most 250 per page.
+    for (let page = 1; ; page++) {
+      const response = await getV3Orders({
+        headers: { 'Eventuras-Org-Id': organizationId },
+        query: {
+          EventId: eventId,
+          Status: 'Verified',
+          OrganizationId: organizationId,
+          IncludeRegistration: true,
+          IncludeUser: true,
+          Page: page,
+          Count: PAGE_SIZE,
+        },
+      });
+
+      if (!response.data) {
+        logger.error({ eventId, page, error: response.error }, 'Failed to load orders to invoice');
+        return actionError(formatApiError(response.error, 'Failed to load orders'));
+      }
+
+      // The list endpoint's response is untyped in the SDK.
+      const batch = (response.data as unknown as { data?: OrderDto[] }).data ?? [];
+      orders.push(...batch);
+      if (batch.length < PAGE_SIZE) return actionSuccess(orders);
     }
-
-    // The list endpoint's response is untyped in the SDK.
-    const page = response.data as unknown as { data?: OrderDto[] };
-    return actionSuccess(page.data ?? []);
   } catch (error) {
     logger.error({ error, eventId }, 'Unexpected error loading orders to invoice');
     return actionError('An unexpected error occurred');

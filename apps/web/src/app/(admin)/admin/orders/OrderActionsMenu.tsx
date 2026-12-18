@@ -7,6 +7,8 @@ import { formatPrice } from '@eventuras/core/currency';
 import { Logger } from '@eventuras/logger';
 import { Button } from '@eventuras/ratio-ui/core/Button';
 import { DescriptionList } from '@eventuras/ratio-ui/core/DescriptionList';
+import { Panel, type PanelStatus } from '@eventuras/ratio-ui/core/Panel';
+import { AlertTriangle, Check, Info } from '@eventuras/ratio-ui/icons';
 import { Drawer } from '@eventuras/ratio-ui/layout/Drawer';
 import { useToast } from '@eventuras/ratio-ui/toast';
 
@@ -29,6 +31,34 @@ const logger = Logger.create({
 });
 const linePrice = (line: OrderLineDto) =>
   (line.productVariant?.price ?? line.product?.price ?? 0) * (line.quantity ?? 0);
+
+/** Whether the payer's customer exists in the accounting system, and whether it differs. */
+const CustomerStatus = ({ preview }: { preview: InvoicePreviewDto }) => {
+  const t = useTranslations('admin.economy.invoicing');
+  let status: PanelStatus = 'info';
+  let icon = <Info />;
+  let text = t('newCustomer');
+  if (!preview.supportsCustomers) {
+    text = t('noCustomers');
+  } else if (preview.customerExists && needsReview(preview)) {
+    status = 'warning';
+    icon = <AlertTriangle />;
+    text = t('differsOverwrite');
+  } else if (preview.customerExists) {
+    status = 'success';
+    icon = <Check />;
+    text = t('noDifferences');
+  }
+
+  return (
+    <Panel status={status} accent="flush" size="sm">
+      <p className="flex items-start gap-2">
+        <span aria-hidden="true">{icon}</span>
+        <span>{text}</span>
+      </p>
+    </Panel>
+  );
+};
 
 export type OrderActionsMenuProps = {
   order: OrderDto;
@@ -91,14 +121,6 @@ export const OrderActionsMenu = ({ order }: OrderActionsMenuProps) => {
     };
   }, [invoiceDrawerOpen, shouldShowInvoiceButton, order.orderId, toast]);
 
-  const customerStatus = (p: InvoicePreviewDto) => {
-    if (!p.supportsCustomers) return t('admin.economy.invoicing.noCustomers');
-    if (!p.customerExists) return t('admin.economy.invoicing.newCustomer');
-    return needsReview(p)
-      ? t('admin.economy.invoicing.differsOverwrite')
-      : t('admin.economy.invoicing.noDifferences');
-  };
-
   const handleInvoiceOrder = async () => {
     if (!order.orderId) {
       logger.error('Order ID is required');
@@ -146,7 +168,7 @@ export const OrderActionsMenu = ({ order }: OrderActionsMenuProps) => {
         }}
       >
         <Drawer.Header as="h2">Invoice</Drawer.Header>
-        <div>
+        <Drawer.Body>
           <DescriptionList>
             <DescriptionList.Description term="Order">{order.orderId}</DescriptionList.Description>
             <DescriptionList.Description term="PaymentMethod">
@@ -154,61 +176,67 @@ export const OrderActionsMenu = ({ order }: OrderActionsMenuProps) => {
             </DescriptionList.Description>
             <DescriptionList.Description term="Log">{order.log}</DescriptionList.Description>
           </DescriptionList>
-        </div>
-        {shouldShowInvoiceButton && (
-          <section>
-            <h3>{t('admin.economy.invoicing.payer')}</h3>
-            <p>
-              {order.registration?.customerName ?? '–'}
-              <br />
-              {order.registration?.customerEmail ?? '–'}
-            </p>
-            <table className="w-full text-left">
-              <thead>
-                <tr>
-                  <th scope="col">{t('admin.economy.invoicing.product')}</th>
-                  <th scope="col">{t('admin.economy.invoicing.quantity')}</th>
-                  <th scope="col">{t('admin.economy.invoicing.amount')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(order.items ?? []).map(line => (
-                  <tr key={line.orderLineId}>
-                    <td>
-                      {line.product?.name}
-                      {line.productVariant?.name ? ` (${line.productVariant.name})` : ''}
-                    </td>
-                    <td>{line.quantity}</td>
-                    <td>{formatPrice(linePrice(line))}</td>
+          {shouldShowInvoiceButton && (
+            <section className="mt-6 space-y-4">
+              <h3>{t('admin.economy.invoicing.payer')}</h3>
+              <p>
+                {order.registration?.customerName ?? '–'}
+                <br />
+                {order.registration?.customerEmail ?? '–'}
+              </p>
+              <table className="w-full text-left">
+                <thead>
+                  <tr>
+                    <th scope="col">{t('admin.economy.invoicing.product')}</th>
+                    <th scope="col">{t('admin.economy.invoicing.quantity')}</th>
+                    <th scope="col">{t('admin.economy.invoicing.amount')}</th>
                   </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <th scope="row" colSpan={2}>
-                    {t('admin.economy.invoicing.total')}
-                  </th>
-                  <td>
-                    {formatPrice((order.items ?? []).reduce((sum, l) => sum + linePrice(l), 0))}
-                  </td>
-                </tr>
-              </tfoot>
-            </table>
-            <p>{preview ? customerStatus(preview) : t('admin.economy.invoicing.lookingUp')}</p>
-            {preview && needsReview(preview) && (
-              <CustomerFieldReview
-                fields={preview.fields ?? []}
-                choices={choices}
-                onChange={setChoices}
-              />
-            )}
-          </section>
-        )}
+                </thead>
+                <tbody>
+                  {(order.items ?? []).map(line => (
+                    <tr key={line.orderLineId}>
+                      <td>
+                        {line.product?.name}
+                        {line.productVariant?.name ? ` (${line.productVariant.name})` : ''}
+                      </td>
+                      <td>{line.quantity}</td>
+                      <td>{formatPrice(linePrice(line))}</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row" colSpan={2}>
+                      {t('admin.economy.invoicing.total')}
+                    </th>
+                    <td>
+                      {formatPrice((order.items ?? []).reduce((sum, l) => sum + linePrice(l), 0))}
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+              {preview ? (
+                <CustomerStatus preview={preview} />
+              ) : (
+                <p>{t('admin.economy.invoicing.lookingUp')}</p>
+              )}
+              {preview && needsReview(preview) && (
+                <CustomerFieldReview
+                  fields={preview.fields ?? []}
+                  choices={choices}
+                  onChange={setChoices}
+                />
+              )}
+            </section>
+          )}
+        </Drawer.Body>
         {shouldShowInvoiceButton && (
-          <Button onClick={handleInvoiceOrder} disabled={!preview}>
-            Send to accounting system (
-            {order.paymentMethod === 'PowerOfficeEmailInvoice' ? 'email' : 'ehf'})
-          </Button>
+          <Drawer.Footer>
+            <Button onClick={handleInvoiceOrder} disabled={!preview}>
+              Send to accounting system (
+              {order.paymentMethod === 'PowerOfficeEmailInvoice' ? 'email' : 'ehf'})
+            </Button>
+          </Drawer.Footer>
         )}
       </Drawer>
     </>
