@@ -9,7 +9,7 @@ import { Text } from '@eventuras/ratio-ui/core/Text';
 import { Drawer } from '@eventuras/ratio-ui/layout/Drawer';
 import { Link } from '@eventuras/ratio-ui-next/Link';
 
-import { RegistrationDto } from '@/lib/eventuras-sdk';
+import type { RegistrationDto } from '@/lib/eventuras-sdk';
 
 import { getRegistrationDetail } from './actions';
 import Registration from './Registration';
@@ -34,6 +34,7 @@ export default function RegistrationDrawer({
   const [registration, setRegistration] = useState<RegistrationDto | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [orderOpen, setOrderOpen] = useState(false);
 
   useEffect(() => {
     if (!isOpen || registrationId === null) {
@@ -63,7 +64,7 @@ export default function RegistrationDrawer({
   }, [isOpen, registrationId]);
 
   return (
-    <Drawer isOpen={isOpen} onClose={onClose}>
+    <Drawer isOpen={isOpen} onClose={onClose} stackOffset={orderOpen ? 1 : 0}>
       <Drawer.Header as="h3" className="text-black">
         {t('common.registrations.detailsPage.title')}
       </Drawer.Header>
@@ -71,7 +72,12 @@ export default function RegistrationDrawer({
         {isLoading && <Loading />}
         {!isLoading && error && <Text color="error">{error}</Text>}
         {!isLoading && !error && registration && (
-          <Registration registration={registration} adminMode />
+          <Registration
+            registration={registration}
+            adminMode
+            inDrawer
+            onOrderDrawerChange={setOrderOpen}
+          />
         )}
       </Drawer.Body>
       <Drawer.Footer>

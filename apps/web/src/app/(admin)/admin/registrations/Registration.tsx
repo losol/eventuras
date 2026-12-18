@@ -1,4 +1,5 @@
 'use client';
+import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { Logger } from '@eventuras/logger';
@@ -12,7 +13,8 @@ import { Form, Select } from '@eventuras/smartform';
 
 import { UserName } from '@/components/admin/user';
 import { CertificateActionsButton } from '@/components/eventuras/CertificateActionsButton';
-import {
+import type {
+  OrderDto,
   RegistrationDto,
   RegistrationPatchDto,
   RegistrationStatus,
@@ -21,7 +23,9 @@ import {
 import { getPaymentMethodLabel, paymentMethodLabels } from '@/lib/paymentMethod';
 
 import { patchRegistration } from './actions';
-import Order from '../orders/Order';
+import OrderDetails from '../orders/OrderDetails';
+import { OrderDrawer } from '../orders/OrderDrawer';
+import { OrderSummaryList } from '../orders/OrderSummaryList';
 
 const logger = Logger.create({
   namespace: 'web:admin:registrations',
@@ -34,6 +38,10 @@ interface RegistrationProps {
   showNotes?: boolean;
   editMode?: boolean;
   userNameHeading?: boolean;
+  /** Shown in a drawer: the order drawer stacks on it. */
+  inDrawer?: boolean;
+  /** Told when an order drawer opens or closes, so a drawer below can step back. */
+  onOrderDrawerChange?: (open: boolean) => void;
 }
 type TranslationFunction = (
   key: string,
@@ -106,6 +114,8 @@ const Registration = ({
   showNotes = true,
   editMode = true,
   userNameHeading = false,
+  inDrawer = false,
+  onOrderDrawerChange,
 }: RegistrationProps) => {
   const t = useTranslations();
   const locale = useLocale();
@@ -173,11 +183,12 @@ const Registration = ({
             <Heading as="h4" marginBottom="xs">
               {t('common.registrations.labels.orders')}
             </Heading>
-            <ul className="space-y-2">
-              {registration.orders.map(order => (
-                <Order order={order} key={order.orderId} admin={adminMode} />
-              ))}
-            </ul>
+            <RegistrationOrders
+              orders={registration.orders}
+              adminMode={adminMode}
+              inDrawer={inDrawer}
+              onOrderDrawerChange={onOrderDrawerChange}
+            />
           </Section>
         )}
       </>
@@ -369,14 +380,52 @@ const Registration = ({
       {registration.orders && (
         <Section>
           <Heading as="h4">{t('common.registrations.labels.orders')}</Heading>
-          <ul>
-            {registration.orders.map(order => (
-              <Order order={order} key={order.orderId} admin={adminMode} />
-            ))}
-          </ul>
+          <RegistrationOrders
+            orders={registration.orders}
+            adminMode={adminMode}
+            inDrawer={inDrawer}
+            onOrderDrawerChange={onOrderDrawerChange}
+          />
         </Section>
       )}
     </>
   );
 };
+/** Admins get a list that opens each order in a drawer; participants see their orders in full. */
+function RegistrationOrders({
+  orders,
+  adminMode,
+  inDrawer,
+  onOrderDrawerChange,
+}: Readonly<{
+  orders: OrderDto[];
+  adminMode: boolean;
+  inDrawer: boolean;
+  onOrderDrawerChange?: (open: boolean) => void;
+}>) {
+  const [openOrderId, setOpenOrderId] = useState<number | null>(null);
+
+  if (!adminMode) {
+    return (
+      <div className="space-y-6">
+        {orders.map(order => (
+          <OrderDetails order={order} key={order.orderId} />
+        ))}
+      </div>
+    );
+  }
+
+  const openOrder = (orderId: number | null) => {
+    setOpenOrderId(orderId);
+    onOrderDrawerChange?.(orderId !== null);
+  };
+
+  return (
+    <>
+      <OrderSummaryList orders={orders} onOpenOrder={openOrder} />
+      <OrderDrawer orderId={openOrderId} onClose={() => openOrder(null)} stacked={inDrawer} />
+    </>
+  );
+}
+
 export default Registration;

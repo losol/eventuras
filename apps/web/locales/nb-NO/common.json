@@ -246,7 +246,22 @@
       "quantity": "Antall",
       "status": "Status",
       "total": "Totalt",
-      "variant": "Variant"
+      "variant": "Variant",
+      "payer": "Betaler",
+      "email": "E-post",
+      "vatNumber": "Org.nr.",
+      "invoiceReference": "Fakturareferanse",
+      "registration": "Påmelding",
+      "event": "Arrangement",
+      "participant": "Deltaker",
+      "unitPrice": "Pris eks. mva",
+      "vat": "Mva",
+      "lineTotal": "Sum inkl. mva",
+      "totalExVat": "Sum eks. mva",
+      "vatTotal": "Mva",
+      "totalIncVat": "Totalt inkl. mva",
+      "refund": "Kreditering",
+      "noItems": "Ingen ordrelinjer."
     },
     "status": {
       "labels": {

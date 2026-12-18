@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 import { Logger } from '@eventuras/logger';
 import { Select } from '@eventuras/ratio-ui/forms';
@@ -22,6 +23,7 @@ interface OrderPaymentMethodSelectProps {
 }
 
 const OrderPaymentMethodSelect = ({ order, onUpdate }: OrderPaymentMethodSelectProps) => {
+  const t = useTranslations('admin.orders.details');
   const toast = useToast();
   // Local state lets the Select stay on the new value while we await patchOrder,
   // and lets us roll back on failure without waiting for the parent to re-render.
@@ -52,14 +54,14 @@ const OrderPaymentMethodSelect = ({ order, onUpdate }: OrderPaymentMethodSelectP
     }
 
     logger.info({ orderId: order.orderId, paymentMethod: next }, 'Payment method updated');
-    toast.success(result.message ?? 'Payment method updated');
+    toast.success(t('paymentMethodSaved'));
     if (onUpdate) onUpdate(result.data);
   };
 
   return (
     <Select
-      aria-label="Payment method"
-      placeholder="Select payment method..."
+      aria-label={t('selectPaymentMethod')}
+      placeholder={t('selectPaymentMethod')}
       options={paymentMethodLabels}
       value={selected}
       onSelectionChange={handleChange}

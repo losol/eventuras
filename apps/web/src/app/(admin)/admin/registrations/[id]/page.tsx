@@ -45,7 +45,7 @@ const RegistrationDetailPage: React.FC<EventInfoProps> = async props => {
         {response.data.uuid && (
           <BusinessEventsTimeline subjectType="registration" subjectUuid={response.data.uuid} />
         )}
-      </Container >
+      </Container>
     </>
   );
 };
