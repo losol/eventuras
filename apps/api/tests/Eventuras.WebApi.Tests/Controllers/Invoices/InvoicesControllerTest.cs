@@ -164,4 +164,27 @@ public class InvoicesControllerTest : IClassFixture<CustomWebApiApplicationFacto
     }
 
     private sealed record PreviewResponse(bool SupportsCustomers, bool CustomerExists, object[] Fields);
+
+    [Fact]
+    public async Task Should_Link_The_Invoice_To_The_Order_When_Invoiced()
+    {
+        using var scope = _factory.Services.NewTestScope();
+        using var org = await scope.CreateOrganizationAsync();
+        using var evt = await scope.CreateEventAsync(organization: org.Entity, organizationId: org.Entity.OrganizationId);
+        using var user = await scope.CreateUserAsync();
+        using var registration = await scope.CreateRegistrationAsync(evt.Entity, user.Entity);
+        using var product = await scope.CreateProductAsync(evt.Entity);
+        using var created = await scope.CreateOrderAsync(registration.Entity, product.Entity);
+        var order = created.Entity;
+
+        var client = _factory.CreateClient().AuthenticatedAsSystemAdmin();
+        (await client.PostAsync($"/v3/invoices?orgId={org.Entity.OrganizationId}",
+            JsonContent.Create(new InvoiceRequestDto { OrderIds = new[] { order.OrderId } }))).CheckOk();
+
+        var json = await (await client.GetAsync($"/v3/orders/{order.OrderId}?orgId={org.Entity.OrganizationId}"))
+            .CheckOk().AsTokenAsync();
+        Assert.Equal("Invoiced", json.GetValue<string>("status"));
+        Assert.NotNull(json.GetValue<int?>("invoiceId"));
+        Assert.Equal(json.GetValue<int?>("invoiceId"), json.GetValue<System.Text.Json.JsonElement>("invoice").GetValue<int>("invoiceId"));
+    }
 }
