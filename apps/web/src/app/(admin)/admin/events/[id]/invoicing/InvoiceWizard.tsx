@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { Logger } from '@eventuras/logger';
 import { Button } from '@eventuras/ratio-ui/core/Button';
+import { Loading } from '@eventuras/ratio-ui/core/Loading';
 import { Text } from '@eventuras/ratio-ui/core/Text';
 import { Checkbox, CheckBoxLabel } from '@eventuras/ratio-ui/forms';
 import { Drawer } from '@eventuras/ratio-ui/layout/Drawer';
@@ -122,9 +123,11 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
 
   const send = async (order: OrderDto) => {
     setBusy(true);
-    const outcome = await deliver(order, choices);
-    setBusy(false);
-    next(order, outcome);
+    try {
+      next(order, await deliver(order, choices));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const fields = preview?.fields ?? [];
@@ -138,7 +141,7 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
       <Drawer isOpen={isOpen} onClose={() => setIsOpen(false)} size="lg">
         <Drawer.Header as="h2">{t('title')}</Drawer.Header>
         <Drawer.Body>
-          {step === 'loading' && <Text>{t('loading')}</Text>}
+          {step === 'loading' && <Loading showLabel labels={{ loading: t('loading') }} />}
 
           {step === 'select' && orders?.length === 0 && <Text>{t('nothingToInvoice')}</Text>}
 
@@ -176,7 +179,10 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
           )}
 
           {step === 'checking' && checking && (
-            <Text>{t('checking', { done: checking.done, total: checking.total })}</Text>
+            <Loading
+              showLabel
+              labels={{ loading: t('checking', { done: checking.done, total: checking.total }) }}
+            />
           )}
 
           {step === 'review' && current && preview && (
@@ -208,7 +214,7 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
           )}
           {step === 'review' && current && (
             <>
-              <Button variant="primary" disabled={busy} onClick={() => send(current)}>
+              <Button variant="primary" loading={busy} onClick={() => send(current)}>
                 {t('send')}
               </Button>
               <Button variant="secondary" disabled={busy} onClick={() => next(current, 'skipped')}>
