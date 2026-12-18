@@ -22,6 +22,9 @@ public static class InvoiceFeedbackCodes
 
     /// <summary>The customer was updated, but the note saying so could not be added.</summary>
     public const string ChangeNoteFailed = "customer.change-note.failed";
+
+    /// <summary>The event's project could not be created, so the invoice has no project.</summary>
+    public const string ProjectCreateFailed = "project.create.failed";
 }
 
 /// <summary>A created invoice and the feedback from the accounting system.</summary>
