@@ -1,5 +1,23 @@
 # @eventuras/web
 
+## 3.16.0
+
+### Minor Changes
+
+- 58abbd8: Organization settings can now be changed on the system page. A secret shows only whether it is set and can be replaced, never read back; a setting with fixed choices, such as the PowerOffice environment, is picked from a list.
+- 8d6f9c4: Creating an invoice now returns `feedback`: a list of items with a code, a severity (`Info` or `Warning`) and a message. When PowerOffice refuses EHF because the organization number is not registered in ELMA, the invoice is sent as PDF by email instead of failing. The admin then sees a warning with code `customer.delivery.fallback`, and the order history records it.
+- ea01dde: Invoicing sends orders whose accounting customer matches right away and stops only on a discrepancy, with «Behold» chosen by default. The order drawer shows the payer, the invoice lines, the total and the customer status before you send; fields that differ are preselected for update, so sending confirms the change.
+- 8d6f9c4: Admins can invoice from the event's economy section with a wizard: choose all or some verified orders, then for each invoice see where the customer in the accounting system differs from the payer, and choose per field whether to keep or update it, or overwrite everything with the new details.
+- 7a488df: Admins can now turn the organization's payment methods on and off, limit them to admins and pick the default on the new payment methods page.
+
+### Patch Changes
+
+- 85ae9e0: Registering picks a payment method the event's organization offers: the payer's usual invoice type when available, else the organization's default.
+- Updated dependencies [85ae9e0]
+- Updated dependencies [8d6f9c4]
+- Updated dependencies [c378480]
+  - @eventuras/event-sdk@3.11.0
+
 ## 3.15.1
 
 ### Patch Changes
