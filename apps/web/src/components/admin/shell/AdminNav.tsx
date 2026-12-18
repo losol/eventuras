@@ -152,6 +152,7 @@ export function AdminNav(props: Readonly<Pick<ComponentProps<typeof NavTree>, 'c
         {
           items: [
             { title: t('admin.organizations.page.title'), href: '/admin/organizations' },
+            { title: t('admin.nav.paymentMethods'), href: '/admin/payment-methods' },
             { title: t('admin.nav.system'), href: '/admin/system' },
           ],
         },

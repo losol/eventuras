@@ -258,6 +258,7 @@
     "ariaLabel": "Admin navigation",
     "closeEvent": "Close event",
     "events": "Events",
+    "paymentMethods": "Payment methods",
     "system": "System"
   },
   "notifications": {
@@ -304,6 +305,25 @@
     "user": "User",
     "viewRegistration": "View Registration",
     "viewUser": "View User"
+  },
+  "paymentMethods": {
+    "active": "Active",
+    "activeLabel": "{name} is active",
+    "adminOnly": "Admin only",
+    "adminOnlyLabel": "{name} can only be picked by admins",
+    "caption": "The organization's payment methods",
+    "default": "Default",
+    "defaultLabel": "{name} is the default",
+    "description": "Choose which payment methods participants can use. The default is used for new registrations and must be active.",
+    "direct": "Direct",
+    "empty": "No payment methods found.",
+    "error": "Could not load the payment methods.",
+    "invoice": "Invoice",
+    "method": "Method",
+    "noOrganization": "No organization is configured.",
+    "saved": "Saved!",
+    "title": "Payment methods",
+    "type": "Type"
   },
   "products": {
     "buttons": {

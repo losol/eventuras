@@ -258,6 +258,7 @@
     "ariaLabel": "Admin-navigasjon",
     "closeEvent": "Lukk arrangementet",
     "events": "Arrangementer",
+    "paymentMethods": "Betalingsmetoder",
     "system": "System"
   },
   "notifications": {
@@ -304,6 +305,25 @@
     "user": "Bruker",
     "viewRegistration": "Registrering",
     "viewUser": "Vis bruker"
+  },
+  "paymentMethods": {
+    "active": "Aktiv",
+    "activeLabel": "{name} er aktiv",
+    "adminOnly": "Kun admin",
+    "adminOnlyLabel": "{name} kan kun velges av admin",
+    "caption": "Betalingsmetoder for organisasjonen",
+    "default": "Standard",
+    "defaultLabel": "{name} er standard",
+    "description": "Velg hvilke betalingsmetoder deltakerne kan bruke. Standarden brukes for nye påmeldinger og må være aktiv.",
+    "direct": "Direkte",
+    "empty": "Ingen betalingsmetoder funnet.",
+    "error": "Kunne ikke hente betalingsmetodene.",
+    "invoice": "Faktura",
+    "method": "Metode",
+    "noOrganization": "Ingen organisasjon er satt opp.",
+    "saved": "Lagret!",
+    "title": "Betalingsmetoder",
+    "type": "Type"
   },
   "products": {
     "buttons": {
