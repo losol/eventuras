@@ -22,6 +22,7 @@ import {
 import { getPaymentMethodLabel } from '@/lib/paymentMethod';
 
 import { OrderActionsMenu } from './OrderActionsMenu';
+import { OrderComments } from './OrderComments';
 import OrderPaymentMethodSelect from './OrderPaymentMethodSelect';
 
 export type OrderDetailsProps = {
@@ -114,6 +115,8 @@ export function OrderDetails({
           </div>
         )}
       </section>
+
+      {admin && <OrderComments order={order} editable={editable} onSaved={onChanged} />}
 
       {admin && order.log && (
         <details>

@@ -10,15 +10,16 @@ import { DescriptionList } from '@eventuras/ratio-ui/core/DescriptionList';
 import { Panel, type PanelStatus } from '@eventuras/ratio-ui/core/Panel';
 import { Text } from '@eventuras/ratio-ui/core/Text';
 import { AlertTriangle, Check, Info } from '@eventuras/ratio-ui/icons';
+import { AlertDialog } from '@eventuras/ratio-ui/layout/Dialog';
 import { Drawer } from '@eventuras/ratio-ui/layout/Drawer';
 import { useToast } from '@eventuras/ratio-ui/toast';
 
 import type { InvoicePreviewDto, OrderDto } from '@/lib/eventuras-sdk';
 import { showInvoiceFeedback } from '@/lib/invoice-feedback';
-import { canInvoiceOrder, canVerifyOrder, orderTotals } from '@/lib/order-rules';
+import { canCancelOrder, canInvoiceOrder, canVerifyOrder, orderTotals } from '@/lib/order-rules';
 import { getPaymentMethodLabel } from '@/lib/paymentMethod';
 
-import { invoiceOrderAction, verifyOrderAction } from './actions';
+import { cancelOrderAction, invoiceOrderAction, verifyOrderAction } from './actions';
 import {
   FieldChoices,
   fieldsToUpdate,
@@ -72,6 +73,8 @@ export const OrderActionsMenu = ({ order, inDrawer = false, onChanged }: OrderAc
   const locale = useLocale();
   const toast = useToast();
   const [invoiceDrawerOpen, setInvoiceDrawerOpen] = useState(false);
+  const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const [preview, setPreview] = useState<InvoicePreviewDto | null>(null);
   const [choices, setChoices] = useState<FieldChoices>({});
   const router = useRouter();
@@ -97,6 +100,25 @@ export const OrderActionsMenu = ({ order, inDrawer = false, onChanged }: OrderAc
     logger.info({ orderId: order.orderId }, 'Order verified successfully');
     toast.success(t('admin.orders.details.verifiedToast'));
     changed();
+  };
+
+  const handleCancelOrder = async () => {
+    if (!order.orderId) return;
+    setCancelling(true);
+    try {
+      const result = await cancelOrderAction(order.orderId);
+      if (!result.success) {
+        logger.error({ error: result.error, orderId: order.orderId }, 'Failed to cancel order');
+        toast.error(t('admin.orders.details.cancelFailed'));
+        return;
+      }
+      logger.info({ orderId: order.orderId }, 'Order cancelled');
+      toast.success(t('admin.orders.details.cancelledToast'));
+      setConfirmCancelOpen(false);
+      changed();
+    } finally {
+      setCancelling(false);
+    }
   };
 
   // Preview the accounting customer when the drawer opens; differing fields are preselected for update.
@@ -162,7 +184,25 @@ export const OrderActionsMenu = ({ order, inDrawer = false, onChanged }: OrderAc
             {t('admin.labels.invoice')}
           </Button>
         )}
+        {canCancelOrder(order.status) && (
+          <Button variant="danger" onClick={() => setConfirmCancelOpen(true)}>
+            {t('admin.orders.details.cancel')}
+          </Button>
+        )}
       </div>
+      <AlertDialog
+        isOpen={confirmCancelOpen}
+        onClose={() => setConfirmCancelOpen(false)}
+        variant="destructive"
+        title={t('admin.orders.details.cancelTitle')}
+        primaryActionLabel={t('admin.orders.details.cancel')}
+        cancelLabel={t('admin.orders.details.cancelKeep')}
+        isPrimaryActionDisabled={cancelling}
+        autoFocusButton="cancel"
+        onPrimaryAction={handleCancelOrder}
+      >
+        {t('admin.orders.details.cancelBody', { id: order.orderId ?? '' })}
+      </AlertDialog>
       {order.status === 'Verified' && !shouldShowInvoiceButton && (
         <Text className="mt-2 text-sm">{t('admin.orders.details.notInvoiceable')}</Text>
       )}

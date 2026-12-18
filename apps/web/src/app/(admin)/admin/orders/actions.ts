@@ -10,6 +10,7 @@ import { readCorrelationIdFromResponse } from '@/lib/correlation-id';
 import { client } from '@/lib/eventuras-client';
 import {
   CustomerField,
+  deleteV3OrdersById,
   getV3Orders,
   getV3OrdersById,
   InvoiceFeedbackDto,
@@ -122,6 +123,33 @@ export async function getOrderDetail(orderId: number): Promise<ServerActionResul
     return actionSuccess(response.data);
   } catch (error) {
     logger.error({ error, orderId }, 'Unexpected error fetching order');
+    return actionError('An unexpected error occurred');
+  }
+}
+
+/** Cancel an order. DELETE is used because PATCH refuses to leave an editable status. */
+export async function cancelOrderAction(orderId: number): Promise<ServerActionResult<void>> {
+  logger.info({ orderId }, 'Cancelling order');
+
+  try {
+    const orgId = getOrganizationId();
+    const response = await deleteV3OrdersById({
+      client,
+      headers: { 'Eventuras-Org-Id': orgId },
+      path: { id: orderId },
+    });
+
+    if (!response.response?.ok) {
+      logger.error({ orderId, error: response.error }, 'Failed to cancel order');
+      return actionError(formatApiError(response.error, 'Failed to cancel order'));
+    }
+
+    logger.info({ orderId }, 'Order cancelled');
+    revalidatePath('/admin/orders');
+    revalidatePath(`/admin/orders/${orderId}`);
+    return actionSuccess(undefined);
+  } catch (error) {
+    logger.error({ error, orderId }, 'Unexpected error cancelling order');
     return actionError('An unexpected error occurred');
   }
 }
