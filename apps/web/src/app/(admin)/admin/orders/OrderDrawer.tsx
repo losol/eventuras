@@ -43,16 +43,20 @@ export function OrderDrawer({ orderId, onClose, stacked = false }: Readonly<Orde
     if (orderId === null) return;
 
     let cancelled = false;
-    (async () => {
-      const result = await getOrderDetail(orderId);
-      if (cancelled) return;
-      if (result.success) {
-        setLoaded({ orderId, order: result.data });
-      } else {
-        logger.error({ orderId, error: result.error }, 'Failed to load order');
-        setLoaded({ orderId, failed: true });
-      }
-    })();
+    getOrderDetail(orderId)
+      .then(result => {
+        if (cancelled) return;
+        if (result.success) {
+          setLoaded({ orderId, order: result.data });
+        } else {
+          logger.error({ orderId, error: result.error }, 'Failed to load order');
+          setLoaded({ orderId, failed: true });
+        }
+      })
+      .catch(error => {
+        logger.error({ orderId, error }, 'Unexpected error loading order');
+        if (!cancelled) setLoaded({ orderId, failed: true });
+      });
 
     return () => {
       cancelled = true;

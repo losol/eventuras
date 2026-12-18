@@ -17,6 +17,41 @@ const columnHelper = createColumnHelper<OrderDto>();
 const UserCell = ({ row }: { row: { original: OrderDto } }) => (
   <UserName user={row.original.user} />
 );
+
+type Translate = ReturnType<typeof useTranslations>;
+
+const ViewButton = ({
+  order,
+  onOpen,
+}: Readonly<{ order: OrderDto; onOpen: (id: number) => void }>) => {
+  const t = useTranslations();
+  return (
+    <div className="flex flex-row">
+      <Button variant="outline" onClick={() => order.orderId != null && onOpen(order.orderId)}>
+        {t('common.labels.view')}
+      </Button>
+    </div>
+  );
+};
+
+const buildColumns = (t: Translate, onOpen: (id: number) => void) => [
+  columnHelper.accessor('orderId', {
+    header: t('common.orders.labels.id').toString(),
+    cell: info => <OrderButton orderId={info.getValue()} onOpen={onOpen} />,
+  }),
+  columnHelper.accessor('user.name', {
+    header: t('common.labels.name').toString(),
+    cell: UserCell,
+  }),
+  columnHelper.accessor('time', {
+    header: t('common.orders.labels.time').toString(),
+    cell: info => formatDateSpan(info.row.original.time!.toString(), null, { showTime: true }),
+  }),
+  columnHelper.accessor('status', {
+    header: t('admin.eventColumns.actions').toString(),
+    cell: info => <ViewButton order={info.row.original} onOpen={onOpen} />,
+  }),
+];
 type OrdersTableProps = {
   orders: OrderDto[];
   currentPage: number;
@@ -36,36 +71,7 @@ export default function OrdersTable({
     params.set('page', newPage.toString());
     router.push(`?${params.toString()}`);
   };
-  const renderOrderActions = (order: OrderDto) => {
-    return (
-      <div className="flex flex-row">
-        <Button
-          variant="outline"
-          onClick={() => order.orderId != null && setOpenOrderId(order.orderId)}
-        >
-          {t('common.labels.view')}
-        </Button>
-      </div>
-    );
-  };
-  const columns = [
-    columnHelper.accessor('orderId', {
-      header: t('common.orders.labels.id').toString(),
-      cell: info => <OrderButton orderId={info.getValue()} onOpen={setOpenOrderId} />,
-    }),
-    columnHelper.accessor('user.name', {
-      header: t('common.labels.name').toString(),
-      cell: UserCell,
-    }),
-    columnHelper.accessor('time', {
-      header: t('common.orders.labels.time').toString(),
-      cell: info => formatDateSpan(info.row.original.time!.toString(), null, { showTime: true }),
-    }),
-    columnHelper.accessor('status', {
-      header: t('admin.eventColumns.actions').toString(),
-      cell: info => renderOrderActions(info.row.original),
-    }),
-  ];
+  const columns = buildColumns(t, setOpenOrderId);
   return (
     <>
       <DataTable data={orders} columns={columns} />

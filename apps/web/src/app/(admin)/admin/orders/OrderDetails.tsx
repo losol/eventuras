@@ -41,7 +41,7 @@ export function OrderDetails({
   admin = false,
   inDrawer = false,
   onChanged,
-}: OrderDetailsProps) {
+}: Readonly<OrderDetailsProps>) {
   const t = useTranslations();
   const locale = useLocale();
   const price = (amount: number) => formatPrice(amount, undefined, locale);

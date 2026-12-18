@@ -40,7 +40,7 @@ export function UserDetailsDrawer() {
   // person's data for a render — and loading is derived rather than reset in the effect.
   // The order drawer opens on top of this one, so this one sits back a step.
   const [openOrder, setOpenOrder] = useState<{ userId: string; orderId: number } | null>(null);
-  const openOrderId = openOrder && openOrder.userId === userId ? openOrder.orderId : null;
+  const openOrderId = openOrder?.userId === userId ? openOrder.orderId : null;
   const [loaded, setLoaded] = useState<{
     userId: string;
     overview?: UserOverview;
