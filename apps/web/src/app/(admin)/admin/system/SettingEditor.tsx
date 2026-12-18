@@ -95,57 +95,65 @@ function ChoiceSetting({ setting, label }: EditorProps) {
   );
 }
 
-function TextSetting({ setting, label, secret, isSet }: EditorProps) {
+function TextSetting(props: EditorProps) {
+  const [editing, setEditing] = useState(false);
+  return editing ? (
+    <TextSettingForm {...props} onClose={() => setEditing(false)} />
+  ) : (
+    <TextSettingValue {...props} onEdit={() => setEditing(true)} />
+  );
+}
+
+/** The stored value, or for a secret only whether one is set. */
+function TextSettingValue({
+  setting,
+  secret,
+  isSet,
+  onEdit,
+}: EditorProps & { onEdit: () => void }) {
+  const t = useTranslations('admin.system.settings');
+  let editLabel = t('edit');
+  if (secret) editLabel = t(isSet ? 'replace' : 'setValue');
+
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      {secret && (
+        <Badge variant="subtle" status="info">
+          {t('secret')}
+        </Badge>
+      )}
+      {!secret && isSet ? (
+        <span className="font-mono text-xs break-words">{setting.value}</span>
+      ) : (
+        <Badge variant="subtle" status={isSet ? 'success' : 'neutral'}>
+          {t(isSet ? 'set' : 'notSet')}
+        </Badge>
+      )}
+      <Button variant="secondary" size="sm" onClick={onEdit}>
+        {editLabel}
+      </Button>
+    </span>
+  );
+}
+
+/** A secret starts empty; anything else starts from its stored value. */
+function TextSettingForm({
+  setting,
+  label,
+  secret,
+  onClose,
+}: EditorProps & { onClose: () => void }) {
   const t = useTranslations('admin.system.settings');
   const name = setting.name ?? '';
   const { save, saving } = useSaveSetting(name);
-  const [editing, setEditing] = useState(false);
-  const [value, setValue] = useState('');
-
-  const close = () => {
-    setValue('');
-    setEditing(false);
-  };
-
-  if (!editing) {
-    let editLabel = t('edit');
-    if (secret) editLabel = t(isSet ? 'replace' : 'setValue');
-    const showValue = !secret && isSet;
-
-    return (
-      <span className="flex flex-wrap items-center gap-2">
-        {secret && (
-          <Badge variant="subtle" status="info">
-            {t('secret')}
-          </Badge>
-        )}
-        {showValue ? (
-          <span className="font-mono text-xs break-words">{setting.value}</span>
-        ) : (
-          <Badge variant="subtle" status={isSet ? 'success' : 'neutral'}>
-            {t(isSet ? 'set' : 'notSet')}
-          </Badge>
-        )}
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => {
-            setValue(secret ? '' : (setting.value ?? ''));
-            setEditing(true);
-          }}
-        >
-          {editLabel}
-        </Button>
-      </span>
-    );
-  }
+  const [value, setValue] = useState(secret ? '' : (setting.value ?? ''));
 
   return (
     <form
       className="flex flex-wrap items-center gap-2"
       onSubmit={async e => {
         e.preventDefault();
-        if (await save(value)) close();
+        if (await save(value)) onClose();
       }}
     >
       <Input
@@ -161,7 +169,7 @@ function TextSetting({ setting, label, secret, isSet }: EditorProps) {
       <Button type="submit" size="sm" disabled={saving || (secret && value.trim() === '')}>
         {t('save')}
       </Button>
-      <Button type="button" variant="secondary" size="sm" disabled={saving} onClick={close}>
+      <Button type="button" variant="secondary" size="sm" disabled={saving} onClick={onClose}>
         {t('cancel')}
       </Button>
     </form>
