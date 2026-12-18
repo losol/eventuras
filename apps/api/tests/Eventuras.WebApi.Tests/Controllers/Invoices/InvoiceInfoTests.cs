@@ -79,4 +79,61 @@ public class InvoiceInfoTests : IClassFixture<CustomWebApiApplicationFactory<Pro
         var textLine = info.Lines.First(l => l.Type == InvoiceLineType.Text);
         Assert.StartsWith($"Deltakelse for {user.Entity.Name} på", textLine.Description);
     }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task CreateFromOrderList_Should_Use_The_Participant_When_The_Order_Customer_Name_Is_Blank(
+        string blank)
+    {
+        using var scope = _factory.Services.NewTestScope();
+        using var evt = await scope.CreateEventAsync();
+        using var user = await scope.CreateUserAsync();
+        using var registration = await scope.CreateRegistrationAsync(evt.Entity, user.Entity);
+        using var product = await scope.CreateProductAsync(evt.Entity);
+        using var order = await scope.CreateOrderAsync(registration.Entity, product.Entity);
+
+        // New orders start with CustomerName "" (OrderManagementService).
+        order.Entity.CustomerName = blank;
+        order.Entity.CustomerEmail = blank;
+        await scope.Db.SaveChangesAsync();
+
+        var info = InvoiceInfo.CreateFromOrderList(await LoadAsync(scope, order.Entity.OrderId));
+
+        Assert.Equal(user.Entity.Name, info.CustomerName);
+        Assert.Equal(user.Entity.Email, info.CustomerEmail);
+    }
+
+    [Fact]
+    public async Task CopyPayerFrom_Should_Use_The_Participant_When_The_Payer_Name_Is_Blank()
+    {
+        using var scope = _factory.Services.NewTestScope();
+        using var evt = await scope.CreateEventAsync();
+        using var user = await scope.CreateUserAsync();
+        using var registration = await scope.CreateRegistrationAsync(evt.Entity, user.Entity);
+        using var product = await scope.CreateProductAsync(evt.Entity);
+
+        // An empty payer field in the registration form arrives as "".
+        registration.Entity.CustomerName = "";
+        await scope.Db.SaveChangesAsync();
+
+        using var order = await scope.CreateOrderAsync(registration.Entity, product.Entity);
+        order.Entity.CopyPayerFrom(registration.Entity);
+        await scope.Db.SaveChangesAsync();
+
+        Assert.Equal(user.Entity.Name, order.Entity.CustomerName);
+
+        var info = InvoiceInfo.CreateFromOrderList(await LoadAsync(scope, order.Entity.OrderId));
+        Assert.Equal(user.Entity.Name, info.CustomerName);
+    }
+
+    private static Task<System.Collections.Generic.List<Eventuras.Domain.Order>> LoadAsync(
+        TestServiceScope scope, int orderId) =>
+        scope.Db.Orders
+            .Where(o => o.OrderId == orderId)
+            .Include(o => o.Registration).ThenInclude(r => r.User)
+            .Include(o => o.Registration).ThenInclude(r => r.EventInfo)
+            .Include(o => o.OrderLines).ThenInclude(l => l.Product)
+            .AsNoTracking()
+            .ToListAsync();
 }

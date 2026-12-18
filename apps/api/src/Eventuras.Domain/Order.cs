@@ -114,10 +114,12 @@ public class Order
     {
         // The participant is the payer when no payer name is given. ParticipantName covers callers
         // that load the registration without its user, so an earlier organization name does not linger.
-        CustomerName = registration.CustomerName
-                       ?? registration.User?.Name
-                       ?? registration.ParticipantName
-                       ?? CustomerName;
+        // Blank counts as missing: a payer field left empty in the form arrives as "".
+        CustomerName = FirstNonBlank(
+            registration.CustomerName,
+            registration.User?.Name,
+            registration.ParticipantName,
+            CustomerName);
         CustomerEmail = registration.CustomerEmail;
         CustomerVatNumber = registration.CustomerVatNumber;
         CustomerInvoiceReference = registration.CustomerInvoiceReference;
@@ -126,5 +128,8 @@ public class Order
 
     public decimal TotalAmount =>
         OrderLines.Sum(l => l.LineTotal);
+
+    private static string FirstNonBlank(params string[] values) =>
+        values.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v));
 
 }
