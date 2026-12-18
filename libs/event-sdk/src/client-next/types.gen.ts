@@ -375,6 +375,9 @@ export const InvoicePaymentState = {
     NOT_SENT: 'NotSent',
     UNPAID: 'Unpaid',
     PAID: 'Paid',
+    CREDITED: 'Credited',
+    WRITTEN_OFF: 'WrittenOff',
+    REVERSED: 'Reversed',
     UNKNOWN: 'Unknown'
 } as const;
 

@@ -48,7 +48,8 @@ public class InvoicesController : ControllerBase
     [EndpointDescription(
         "Asks the accounting system whether the invoice is sent and paid, and updates the invoice's paid flag " +
         "to match. NotSent: the draft is not invoiced yet. Unpaid: sent with an outstanding balance. " +
-        "Paid: nothing outstanding. Unknown: see message. For admins of the invoice's organization, " +
+        "Paid: settled by a payment. Credited, WrittenOff, Reversed: settled without a payment, so not paid. " +
+        "Unknown: see message. For admins of the invoice's organization, " +
         "with that organization selected, and system admins.")]
     [ProducesResponseType(typeof(InvoicePaymentStatusDto), 200)]
     [ProducesResponseType(400)]

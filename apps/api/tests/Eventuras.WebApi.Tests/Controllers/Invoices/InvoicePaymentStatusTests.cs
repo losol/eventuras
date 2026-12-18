@@ -204,6 +204,45 @@ public class InvoicePaymentStatusTests : IClassFixture<CustomWebApiApplicationFa
     }
 
     [Theory]
+    [InlineData(InvoicePaymentState.Credited, "invoice.payment.credited")]
+    [InlineData(InvoicePaymentState.WrittenOff, "invoice.payment.writtenoff")]
+    [InlineData(InvoicePaymentState.Reversed, "invoice.payment.reversed")]
+    public async Task Should_Mark_A_Paid_Invoice_Unpaid_When_Settled_Without_A_Payment(InvoicePaymentState state,
+        string eventType)
+    {
+        using var scope = _factory.Services.NewTestScope();
+        using var seeded = await SeedAsync(scope, paid: true);
+        _provider.Status = new InvoicePaymentStatus(state, "10003", 0m);
+
+        var response = await _factory.CreateClient().AuthenticatedAsSystemAdmin()
+            .PostAsync(Url(seeded.Invoice.InvoiceId, seeded.Org.Entity.OrganizationId), null);
+
+        response.CheckOk();
+        var body = await response.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+        Assert.Equal(state.ToString(), body.GetProperty("status").GetString());
+        Assert.False(body.GetProperty("paid").GetBoolean());
+        var (invoice, events) = await ReloadAsync(seeded);
+        Assert.False(invoice.Paid);
+        Assert.Equal([eventType], events);
+    }
+
+    [Fact]
+    public async Task Should_Record_Credited_Once_For_An_Unpaid_Invoice()
+    {
+        using var scope = _factory.Services.NewTestScope();
+        using var seeded = await SeedAsync(scope);
+        var client = _factory.CreateClient().AuthenticatedAsSystemAdmin();
+        _provider.Status = new InvoicePaymentStatus(InvoicePaymentState.Credited, "10003", 0m);
+
+        (await client.PostAsync(Url(seeded.Invoice.InvoiceId, seeded.Org.Entity.OrganizationId), null)).CheckOk();
+        (await client.PostAsync(Url(seeded.Invoice.InvoiceId, seeded.Org.Entity.OrganizationId), null)).CheckOk();
+
+        var (invoice, events) = await ReloadAsync(seeded);
+        Assert.False(invoice.Paid);
+        Assert.Equal(["invoice.payment.credited"], events);
+    }
+
+    [Theory]
     [InlineData(InvoicePaymentState.NotSent)]
     [InlineData(InvoicePaymentState.Unknown)]
     public async Task Should_Keep_Paid_When_The_Invoice_Is_Not_Sent_Or_Unknown(InvoicePaymentState state)

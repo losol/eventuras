@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Threading;
@@ -17,6 +18,11 @@ public partial class PowerOfficeClient
             cancellationToken);
         return invoices.FirstOrDefault(i => i.Id == id);
     }
+
+    /// <summary>All customer ledger entries in the match, the invoice's own entry included.</summary>
+    public Task<List<PowerOfficeLedgerEntry>> GetLedgerEntriesByMatchIdAsync(long matchId,
+        CancellationToken cancellationToken = default) =>
+        GetListAsync<PowerOfficeLedgerEntry>($"Customerledger/EntriesByMatchId?matchId={matchId}", cancellationToken);
 
     /// <summary>Whether the sales order is sent, or null if there is no sales order or invoice with the id.</summary>
     public async Task<PowerOfficeSentState?> GetSentStateAsync(Guid salesOrderId,

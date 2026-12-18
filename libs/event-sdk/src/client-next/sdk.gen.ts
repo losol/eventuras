@@ -326,7 +326,7 @@ export const getV3InvoicesById = <ThrowOnError extends boolean = false>(options:
 /**
  * Refresh an invoice's payment status
  *
- * Asks the accounting system whether the invoice is sent and paid, and updates the invoice's paid flag to match. NotSent: the draft is not invoiced yet. Unpaid: sent with an outstanding balance. Paid: nothing outstanding. Unknown: see message. For admins of the invoice's organization, with that organization selected, and system admins.
+ * Asks the accounting system whether the invoice is sent and paid, and updates the invoice's paid flag to match. NotSent: the draft is not invoiced yet. Unpaid: sent with an outstanding balance. Paid: settled by a payment. Credited, WrittenOff, Reversed: settled without a payment, so not paid. Unknown: see message. For admins of the invoice's organization, with that organization selected, and system admins.
  */
 export const postV3InvoicesByIdPaymentStatusRefresh = <ThrowOnError extends boolean = false>(options: Options<PostV3InvoicesByIdPaymentStatusRefreshData, ThrowOnError>): RequestResult<PostV3InvoicesByIdPaymentStatusRefreshResponses, PostV3InvoicesByIdPaymentStatusRefreshErrors, ThrowOnError> => (options.client ?? client).post<PostV3InvoicesByIdPaymentStatusRefreshResponses, PostV3InvoicesByIdPaymentStatusRefreshErrors, ThrowOnError>({ url: '/v3/invoices/{id}/payment-status/refresh', ...options });
 

@@ -108,13 +108,108 @@ public class PowerOfficePaymentStatusTests
     }
 
     [Fact]
-    public void Should_Be_Unknown_For_A_Credit_Note_Or_A_Reversed_Invoice()
+    public void Should_Be_Unknown_For_A_Credit_Note_Or_A_Missing_Balance()
     {
         Assert.Equal(InvoicePaymentState.Unknown,
             PowerOfficePaymentStatusMapper.Map(Outgoing(0m, "OutgoingCreditNote"), null).State);
-        Assert.Equal(InvoicePaymentState.Unknown,
-            PowerOfficePaymentStatusMapper.Map(Outgoing(0m, reversed: true), null).State);
         Assert.Equal(InvoicePaymentState.Unknown, PowerOfficePaymentStatusMapper.Map(Outgoing(null), null).State);
+    }
+
+    [Fact]
+    public void Should_Be_Reversed_When_The_Invoice_Is_Reversed()
+    {
+        var invoice = Outgoing(0m, reversed: true);
+        invoice.MatchId = 7;
+
+        Assert.Equal(InvoicePaymentState.Reversed, PowerOfficePaymentStatusMapper.Map(invoice, null).State);
+        Assert.False(PowerOfficePaymentStatusMapper.NeedsMatch(invoice));
+    }
+
+    private static PowerOfficeOutgoingInvoice Matched(decimal balance = 0m)
+    {
+        var invoice = Outgoing(balance);
+        invoice.MatchId = 12898131;
+        return invoice;
+    }
+
+    private static PowerOfficeLedgerEntry Entry(string voucherType, decimal amount, bool writeOff = false) =>
+        new()
+        {
+            Id = Random.Shared.Next(),
+            Amount = amount,
+            VoucherId = Guid.NewGuid(),
+            VoucherType = voucherType,
+            IsWriteOff = writeOff
+        };
+
+    private static PowerOfficeLedgerEntry Own() =>
+        new() { Id = 1, Amount = 1250m, VoucherId = Guid.Parse(SalesOrderId), VoucherType = "OutgoingInvoice" };
+
+    private static InvoicePaymentState Settled(params PowerOfficeLedgerEntry[] others) =>
+        PowerOfficePaymentStatusMapper.Map(Matched(), null, [Own(), .. others]).State;
+
+    [Fact]
+    public void Should_Be_Credited_When_Matched_Only_With_Credit_Notes()
+    {
+        Assert.Equal(InvoicePaymentState.Credited, Settled(Entry("OutgoingCreditNote", -1250m)));
+        Assert.Equal(InvoicePaymentState.Credited,
+            Settled(Entry("OutgoingCreditNote", -1000m), Entry("OutgoingCreditNote", -250m)));
+    }
+
+    [Fact]
+    public void Should_Be_Written_Off_When_Matched_Only_With_Write_Offs()
+    {
+        Assert.Equal(InvoicePaymentState.WrittenOff, Settled(Entry("ManualJournal", -1250m, writeOff: true)));
+    }
+
+    [Fact]
+    public void Should_Be_Reversed_When_Matched_With_A_Reversal()
+    {
+        Assert.Equal(InvoicePaymentState.Reversed, Settled(Entry("ReversalVoucher", -1250m)));
+    }
+
+    [Theory]
+    [InlineData("IncomingOcrGiro")]
+    [InlineData("IncomingBankRemittance")]
+    [InlineData("BankJournal")]
+    [InlineData("CashJournal")]
+    [InlineData("ManualJournal")]
+    public void Should_Be_Paid_When_Matched_With_A_Payment(string voucherType)
+    {
+        Assert.Equal(InvoicePaymentState.Paid, Settled(Entry(voucherType, -1250m)));
+    }
+
+    [Fact]
+    public void Should_Be_Paid_When_Partly_Credited_Or_Written_Off_And_Paid()
+    {
+        Assert.Equal(InvoicePaymentState.Paid,
+            Settled(Entry("OutgoingCreditNote", -250m), Entry("IncomingOcrGiro", -1000m)));
+        Assert.Equal(InvoicePaymentState.Paid,
+            Settled(Entry("BankJournal", -1200m), Entry("ManualJournal", -50m, writeOff: true)));
+    }
+
+    [Fact]
+    public void Should_Be_Unknown_For_A_Mix_Without_A_Payment_Or_An_Empty_Match()
+    {
+        Assert.Equal(InvoicePaymentState.Unknown,
+            Settled(Entry("OutgoingCreditNote", -250m), Entry("ManualJournal", -1000m, writeOff: true)));
+        Assert.Equal(InvoicePaymentState.Unknown, Settled());
+    }
+
+    [Fact]
+    public void Should_Be_Paid_When_Settled_Without_A_Match()
+    {
+        var invoice = Outgoing(0m);
+
+        Assert.False(PowerOfficePaymentStatusMapper.NeedsMatch(invoice));
+        Assert.Equal(InvoicePaymentState.Paid, PowerOfficePaymentStatusMapper.Map(invoice, null).State);
+    }
+
+    [Fact]
+    public void Should_Only_Need_The_Match_For_A_Settled_Invoice()
+    {
+        Assert.True(PowerOfficePaymentStatusMapper.NeedsMatch(Matched()));
+        Assert.False(PowerOfficePaymentStatusMapper.NeedsMatch(Matched(balance: 250m)));
     }
 
     private static PowerOfficeService Service(FakePowerOfficeHandler handler)
@@ -141,6 +236,34 @@ public class PowerOfficePaymentStatusTests
         Assert.Equal(InvoicePaymentState.Paid, status.State);
         Assert.Equal([$"/Demo/v2/OutgoingInvoices?invoiceIds={SalesOrderId}"],
             handler.ApiRequests.Select(r => r.PathAndQuery));
+    }
+
+    [Fact]
+    public async Task Should_Read_The_Match_For_A_Settled_Invoice()
+    {
+        var handler = new FakePowerOfficeHandler()
+            .Respond(HttpStatusCode.OK,
+                $$"""[{"Id":"{{SalesOrderId}}","InvoiceNo":10003,"Balance":0.0,"MatchId":12898131,"IsReversed":false,"VoucherType":"OutgoingInvoice"}]""")
+            .Respond(HttpStatusCode.OK,
+                $$"""[{"Id":1,"Amount":1.0,"VoucherId":"{{SalesOrderId}}","VoucherType":"OutgoingInvoice","IsWriteOff":false},{"Id":2,"Amount":-1.0,"VoucherId":"6684e62d-19ac-4adb-b66f-b50bbd4733f6","VoucherType":"OutgoingCreditNote","IsWriteOff":false}]""");
+
+        var status = await Service(handler).GetPaymentStatusAsync(new Invoice { ExternalInvoiceId = SalesOrderId });
+
+        Assert.Equal(InvoicePaymentState.Credited, status.State);
+        Assert.Equal("/Demo/v2/Customerledger/EntriesByMatchId?matchId=12898131",
+            handler.ApiRequests.Last().PathAndQuery);
+    }
+
+    [Fact]
+    public async Task Should_Not_Read_The_Match_For_An_Unpaid_Invoice()
+    {
+        var handler = new FakePowerOfficeHandler().Respond(HttpStatusCode.OK,
+            $$"""[{"Id":"{{SalesOrderId}}","InvoiceNo":10003,"Balance":250.0,"MatchId":12898131,"VoucherType":"OutgoingInvoice"}]""");
+
+        var status = await Service(handler).GetPaymentStatusAsync(new Invoice { ExternalInvoiceId = SalesOrderId });
+
+        Assert.Equal(InvoicePaymentState.Unpaid, status.State);
+        Assert.Single(handler.ApiRequests);
     }
 
     [Fact]

@@ -15,6 +15,15 @@ public enum InvoicePaymentState
     /// <summary>The invoice is sent and nothing is outstanding.</summary>
     Paid,
 
+    /// <summary>Settled by credit notes, not by a payment.</summary>
+    Credited,
+
+    /// <summary>Settled by writing it off as a loss, not by a payment.</summary>
+    WrittenOff,
+
+    /// <summary>The invoice voucher is reversed, so the invoice is void.</summary>
+    Reversed,
+
     /// <summary>The accounting system answered, but not with a state Eventuras understands.</summary>
     Unknown
 }
