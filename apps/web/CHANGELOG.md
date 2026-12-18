@@ -1,5 +1,13 @@
 # @eventuras/web
 
+## 3.16.1
+
+### Patch Changes
+
+- 2e5bf29: The payment methods admin page loads again instead of failing with an environment error in the browser.
+- f4b3839: The invoicing wizard loads events with more than 250 verified orders again, and the order drawer shows the customer check with an icon and proper padding.
+- @eventuras/event-sdk@3.11.1
+
 ## 3.16.0
 
 ### Minor Changes
