@@ -9,7 +9,9 @@ namespace Eventuras.Services.PowerOffice;
 public static class PowerOfficeInvoiceMapper
 {
     /// <summary>A draft sales order for the customer, with text and product lines in invoice order.</summary>
-    public static PowerOfficeSalesOrder CreateSalesOrder(InvoiceInfo info, long customerNo) =>
+    /// <param name="projectCode">A project set up for this invoice; else the invoice's own project code.</param>
+    public static PowerOfficeSalesOrder CreateSalesOrder(InvoiceInfo info, long customerNo,
+        string? projectCode = null) =>
         new()
         {
             CustomerNo = customerNo,
@@ -18,7 +20,7 @@ public static class PowerOfficeInvoiceMapper
             ContractNo = NullIfEmpty(info.OrderId),
             // "Deres ref." on the invoice: the reference the payer gave, else their contact person.
             CustomerReference = NullIfEmpty(info.CustomerInvoiceReference) ?? NullIfEmpty(info.CustomerContactName),
-            ProjectCode = NullIfEmpty(info.ProjectCode),
+            ProjectCode = NullIfEmpty(projectCode) ?? NullIfEmpty(info.ProjectCode),
             SalesOrderLines = info.Lines.Select((line, index) => line.Type == InvoiceLineType.Text
                 ? new PowerOfficeSalesOrderLine
                 {

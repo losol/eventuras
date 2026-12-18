@@ -8,6 +8,7 @@ using Eventuras.Infrastructure;
 using Eventuras.Services.Auth;
 using Eventuras.Services.BusinessEvents;
 using Eventuras.Services.Invoicing.Customers;
+using Eventuras.Services.Invoicing.Projects;
 using Eventuras.Services.Orders;
 using Eventuras.Services.Registrations;
 using Microsoft.AspNetCore.Http;
@@ -66,6 +67,7 @@ internal class InvoicingService : IInvoicingService
             .AcceptPaymentProvider(info.PaymentMethod));
 
         CustomerSyncResult customerSync = null;
+        ProjectSyncResult project = null;
         IReadOnlyList<InvoiceFeedback> feedback = [];
         if (provider == null)
         {
@@ -76,6 +78,7 @@ internal class InvoicingService : IInvoicingService
             var result = await provider.CreateInvoiceAsync(info);
             invoice.ExternalInvoiceId = result.InvoiceId;
             customerSync = result.CustomerSync;
+            project = result.Project;
             feedback = result.Feedback;
         }
 
@@ -86,6 +89,8 @@ internal class InvoicingService : IInvoicingService
             : null;
 
         var actorUserUuid = _httpContextAccessor.HttpContext?.User?.GetUserId();
+
+        AssignProject(orders, info.Event, project, organizationUuid, actorUserUuid);
 
         foreach (var order in orders)
         {
@@ -124,6 +129,33 @@ internal class InvoicingService : IInvoicingService
         info ??= InvoiceInfo.CreateFromOrderList(orders);
         var provider = _components.FirstOrDefault(c => c.AcceptPaymentProvider(info.PaymentMethod));
         return provider == null ? null : await provider.PreviewCustomerAsync(info);
+    }
+
+    // Saves the code back so later invoices reuse it; a code set meanwhile is kept.
+    private void AssignProject(Order[] orders, InvoiceEvent invoiceEvent, ProjectSyncResult project,
+        Guid? organizationUuid, Guid? actorUserUuid)
+    {
+        if (project == null || invoiceEvent == null)
+        {
+            return;
+        }
+
+        var eventInfo = orders.Select(o => o.Registration.EventInfo)
+            .FirstOrDefault(e => e.EventInfoId == invoiceEvent.Id);
+        if (eventInfo == null || !string.IsNullOrWhiteSpace(eventInfo.ProjectCode))
+        {
+            return;
+        }
+
+        var code = project.Project.Code;
+        eventInfo.ProjectCode = code;
+        _businessEventService.AddEvent(BusinessEventSubjects.ForEvent(eventInfo.Uuid),
+            project.Created ? "invoice.project.created" : "invoice.project.linked",
+            project.Created
+                ? $"Project {code} created in the accounting system"
+                : $"Project {code} in the accounting system linked to the event",
+            organizationUuid: organizationUuid, actorUserUuid: actorUserUuid,
+            metadata: new { projectCode = code });
     }
 
     // Field names only: the audit log keeps no personal data.

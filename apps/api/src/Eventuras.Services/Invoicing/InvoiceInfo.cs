@@ -23,6 +23,9 @@ public class InvoiceInfo
     public string CustomerInvoiceReference { get; set; }
     public string CustomerContactName { get; set; }
     public string ProjectCode { get; set; }
+
+    /// <summary>The event all orders belong to, or null when they span several.</summary>
+    public InvoiceEvent Event { get; set; }
     public LocalDate? DueDate { get; set; }
     public PaymentMethod.PaymentProvider PaymentMethod { get; set; }
     public List<InvoiceLine> Lines { get; set; } = new();
@@ -55,6 +58,7 @@ public class InvoiceInfo
             CustomerInvoiceReference = orders.FirstFilled(o => o.Registration.CustomerInvoiceReference),
             CustomerContactName = orders.FirstFilled(o => o.Registration.CustomerContactName),
             ProjectCode = orders.FirstFilled(o => o.Registration.EventInfo.ProjectCode),
+            Event = SingleEvent(orders),
             PaymentMethod = orders.First().PaymentMethod,
             Lines = orders.SelectMany(o =>
                 new[] { new InvoiceLine { Type = InvoiceLineType.Text, Description = FormatDescription(o) } }.Concat(
@@ -97,6 +101,17 @@ public class InvoiceInfo
         return invoiceDescription;
     }
 
+    private static InvoiceEvent SingleEvent(IReadOnlyCollection<Order> orders)
+    {
+        var events = orders.Select(o => o.Registration.EventInfo).DistinctBy(e => e.EventInfoId).ToList();
+        return events.Count == 1
+            ? new InvoiceEvent(events[0].EventInfoId, events[0].Title, events[0].DateStart)
+            : null;
+    }
+
     private static string FirstNonBlank(params string[] values) =>
         values.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v));
 }
+
+/// <summary>The event an invoice is for, as the accounting project is named after it.</summary>
+public sealed record InvoiceEvent(int Id, string Title, LocalDate? DateStart);

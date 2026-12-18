@@ -6,6 +6,7 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using Eventuras.Services.Invoicing;
 using Eventuras.Services.Invoicing.Customers;
+using Eventuras.Services.Invoicing.Projects;
 using Eventuras.Services.Organizations.Settings;
 using Microsoft.Extensions.Logging;
 using static Eventuras.Domain.PaymentMethod;
@@ -72,15 +73,54 @@ public class PowerOfficeService : IInvoicingProvider
             sync.Customer.Id, sync.Created, string.Join(", ", sync.Changes.Select(c => c.Field)));
 
         await CreateProductsIfNotExistsAsync(client, info);
+        result.Project = await EnsureEventProjectAsync(client, info, result);
 
         var salesOrder = await client.CreateSalesOrderAsync(PowerOfficeInvoiceMapper.CreateSalesOrder(
-            info, long.Parse(sync.Customer.Id, CultureInfo.InvariantCulture)));
+            info, long.Parse(sync.Customer.Id, CultureInfo.InvariantCulture), result.Project?.Project.Code));
         result.InvoiceId = salesOrder.Id?.ToString()
                            ?? throw new InvoicingException("PowerOffice returned a sales order without an id.");
         _logger.LogInformation("PowerOffice sales order {SalesOrderNo} created as draft", salesOrder.SalesOrderNo);
 
         await AddChangeNoteAsync(client, salesOrder.Id!.Value, info, sync, result);
         return result;
+    }
+
+    // A code someone set on the event is never replaced, and a failure leaves the invoice without a project.
+    private async Task<ProjectSyncResult?> EnsureEventProjectAsync(PowerOfficeClient client, InvoiceInfo info,
+        InvoiceResult result)
+    {
+        if (!string.IsNullOrWhiteSpace(info.ProjectCode) || info.Event == null || !await CreateProjectsEnabledAsync())
+        {
+            return null;
+        }
+
+        var prefix = await _organizationSettingsAccessorService
+            .GetOrganizationSettingByNameAsync(PowerOfficeConstants.ProjectCodePrefixKey);
+        var wanted = ProjectSynchronizer.ForEvent(info.Event, prefix);
+        try
+        {
+            var project = await ProjectSynchronizer.EnsureAsync(new PowerOfficeProjectStore(client), wanted);
+            _logger.LogInformation("PowerOffice project {ProjectCode} for event {EventId}: created {Created}",
+                project.Project.Code, info.Event.Id, project.Created);
+            return project;
+        }
+        catch (Exception ex) when (ex is PowerOfficeApiException or HttpRequestException or InvoicingException)
+        {
+            _logger.LogWarning(ex, "Could not set up PowerOffice project {ProjectCode} for event {EventId}",
+                wanted.Code, info.Event.Id);
+            result.Feedback.Add(new InvoiceFeedback(InvoiceFeedbackCodes.ProjectCreateFailed,
+                InvoiceFeedbackSeverity.Warning,
+                $"Project {wanted.Code} could not be created in the accounting system, " +
+                "so the invoice was sent without a project."));
+            return null;
+        }
+    }
+
+    private async Task<bool> CreateProjectsEnabledAsync()
+    {
+        var configured = await _organizationSettingsAccessorService
+            .GetOrganizationSettingByNameAsync(PowerOfficeConstants.CreateProjectsKey);
+        return bool.TryParse(configured?.Trim(), out var enabled) && enabled;
     }
 
     // Customers have no notes in v2, so the change is recorded on the sales order.
