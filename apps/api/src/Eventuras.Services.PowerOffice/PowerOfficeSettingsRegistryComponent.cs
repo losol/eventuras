@@ -40,5 +40,18 @@ public class PowerOfficeSettingsRegistryComponent : IOrganizationSettingsRegistr
                 PowerOfficeConstants.SectionName,
                 PowerOfficeConstants.DefaultSalesAccountDescription,
                 OrganizationSettingType.Number);
+
+        registry
+            .RegisterSetting(PowerOfficeConstants.CreateProjectsKey,
+                PowerOfficeConstants.SectionName,
+                PowerOfficeConstants.CreateProjectsDescription,
+                OrganizationSettingType.Boolean,
+                allowedValues: ["true", "false"]);
+
+        registry
+            .RegisterSetting(PowerOfficeConstants.ProjectCodePrefixKey,
+                PowerOfficeConstants.SectionName,
+                PowerOfficeConstants.ProjectCodePrefixDescription,
+                OrganizationSettingType.String);
     }
 }

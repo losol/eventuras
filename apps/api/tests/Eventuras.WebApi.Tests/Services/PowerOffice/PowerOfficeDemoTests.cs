@@ -57,7 +57,7 @@ public class PowerOfficeDemoTests
             new PowerOfficeCredentials(AppKey!.Trim(), ClientKey!.Trim(), SubscriptionKey!.Trim()));
     }
 
-    private static PowerOfficeService CreateService()
+    private static PowerOfficeService CreateService(string? projectCodePrefix = null)
     {
         SkipWithoutKeys();
 
@@ -67,6 +67,13 @@ public class PowerOfficeDemoTests
         settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_SUBSCRIPTION_KEY"))
             .ReturnsAsync(SubscriptionKey!);
         settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_ENVIRONMENT")).ReturnsAsync("Demo");
+        if (projectCodePrefix != null)
+        {
+            settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_CREATE_PROJECTS"))
+                .ReturnsAsync("true");
+            settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_PROJECT_CODE_PREFIX"))
+                .ReturnsAsync(projectCodePrefix);
+        }
 
         return new PowerOfficeService(
             NullLogger<PowerOfficeService>.Instance,
@@ -185,6 +192,37 @@ public class PowerOfficeDemoTests
         var order = await client.SendAsync<PowerOfficeSalesOrder>(HttpMethod.Get, $"SalesOrders/{created.InvoiceId}");
         Assert.Equal(projectCode, order.ProjectCode);
         Assert.Equal(PowerOfficeOrderStatus.Draft, order.SalesOrderStatus);
+    }
+
+    [Fact]
+    public async Task Should_Create_A_Project_For_An_Event_And_Reuse_It_In_The_Demo_Client()
+    {
+        var client = CreateClient();
+        var id = Guid.NewGuid().ToString("N")[..8];
+        var service = CreateService(projectCodePrefix: $"ET{id}-");
+        var email = $"eventuras-test-{id}@example.com";
+
+        InvoiceInfo EventInvoice()
+        {
+            var info = Invoice($"Test Prosjekt {id}", email, "Storgata 1");
+            info.Event = new InvoiceEvent(7, $"Eventuras test {id}", new NodaTime.LocalDate(2027, 2, 3));
+            return info;
+        }
+
+        var first = await service.CreateInvoiceAsync(EventInvoice());
+        await WaitForReplicaAsync();
+
+        Assert.Empty(first.Feedback);
+        Assert.True(first.Project!.Created);
+        Assert.Equal($"ET{id}-7", first.Project.Project.Code);
+        var project = await client.FindProjectByCodeAsync($"ET{id}-7");
+        Assert.Equal($"Eventuras test {id} 2027-02-03", project!.Name);
+        var order = await client.SendAsync<PowerOfficeSalesOrder>(HttpMethod.Get, $"SalesOrders/{first.InvoiceId}");
+        Assert.Equal($"ET{id}-7", order.ProjectCode);
+
+        var second = await service.CreateInvoiceAsync(EventInvoice());
+        Assert.False(second.Project!.Created);
+        Assert.Equal($"ET{id}-7", second.Project.Project.Code);
     }
 
     [Fact]

@@ -17,4 +17,10 @@ internal static class PowerOfficeConstants
     internal const string DefaultSalesAccountDescription =
         "Fallback sales account (kontokode) used when a product is first created in PowerOffice and the product itself has no sales account set. Falls back to 3100 if unset or invalid.";
     internal const int FallbackSalesAccount = 3100;
+    internal const string CreateProjectsKey = "POWER_OFFICE_CREATE_PROJECTS";
+    internal const string CreateProjectsDescription =
+        "Create a PowerOffice project for an event without a project code when it is first invoiced, and save the code on the event. Needs the Project_Full role in PowerOffice. Off by default.";
+    internal const string ProjectCodePrefixKey = "POWER_OFFICE_PROJECT_CODE_PREFIX";
+    internal const string ProjectCodePrefixDescription =
+        "Prefix for project codes created from events, followed by the event id. Defaults to EV-.";
 }
