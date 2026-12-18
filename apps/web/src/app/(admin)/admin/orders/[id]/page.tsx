@@ -8,48 +8,55 @@ import { Section } from '@eventuras/ratio-ui/layout/Section';
 import BusinessEventsTimeline from '@/components/admin/BusinessEventsTimeline';
 import { getV3OrdersById } from '@/lib/eventuras-sdk';
 
-import Order from '../Order';
+import OrderDetails from '../OrderDetails';
 
-type EventInfoProps = {
-  params: Promise<{
-    id: number;
-  }>;
+const logger = Logger.create({
+  namespace: 'web:admin:orders',
+  context: { page: 'OrderDetailPage' },
+});
+
+type OrderDetailPageProps = {
+  params: Promise<{ id: string }>;
 };
-const OrderDetailPage: React.FC<EventInfoProps> = async props => {
-  const params = await props.params;
+
+export default async function OrderDetailPage(props: Readonly<OrderDetailPageProps>) {
+  const { id } = await props.params;
+  const orderId = Number(id);
   const t = await getTranslations();
   const response = await getV3OrdersById({
-    path: { id: params.id },
-    query: {
-      IncludeRegistration: true,
-      IncludeUser: true,
-    },
+    path: { id: orderId },
+    query: { IncludeRegistration: true, IncludeUser: true },
   });
+
   if (!response.data) {
-    Logger.error(
-      { namespace: 'EditEventinfo' },
-      `Failed to fetch order id ${params.id}, error: ${response.error}`
+    logger.error({ orderId, error: response.error }, 'Failed to fetch order');
+    return (
+      <Container>
+        <p>{t('admin.orders.labels.notFound')}</p>
+      </Container>
     );
   }
-  if (!response.data) {
-    return <div>{t('admin.orders.labels.notFound')}</div>;
-  }
+
+  const order = response.data;
   return (
     <>
       <Section className="pb-8">
         <Container>
-          <Heading as="h1">Order</Heading>
+          <Heading as="h1">
+            {t('admin.orders.details.title', { id: order.orderId ?? orderId })}
+          </Heading>
         </Container>
       </Section>
       <Section className="py-12">
         <Container>
-          <Order order={response.data} admin />
-          {response.data.uuid && (
-            <BusinessEventsTimeline subjectType="order" subjectUuid={response.data.uuid} />
+          <OrderDetails order={order} admin />
+          {order.uuid && (
+            <div className="mt-6">
+              <BusinessEventsTimeline subjectType="order" subjectUuid={order.uuid} />
+            </div>
           )}
         </Container>
       </Section>
     </>
   );
-};
-export default OrderDetailPage;
+}

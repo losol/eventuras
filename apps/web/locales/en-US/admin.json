@@ -270,6 +270,38 @@
     },
     "page": {
       "title": "Orders"
+    },
+    "details": {
+      "title": "Order #{id}",
+      "invoice": "Invoice",
+      "notInvoiced": "Not invoiced",
+      "invoiceNumber": "Invoice #{id}",
+      "externalId": "Accounting ref.: {id}",
+      "paid": "Paid",
+      "unpaid": "Unpaid",
+      "comments": "Comment",
+      "saveComments": "Save comment",
+      "commentsSaved": "Comment saved",
+      "saveFailed": "Could not save. Please try again.",
+      "paymentMethodSaved": "Payment method saved",
+      "selectPaymentMethod": "Select payment method",
+      "verify": "Verify",
+      "verifiedToast": "Order verified",
+      "cancel": "Cancel order",
+      "cancelTitle": "Cancel the order?",
+      "cancelBody": "Order #{id} will be cancelled and cannot be changed afterwards.",
+      "cancelKeep": "Keep order",
+      "cancelledToast": "Order cancelled",
+      "cancelFailed": "Could not cancel. Please try again.",
+      "locked": "The order is locked and cannot be changed.",
+      "notInvoiceable": "Choose a PowerOffice payment method to invoice.",
+      "sendToAccounting": "Send to accounting ({channel})",
+      "invoiceSent": "Invoice sent to accounting",
+      "log": "Legacy log",
+      "openFullPage": "Open order page",
+      "open": "View order #{id}",
+      "loadFailed": "Could not load the order.",
+      "actions": "Actions"
     }
   },
   "organizations": {

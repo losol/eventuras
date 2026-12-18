@@ -270,6 +270,38 @@
     },
     "page": {
       "title": "Ordre"
+    },
+    "details": {
+      "title": "Ordre #{id}",
+      "invoice": "Faktura",
+      "notInvoiced": "Ikke fakturert",
+      "invoiceNumber": "Faktura #{id}",
+      "externalId": "Ref. i regnskap: {id}",
+      "paid": "Betalt",
+      "unpaid": "Ikke betalt",
+      "comments": "Kommentar",
+      "saveComments": "Lagre kommentar",
+      "commentsSaved": "Kommentar lagret",
+      "saveFailed": "Kunne ikke lagre. Prøv igjen.",
+      "paymentMethodSaved": "Betalingsmåte lagret",
+      "selectPaymentMethod": "Velg betalingsmåte",
+      "verify": "Godkjenn",
+      "verifiedToast": "Ordren er godkjent",
+      "cancel": "Kanseller ordre",
+      "cancelTitle": "Kansellere ordren?",
+      "cancelBody": "Ordre #{id} blir kansellert og kan ikke endres etterpå.",
+      "cancelKeep": "Behold ordren",
+      "cancelledToast": "Ordren er kansellert",
+      "cancelFailed": "Kunne ikke kansellere. Prøv igjen.",
+      "locked": "Ordren er låst og kan ikke endres.",
+      "notInvoiceable": "Velg en PowerOffice-betalingsmåte for å fakturere.",
+      "sendToAccounting": "Send til regnskap ({channel})",
+      "invoiceSent": "Fakturaen er sendt til regnskap",
+      "log": "Eldre logg",
+      "openFullPage": "Åpne ordresiden",
+      "open": "Vis ordre #{id}",
+      "loadFailed": "Kunne ikke hente ordren.",
+      "actions": "Handlinger"
     }
   },
   "organizations": {

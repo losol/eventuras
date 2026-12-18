@@ -246,7 +246,22 @@
       "quantity": "Quantity",
       "status": "Status",
       "total": "Total",
-      "variant": "Variant"
+      "variant": "Variant",
+      "payer": "Payer",
+      "email": "Email",
+      "vatNumber": "Org. no.",
+      "invoiceReference": "Invoice reference",
+      "registration": "Registration",
+      "event": "Event",
+      "participant": "Participant",
+      "unitPrice": "Price ex. VAT",
+      "vat": "VAT",
+      "lineTotal": "Total incl. VAT",
+      "totalExVat": "Total ex. VAT",
+      "vatTotal": "VAT",
+      "totalIncVat": "Total incl. VAT",
+      "refund": "Refund",
+      "noItems": "No order lines."
     },
     "status": {
       "labels": {

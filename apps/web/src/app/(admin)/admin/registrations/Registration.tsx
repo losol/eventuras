@@ -12,7 +12,7 @@ import { Form, Select } from '@eventuras/smartform';
 
 import { UserName } from '@/components/admin/user';
 import { CertificateActionsButton } from '@/components/eventuras/CertificateActionsButton';
-import {
+import type {
   RegistrationDto,
   RegistrationPatchDto,
   RegistrationStatus,
@@ -21,7 +21,7 @@ import {
 import { getPaymentMethodLabel, paymentMethodLabels } from '@/lib/paymentMethod';
 
 import { patchRegistration } from './actions';
-import Order from '../orders/Order';
+import OrderDetails from '../orders/OrderDetails';
 
 const logger = Logger.create({
   namespace: 'web:admin:registrations',
@@ -173,11 +173,11 @@ const Registration = ({
             <Heading as="h4" marginBottom="xs">
               {t('common.registrations.labels.orders')}
             </Heading>
-            <ul className="space-y-2">
+            <div className="space-y-6">
               {registration.orders.map(order => (
-                <Order order={order} key={order.orderId} admin={adminMode} />
+                <OrderDetails order={order} key={order.orderId} admin={adminMode} />
               ))}
-            </ul>
+            </div>
           </Section>
         )}
       </>
@@ -369,11 +369,11 @@ const Registration = ({
       {registration.orders && (
         <Section>
           <Heading as="h4">{t('common.registrations.labels.orders')}</Heading>
-          <ul>
+          <div className="space-y-6">
             {registration.orders.map(order => (
-              <Order order={order} key={order.orderId} admin={adminMode} />
+              <OrderDetails order={order} key={order.orderId} admin={adminMode} />
             ))}
-          </ul>
+          </div>
         </Section>
       )}
     </>
