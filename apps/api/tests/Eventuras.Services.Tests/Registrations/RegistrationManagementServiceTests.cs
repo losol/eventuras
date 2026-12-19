@@ -274,6 +274,70 @@ public class RegistrationManagementServiceTests : IDisposable
             service.CreateRegistrationAsync(eventInfo.EventInfoId, Guid.NewGuid()));
     }
 
+    [Fact]
+    public async Task Should_Throw_Duplicate_When_Reactivating_A_Cancelled_Duplicate()
+    {
+        var eventInfo = MakeFullEvent(maxParticipants: 0, verifiedRegistrations: 0);
+        var service = BuildService(eventInfo);
+        var (active, cancelled) = await AddActiveAndCancelledAsync(eventInfo);
+
+        cancelled.Status = Registration.RegistrationStatus.Verified;
+        var ex = await Assert.ThrowsAsync<DuplicateException>(() => service.UpdateRegistrationAsync(cancelled));
+
+        Assert.Contains($"registration {active.RegistrationId}", ex.Message);
+    }
+
+    [Fact]
+    public async Task Should_Reactivate_A_Cancelled_Registration_When_No_Other_Is_Active()
+    {
+        var eventInfo = MakeFullEvent(maxParticipants: 0, verifiedRegistrations: 0);
+        var service = BuildService(eventInfo);
+        var (active, cancelled) = await AddActiveAndCancelledAsync(eventInfo);
+        active.Status = Registration.RegistrationStatus.Cancelled;
+        await _context.SaveChangesAsync();
+
+        cancelled.Status = Registration.RegistrationStatus.Verified;
+        await service.UpdateRegistrationAsync(cancelled);
+
+        Assert.Equal(Registration.RegistrationStatus.Verified,
+            (await _context.Registrations.AsNoTracking().SingleAsync(r => r.RegistrationId == cancelled.RegistrationId))
+            .Status);
+    }
+
+    [Fact]
+    public async Task Should_Throw_Duplicate_When_Unique_Index_Rejects_A_Reactivation()
+    {
+        var eventInfo = MakeFullEvent(maxParticipants: 0, verifiedRegistrations: 0);
+        var service = BuildService(eventInfo);
+        var (_, cancelled) = await AddActiveAndCancelledAsync(eventInfo);
+        cancelled.UserId = Guid.NewGuid();
+        await _context.SaveChangesAsync();
+        _saveInterceptor.NextError = UniqueViolation(ApplicationDbContext.RegistrationEventUserIndex);
+
+        cancelled.Status = Registration.RegistrationStatus.Verified;
+        await Assert.ThrowsAsync<DuplicateException>(() => service.UpdateRegistrationAsync(cancelled));
+    }
+
+    private async Task<(Registration Active, Registration Cancelled)> AddActiveAndCancelledAsync(EventInfo eventInfo)
+    {
+        var userId = Guid.NewGuid();
+        var active = new Registration
+        {
+            EventInfoId = eventInfo.EventInfoId,
+            UserId = userId,
+            Status = Registration.RegistrationStatus.Verified
+        };
+        var cancelled = new Registration
+        {
+            EventInfoId = eventInfo.EventInfoId,
+            UserId = userId,
+            Status = Registration.RegistrationStatus.Cancelled
+        };
+        _context.Registrations.AddRange(active, cancelled);
+        await _context.SaveChangesAsync();
+        return (active, cancelled);
+    }
+
     private static DbUpdateException UniqueViolation(string indexName) =>
         new("Unique violation", new PostgresException(
             "duplicate key value violates unique constraint", "ERROR", "ERROR", "23505",
