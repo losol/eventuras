@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
+using Eventuras.Domain;
 using Eventuras.Services.Invoicing;
 using Eventuras.Services.Invoicing.Customers;
 using Eventuras.Services.Invoicing.Projects;
@@ -143,6 +144,35 @@ public class PowerOfficeService : IInvoicingProvider
             result.Feedback.Add(new InvoiceFeedback(InvoiceFeedbackCodes.ChangeNoteFailed,
                 InvoiceFeedbackSeverity.Warning,
                 "The customer was updated, but the note about the change could not be added to the sales order."));
+        }
+    }
+
+    // The sales order id carries over to the invoice, whether a person sends the draft in Go or it is sent by API.
+    public async Task<InvoicePaymentStatus> GetPaymentStatusAsync(Invoice invoice)
+    {
+        if (!Guid.TryParse(invoice.ExternalInvoiceId, out var salesOrderId))
+        {
+            return new InvoicePaymentStatus(InvoicePaymentState.Unknown,
+                Message: "The invoice has no PowerOffice sales order id.");
+        }
+
+        var client = await GetClientAsync();
+        try
+        {
+            var outgoing = await client.FindOutgoingInvoiceAsync(salesOrderId);
+            var sentState = outgoing == null ? await client.GetSentStateAsync(salesOrderId) : null;
+            var matched = outgoing != null && PowerOfficePaymentStatusMapper.NeedsMatch(outgoing)
+                ? await client.GetLedgerEntriesByMatchIdAsync(outgoing.MatchId!.Value)
+                : null;
+            var status = PowerOfficePaymentStatusMapper.Map(outgoing, sentState, matched);
+            _logger.LogInformation("PowerOffice sales order {SalesOrderId} payment status: {State}",
+                salesOrderId, status.State);
+            return status;
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogWarning(ex, "Could not reach PowerOffice for sales order {SalesOrderId}", salesOrderId);
+            throw new InvoicingException($"Could not reach PowerOffice: {ex.Message}", ex);
         }
     }
 

@@ -19,15 +19,18 @@ namespace Eventuras.WebApi.Controllers.v3.Invoices;
 public class InvoicesController : ControllerBase
 {
     private readonly IInvoicingService _invoicingService;
+    private readonly IInvoicePaymentStatusService _invoicePaymentStatusService;
     private readonly ILogger<InvoicesController> _logger;
     private readonly IOrderRetrievalService _orderRetrievalService;
 
     public InvoicesController(
         IInvoicingService invoicingService,
+        IInvoicePaymentStatusService invoicePaymentStatusService,
         IOrderRetrievalService orderRetrievalService,
         ILogger<InvoicesController> logger)
     {
         _invoicingService = invoicingService;
+        _invoicePaymentStatusService = invoicePaymentStatusService;
         _orderRetrievalService = orderRetrievalService;
         _logger = logger;
     }
@@ -38,6 +41,34 @@ public class InvoicesController : ControllerBase
         var invoice = await _invoicingService.GetInvoiceByIdAsync(id, cancellationToken);
 
         return new InvoiceDto(invoice);
+    }
+
+    [HttpPost("{id:int}/payment-status/refresh")]
+    [EndpointSummary("Refresh an invoice's payment status")]
+    [EndpointDescription(
+        "Asks the accounting system whether the invoice is sent and paid, and updates the invoice's paid flag " +
+        "to match. NotSent: the draft is not invoiced yet. Unpaid: sent with an outstanding balance. " +
+        "Paid: settled by a payment. Credited, WrittenOff, Reversed: settled without a payment, so not paid. " +
+        "Unknown: see message. For admins of the invoice's organization, " +
+        "with that organization selected, and system admins.")]
+    [ProducesResponseType(typeof(InvoicePaymentStatusDto), 200)]
+    [ProducesResponseType(400)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(403)]
+    [ProducesResponseType(404)]
+    public async Task<ActionResult<InvoicePaymentStatusDto>> RefreshPaymentStatus(int id,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var refresh = await _invoicePaymentStatusService.RefreshAsync(id, cancellationToken);
+            return new InvoicePaymentStatusDto(refresh);
+        }
+        catch (InvoicingException ex)
+        {
+            _logger.LogWarning(ex, "Payment status refresh failed for invoice {InvoiceId}", id);
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [HttpPost("preview")]
