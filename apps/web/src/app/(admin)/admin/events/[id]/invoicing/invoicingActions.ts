@@ -10,11 +10,14 @@ import { readCorrelationIdFromResponse } from '@/lib/correlation-id';
 import {
   CustomerField,
   EventInvoicePaymentStatusDto,
+  EventInvoicingSetupDto,
+  getV3EventsByIdInvoicingSetup,
   getV3Orders,
   InvoiceFeedbackDto,
   InvoicePreviewDto,
   OrderDto,
   postV3EventsByIdInvoicesPaymentStatusRefresh,
+  postV3EventsByIdInvoicingSetup,
   postV3Invoices,
   postV3InvoicesPreview,
 } from '@/lib/eventuras-sdk';
@@ -158,6 +161,52 @@ export async function refreshEventPaymentStatus(
     return actionSuccess(response.data);
   } catch (error) {
     logger.error({ error, eventId }, 'Unexpected error syncing invoice payment status');
+    return actionError('An unexpected error occurred');
+  }
+}
+
+/** What the event's invoices need in the accounting system: project and products. */
+export async function getInvoicingSetup(
+  eventId: number
+): Promise<ServerActionResult<EventInvoicingSetupDto>> {
+  try {
+    const response = await getV3EventsByIdInvoicingSetup({
+      headers: { 'Eventuras-Org-Id': getOrganizationId() },
+      path: { id: eventId },
+    });
+
+    if (!response.data) {
+      logger.error({ eventId, error: response.error }, 'Failed to check invoicing setup');
+      return actionError(formatApiError(response.error, 'Failed to check the accounting setup'));
+    }
+
+    return actionSuccess(response.data);
+  } catch (error) {
+    logger.error({ error, eventId }, 'Unexpected error checking invoicing setup');
+    return actionError('An unexpected error occurred');
+  }
+}
+
+/** Creates the missing project and products in the accounting system. Safe to repeat. */
+export async function createInvoicingSetup(
+  eventId: number
+): Promise<ServerActionResult<EventInvoicingSetupDto>> {
+  try {
+    const response = await postV3EventsByIdInvoicingSetup({
+      headers: { 'Eventuras-Org-Id': getOrganizationId() },
+      path: { id: eventId },
+    });
+
+    if (!response.data) {
+      logger.error({ eventId, error: response.error }, 'Failed to create invoicing setup');
+      return actionError(formatApiError(response.error, 'Failed to create the accounting setup'));
+    }
+
+    const { ready, provider } = response.data;
+    logger.info({ eventId, provider, ready }, 'Invoicing setup created');
+    return actionSuccess(response.data);
+  } catch (error) {
+    logger.error({ error, eventId }, 'Unexpected error creating invoicing setup');
     return actionError('An unexpected error occurred');
   }
 }
