@@ -12,6 +12,7 @@ import { Button } from '@eventuras/ratio-ui/core/Button';
 import { Text } from '@eventuras/ratio-ui/core/Text';
 import { ToggleButtonGroup } from '@eventuras/ratio-ui/core/ToggleButtonGroup';
 import { AlertTriangle } from '@eventuras/ratio-ui/icons';
+import { AlertDialog } from '@eventuras/ratio-ui/layout/Dialog';
 import { Stack } from '@eventuras/ratio-ui/layout/Stack';
 import { useToast } from '@eventuras/ratio-ui/toast';
 import { Link } from '@eventuras/ratio-ui-next/Link';
@@ -27,8 +28,10 @@ import {
   type EconomyFilter,
   economyFilterCounts,
   type EconomyRow,
+  isBlockingProblem,
   isEconomyFilter,
   matchesEconomyFilter,
+  needsReview,
   partitionDrafts,
   paymentChannel,
 } from './economyRows';
@@ -152,20 +155,37 @@ const InvoiceCell = ({ row }: Readonly<{ row: EconomyRow }>) => {
   );
 };
 
-const ActionsCell = ({
-  row,
-  busy,
-  onVerify,
-}: Readonly<{ row: EconomyRow; busy: boolean; onVerify: (row: EconomyRow) => void }>) => {
+type ActionsCellProps = {
+  row: EconomyRow;
+  busy: boolean;
+  onVerify: (row: EconomyRow) => void;
+  onReview: (row: EconomyRow) => void;
+};
+
+const ActionsCell = ({ row, busy, onVerify, onReview }: Readonly<ActionsCellProps>) => {
   const t = useTranslations('admin.economy.verify');
   if (row.status !== 'Draft') return null;
-  if (row.verifyBlocker) {
-    // A cancelled registration is reason enough; the payer is fixed on the registration.
-    if (row.verifyBlocker === 'registrationCancelled' || row.registrationId == null) return null;
+  if (needsReview(row)) {
     return (
-      <Link href={`/admin/registrations/${row.registrationId}`} className="text-sm">
-        {t('blockedHint')}
-      </Link>
+      <div className="flex flex-wrap items-center gap-2">
+        {row.registrationId != null && (
+          <Link href={`/admin/registrations/${row.registrationId}`} className="text-sm">
+            {row.verifyBlocker === 'registrationCancelled'
+              ? t('review.seeRegistration')
+              : t('review.fixPayer')}
+          </Link>
+        )}
+        <Button
+          variant="outline"
+          size="sm"
+          loading={busy}
+          onPress={() => onReview(row)}
+          aria-label={t('review.anywayLabel', { id: row.orderId })}
+          testId={`economy-verify-anyway-${row.orderId}`}
+        >
+          {t('review.anyway')}
+        </Button>
+      </div>
     );
   }
   return (
@@ -186,10 +206,14 @@ type ColumnHandlers = {
   locale: string;
   onOpen: (orderId: number) => void;
   onVerify: (row: EconomyRow) => void;
+  onReview: (row: EconomyRow) => void;
   busyIds: ReadonlySet<number>;
 };
 
-const buildColumns = (t: Translate, { locale, onOpen, onVerify, busyIds }: ColumnHandlers) => [
+const buildColumns = (
+  t: Translate,
+  { locale, onOpen, onVerify, onReview, busyIds }: ColumnHandlers
+) => [
   columnHelper.accessor('participantName', {
     header: t('admin.economy.columns.participant').toString(),
     cell: info => <ParticipantCell row={info.row.original} />,
@@ -230,6 +254,7 @@ const buildColumns = (t: Translate, { locale, onOpen, onVerify, busyIds }: Colum
         row={info.row.original}
         busy={busyIds.has(info.row.original.orderId)}
         onVerify={onVerify}
+        onReview={onReview}
       />
     ),
   }),
@@ -248,13 +273,14 @@ const EconomySection = ({ eventId, participants }: Readonly<EconomySectionProps>
 
   const [openOrderId, setOpenOrderId] = useState<number | null>(null);
   const [busyIds, setBusyIds] = useState<ReadonlySet<number>>(new Set());
+  const [reviewRow, setReviewRow] = useState<EconomyRow | null>(null);
 
   const param = searchParams.get(FILTER_PARAM);
   const filter: EconomyFilter = isEconomyFilter(param) ? param : 'all';
 
   const statistics = useMemo(() => computeOrderStatistics(participants), [participants]);
-  const counts = economyFilterCounts(statistics);
   const rows = useMemo(() => buildEconomyRows(participants), [participants]);
+  const counts = economyFilterCounts(statistics, rows);
   const visibleRows = useMemo(
     () => rows.filter(row => matchesEconomyFilter(row, filter)),
     [rows, filter]
@@ -268,7 +294,8 @@ const EconomySection = ({ eventId, participants }: Readonly<EconomySectionProps>
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
-  const verify = async (toVerify: EconomyRow[]) => {
+  /** Verifies the orders one by one; the caller reports the outcome. */
+  const runVerify = async (toVerify: EconomyRow[]) => {
     const ids = toVerify.map(row => row.orderId);
     setBusyIds(new Set(ids));
     let verified = 0;
@@ -286,12 +313,9 @@ const EconomySection = ({ eventId, participants }: Readonly<EconomySectionProps>
       }
     }
     setBusyIds(new Set());
+    if (verified > 0) logger.info({ eventId, verified }, 'Draft orders verified');
 
     const failed = ids.length - verified;
-    if (verified > 0) {
-      logger.info({ eventId, verified }, 'Draft orders verified');
-      toast.success(t('admin.economy.verify.done', { count: verified }));
-    }
     if (failed > 0) {
       // One order: the API's reason says more than a count.
       toast.error(
@@ -301,19 +325,38 @@ const EconomySection = ({ eventId, participants }: Readonly<EconomySectionProps>
       );
     }
     router.refresh();
+    return verified;
+  };
+
+  const verify = async (toVerify: EconomyRow[]) => {
+    const verified = await runVerify(toVerify);
+    if (verified > 0) toast.success(t('admin.economy.verify.done', { count: verified }));
   };
 
   const verifyAll = async () => {
-    await verify(drafts.verifiable);
-    if (drafts.blocked.length > 0) {
-      toast.info(t('admin.economy.verify.blocked', { count: drafts.blocked.length }));
+    const verified = await runVerify(drafts.verifiable);
+    const review = drafts.review.length;
+    if (review === 0) {
+      if (verified > 0) toast.success(t('admin.economy.verify.done', { count: verified }));
+      return;
     }
+    // The toast has no action button, so take the admin to the drafts left over.
+    toast.warning(t('admin.economy.verify.doneWithReview', { verified, review }));
+    setFilter('review');
+  };
+
+  const confirmReview = () => {
+    if (!reviewRow) return;
+    logger.info({ eventId, orderId: reviewRow.orderId }, 'Verifying draft held for review');
+    setReviewRow(null);
+    void verify([reviewRow]);
   };
 
   const columns = buildColumns(t, {
     locale,
     onOpen: setOpenOrderId,
     onVerify: row => void verify([row]),
+    onReview: setReviewRow,
     busyIds,
   });
 
@@ -325,7 +368,10 @@ const EconomySection = ({ eventId, participants }: Readonly<EconomySectionProps>
     { filter: 'cancelled', key: 'cancelled', count: counts.cancelled },
   ].filter((item): item is SummaryItem => item.count > 0);
 
-  const filterOptions = ECONOMY_FILTERS.map(key => ({
+  // The review tab only shows while something needs review, or it is the one open.
+  const filterOptions = ECONOMY_FILTERS.filter(
+    key => key !== 'review' || counts.review > 0 || filter === 'review'
+  ).map(key => ({
     value: key,
     label: t(`admin.economy.filters.${key}`),
     count: counts[key],
@@ -354,6 +400,21 @@ const EconomySection = ({ eventId, participants }: Readonly<EconomySectionProps>
         aria-label={t('admin.economy.summary.label')}
         data-testid="economy-summary"
       >
+        {counts.review > 0 && (
+          <>
+            <SummaryButton active={filter === 'review'} onPress={() => setFilter('review')}>
+              <Text
+                as="span"
+                color="warning"
+                weight="medium"
+                icon={<AlertTriangle size={14} aria-hidden />}
+              >
+                {t('admin.economy.summary.review', { count: counts.review })}
+              </Text>
+            </SummaryButton>
+            <Separator />
+          </>
+        )}
         <SummaryButton active={filter === 'all'} onPress={() => setFilter('all')}>
           {t('admin.economy.summary.orders', { count: statistics.totalOrders })}
         </SummaryButton>
@@ -396,6 +457,28 @@ const EconomySection = ({ eventId, participants }: Readonly<EconomySectionProps>
         pageSize={50}
         emptyState={t(`admin.economy.empty.${filter}`)}
       />
+
+      <AlertDialog
+        isOpen={reviewRow !== null}
+        onClose={() => setReviewRow(null)}
+        variant="warning"
+        title={t('admin.economy.verify.review.title', { id: reviewRow?.orderId ?? '' })}
+        primaryActionLabel={t('admin.economy.verify.review.anyway')}
+        cancelLabel={t('admin.economy.verify.review.cancel')}
+        autoFocusButton="cancel"
+        onPrimaryAction={confirmReview}
+        testId="economy-review-dialog"
+      >
+        <Stack gap="sm">
+          <p>{t('admin.economy.verify.review.intro')}</p>
+          <ul className="list-disc pl-5">
+            {reviewRow?.problems.filter(isBlockingProblem).map(problem => (
+              <li key={problem}>{t(`admin.economy.verify.review.reasons.${problem}`)}</li>
+            ))}
+          </ul>
+          <p>{t('admin.economy.verify.review.outro')}</p>
+        </Stack>
+      </AlertDialog>
 
       <OrderDrawer
         orderId={openOrderId}

@@ -5,7 +5,15 @@ import { isOrganizationPayer, normalizeOrganizationNumber } from '@/lib/payer';
 import type { OrderStatistics } from './orderStatistics';
 
 /** Filter tabs on the economy table, in display order. */
-export const ECONOMY_FILTERS = ['all', 'ready', 'unpaid', 'paid', 'draft', 'cancelled'] as const;
+export const ECONOMY_FILTERS = [
+  'all',
+  'review',
+  'ready',
+  'unpaid',
+  'paid',
+  'draft',
+  'cancelled',
+] as const;
 export type EconomyFilter = (typeof ECONOMY_FILTERS)[number];
 
 export const isEconomyFilter = (value: unknown): value is EconomyFilter =>
@@ -97,12 +105,17 @@ export function problemsOf(
   return problems;
 }
 
-/** Problems that stop a draft from being verified: verifying would only send a bad invoice on. */
+/** Problems that hold a draft for the admin to review: verifying would likely send a bad invoice on. */
 const BLOCKING: ReadonlySet<EconomyProblem> = new Set<EconomyProblem>([
   'registrationCancelled',
   'noPayer',
   'ehfWithoutOrgNumber',
 ]);
+
+export const isBlockingProblem = (problem: EconomyProblem) => BLOCKING.has(problem);
+
+/** A draft the bulk action skips, for the admin to fix or verify anyway. */
+export const needsReview = (row: EconomyRow) => row.status === 'Draft' && !!row.verifyBlocker;
 
 export function buildEconomyRows(registrations: RegistrationDto[]): EconomyRow[] {
   const rows: EconomyRow[] = [];
@@ -140,6 +153,8 @@ export function matchesEconomyFilter(row: EconomyRow, filter: EconomyFilter): bo
   switch (filter) {
     case 'all':
       return true;
+    case 'review':
+      return needsReview(row);
     case 'ready':
       return row.status === 'Verified';
     case 'unpaid':
@@ -153,10 +168,14 @@ export function matchesEconomyFilter(row: EconomyRow, filter: EconomyFilter): bo
   }
 }
 
-/** Orders in each filter tab, from the same statistics the summary shows. */
-export function economyFilterCounts(stats: OrderStatistics): Record<EconomyFilter, number> {
+/** Orders in each filter tab, from the same statistics the summary shows; review needs the rows. */
+export function economyFilterCounts(
+  stats: OrderStatistics,
+  rows: EconomyRow[]
+): Record<EconomyFilter, number> {
   return {
     all: stats.totalOrders,
+    review: rows.filter(needsReview).length,
     ready: stats.verifiedOrders,
     unpaid: stats.unpaidOrders,
     paid: stats.paidOrders,
@@ -165,12 +184,11 @@ export function economyFilterCounts(stats: OrderStatistics): Record<EconomyFilte
   };
 }
 
-/** Drafts the bulk action can verify, and those it has to leave for the admin to fix. */
+/** Drafts the bulk action can verify, and those it leaves for the admin to review. */
 export function partitionDrafts(rows: EconomyRow[]) {
-  const drafts = rows.filter(row => row.status === 'Draft');
   return {
-    verifiable: drafts.filter(row => !row.verifyBlocker),
-    blocked: drafts.filter(row => row.verifyBlocker),
+    verifiable: rows.filter(row => row.status === 'Draft' && !row.verifyBlocker),
+    review: rows.filter(needsReview),
   };
 }
 

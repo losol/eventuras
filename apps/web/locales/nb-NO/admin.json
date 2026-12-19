@@ -135,6 +135,7 @@
       "label": "Oppsummering av ordre",
       "orders": "{count, plural, one {# ordre} other {# ordre}}",
       "revenue": "{amount} inkl. mva",
+      "review": "{count, plural, one {# kladd må ses over} other {# kladder må ses over}}",
       "draft": "{count, plural, one {# kladd} other {# kladder}}",
       "ready": "{count, plural, one {# klar til fakturering} other {# klare til fakturering}}",
       "unpaid": "{count, plural, other {# fakturert, ubetalt}}",
@@ -144,6 +145,7 @@
     "filters": {
       "label": "Vis ordre",
       "all": "Alle",
+      "review": "Se over",
       "ready": "Klare til fakturering",
       "unpaid": "Fakturert, ubetalt",
       "paid": "Betalt",
@@ -152,6 +154,7 @@
     },
     "empty": {
       "all": "Ingen ordre for dette arrangementet.",
+      "review": "Ingen kladder trenger gjennomgang.",
       "ready": "Ingen ordre er klare til fakturering.",
       "unpaid": "Ingen ubetalte fakturaer.",
       "paid": "Ingen betalte fakturaer ennå.",
@@ -192,10 +195,24 @@
       "button": "Verifiser",
       "label": "Verifiser ordre {id}",
       "all": "Verifiser alle kladder ({count})",
-      "blockedHint": "Rett betaleren på registreringen",
       "done": "{count, plural, one {# ordre verifisert} other {# ordre verifisert}}",
       "failed": "{count, plural, one {# ordre} other {# ordre}} kunne ikke verifiseres. Prøv igjen.",
-      "blocked": "{count, plural, one {# kladd må} other {# kladder må}} rettes før de kan verifiseres."
+      "doneWithReview": "{verified, plural, other {# verifisert}}, {review, plural, other {# må ses over}}",
+      "review": {
+        "fixPayer": "Rett betaler",
+        "seeRegistration": "Se påmelding",
+        "anyway": "Verifiser likevel",
+        "anywayLabel": "Verifiser ordre {id} likevel",
+        "title": "Verifisere ordre {id} likevel?",
+        "intro": "Ordren ble holdt tilbake fordi:",
+        "outro": "En verifisert ordre kan faktureres slik den er.",
+        "cancel": "Avbryt",
+        "reasons": {
+          "registrationCancelled": "Påmeldingen er avbestilt.",
+          "noPayer": "Ordren mangler betaler.",
+          "ehfWithoutOrgNumber": "EHF-faktura krever organisasjonsnummer, og betaleren mangler det."
+        }
+      }
     }
   },
   "editEvent": {
