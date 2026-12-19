@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { directDelivery, directSummary, needsConfirmation } from './invoiceDelivery';
+import { directDelivery, invoicingMode } from './invoiceDelivery';
 
 describe('directDelivery', () => {
   it('is null when invoicing creates a draft', () => {
@@ -16,43 +16,20 @@ describe('directDelivery', () => {
   });
 });
 
-describe('directSummary', () => {
-  const previews = {
-    1: { sendsDirectly: true, delivery: 'Email' as const },
-    2: { sendsDirectly: true, delivery: 'Ehf' as const },
-    3: { sendsDirectly: false, delivery: null },
-  };
-
-  it('counts and sums the orders sent directly', () => {
-    const summary = directSummary(
-      [
-        { orderId: 1, totalIncVat: 1000 },
-        { orderId: 2, totalIncVat: 250.5 },
-        { orderId: 3, totalIncVat: 99 },
-      ],
-      previews
-    );
-
-    expect(summary).toEqual({ count: 2, total: 1250.5 });
-    expect(needsConfirmation(summary)).toBe(true);
-  });
-
-  it('leaves out the total when an order lacks one', () => {
+describe('invoicingMode', () => {
+  it('reviews each invoice when the send-invoices setting is on', () => {
     expect(
-      directSummary(
-        [
-          { orderId: 1, totalIncVat: 1000 },
-          { orderId: 2, totalIncVat: null },
-        ],
-        previews
-      )
-    ).toEqual({ count: 2, total: null });
+      invoicingMode([
+        { sendsDirectly: true, delivery: 'Email' },
+        { sendsDirectly: true, delivery: 'Ehf' },
+      ])
+    ).toBe('approve');
   });
 
-  it('needs no confirmation for drafts only', () => {
-    const summary = directSummary([{ orderId: 3, totalIncVat: 99 }], previews);
-
-    expect(summary.count).toBe(0);
-    expect(needsConfirmation(summary)).toBe(false);
+  it('keeps the draft flow when the setting is off', () => {
+    expect(invoicingMode([{ sendsDirectly: false, delivery: null }])).toBe('draft');
+    // Delivery alone never makes an invoice go out.
+    expect(invoicingMode([{ sendsDirectly: false, delivery: 'Email' }])).toBe('draft');
+    expect(invoicingMode([])).toBe('draft');
   });
 });

@@ -180,7 +180,8 @@ const lineName = (line: OrderLineDto) => {
   return variant ? `${product} (${variant})` : product;
 };
 
-function OrderLines({
+/** The order lines with VAT, and totals in the foot. */
+export function OrderLines({
   order,
   price,
 }: Readonly<{ order: OrderDto; price: (amount: number) => string }>) {

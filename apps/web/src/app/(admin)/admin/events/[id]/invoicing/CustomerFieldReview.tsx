@@ -19,10 +19,13 @@ export function CustomerFieldReview({
   fields,
   choices,
   onChange,
+  name = 'choice',
 }: Readonly<{
   fields: CustomerFieldDifferenceDto[];
   choices: FieldChoices;
   onChange: (choices: FieldChoices) => void;
+  /** Prefix for the radio group names; unique per review when several are on the page. */
+  name?: string;
 }>) {
   const t = useTranslations('admin.economy.invoicing');
   const choosable = fields.filter(f => !isFilledIn(f));
@@ -56,7 +59,7 @@ export function CustomerFieldReview({
                   t('filledIn')
                 ) : (
                   <RadioGroup<FieldChoice>
-                    name={`choice-${f.field}`}
+                    name={`${name}-${f.field}`}
                     value={choices[f.field!] ?? 'keep'}
                     onChange={value => onChange({ ...choices, [f.field!]: value })}
                     options={[

@@ -97,14 +97,24 @@
       "createDraft": "Create invoice draft",
       "directNotice": "{channel, select, email {The invoice goes straight to the customer by email.} ehf {The invoice goes straight to the customer as EHF.} other {The invoice goes straight to the customer.}}",
       "draftNotice": "A draft is created for approval in the accounting system.",
-      "confirmDirect": "{count, plural, one {# invoice is} other {# invoices are}} sent straight to the customer, {sum} in total.",
-      "confirmDirectNoSum": "{count, plural, one {# invoice is} other {# invoices are}} sent straight to the customer.",
-      "confirmSend": "Confirm and send",
       "back": "Back",
       "feedback": {
         "sent": "Invoice sent to the customer",
         "queued": "Invoice queued for sending",
         "sendFailed": "Invoice not sent"
+      },
+      "approve": {
+        "intro": "The invoices go straight to the customer. Review each one, then approve and send them one at a time. Invoices you don't send stay as verified orders.",
+        "remaining": "{count, plural, =0 {All invoices are handled.} one {# invoice waits for approval.} other {# invoices wait for approval.}}",
+        "unknownCustomer": "Unknown customer",
+        "delivery": "Delivery",
+        "deliveryTo": "{channel, select, email {Email to {to}} ehf {EHF to org. no. {to}} other {Sent straight to the customer}}",
+        "contact": "Contact person",
+        "send": "Approve and send",
+        "result": "{status, select, sent {Sent to the customer.} queued {Queued for sending.} sendFailed {The invoice was created but not sent.} created {The invoice was created.} other {Could not send the invoice. Please try again.}}",
+        "finish": "Done",
+        "notApproved": "Not sent (not approved): {count, plural, one {# invoice} other {# invoices}}",
+        "notApprovedNote": "The orders are unchanged and still verified."
       }
     },
     "invoiceSync": {
