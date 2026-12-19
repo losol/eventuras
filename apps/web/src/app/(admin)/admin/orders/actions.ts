@@ -42,11 +42,7 @@ export interface GetOrdersResult {
   count: number;
 }
 
-export async function getOrders(
-  page: number = 1,
-  pageSize: number = 50,
-  filters: OrderListQuery = { Descending: true }
-) {
+export async function getOrders(page: number = 1, pageSize: number = 50, filters?: OrderListQuery) {
   let organizationId: number | undefined;
 
   try {

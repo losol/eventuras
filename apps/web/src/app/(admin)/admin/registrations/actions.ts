@@ -41,7 +41,7 @@ export type RegistrationListQuery = Pick<
 export async function getRegistrations(
   page: number = 1,
   pageSize: number = 50,
-  filters: RegistrationListQuery = { Descending: true }
+  filters?: RegistrationListQuery
 ) {
   let organizationId: number | undefined;
 

@@ -20,6 +20,23 @@ const columnHelper = createColumnHelper<RegistrationDto>();
 const UserCell = ({ row }: { row: { original: RegistrationDto } }) => (
   <UserName user={row.original.user} />
 );
+const EventCell = ({ row }: { row: { original: RegistrationDto } }) => {
+  const event = row.original.event;
+  return event?.id ? (
+    <Link href={`/admin/events/${event.id}`}>{event.title}</Link>
+  ) : (
+    (event?.title ?? null)
+  );
+};
+const StatusCell = ({ row }: { row: { original: RegistrationDto } }) => {
+  const t = useTranslations();
+  const status = row.original.status;
+  return status ? (
+    <Badge variant="soft" status={registrationBadgeStatus(status)}>
+      {t(`common.registrations.labels.${status.charAt(0).toLowerCase()}${status.slice(1)}`)}
+    </Badge>
+  ) : null;
+};
 type RegistrationsTableProps = {
   registrations: RegistrationDto[];
   currentPage: number;
@@ -56,14 +73,7 @@ export default function RegistrationsTable({
     }),
     columnHelper.accessor('event.title', {
       header: t('common.registrations.labels.eventTitle').toString(),
-      cell: info => {
-        const event = info.row.original.event;
-        return event?.id ? (
-          <Link href={`/admin/events/${event.id}`}>{info.getValue()}</Link>
-        ) : (
-          info.getValue()
-        );
-      },
+      cell: EventCell,
     }),
     columnHelper.accessor('registrationTime', {
       header: t('common.registrations.labels.registeredAt').toString(),
@@ -71,14 +81,7 @@ export default function RegistrationsTable({
     }),
     columnHelper.accessor('status', {
       header: t('common.registrations.labels.status').toString(),
-      cell: info => {
-        const status = info.getValue();
-        return status ? (
-          <Badge variant="soft" status={registrationBadgeStatus(status)}>
-            {t(`common.registrations.labels.${status.charAt(0).toLowerCase()}${status.slice(1)}`)}
-          </Badge>
-        ) : null;
-      },
+      cell: StatusCell,
     }),
     columnHelper.display({
       id: 'actions',
