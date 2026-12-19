@@ -11,7 +11,8 @@ public class InvoiceDto
 {
     public InvoiceDto(Invoice invoice, IReadOnlyList<InvoiceFeedback>? feedback = null)
     {
-        Feedback = feedback?.Select(f => new InvoiceFeedbackDto(f.Code, f.Severity, f.Message)).ToArray() ?? [];
+        Feedback = feedback?.Select(f => new InvoiceFeedbackDto(f.Code, f.Severity,
+            f.Detail == null ? f.Message : $"{f.Message} {f.Detail}")).ToArray() ?? [];
         InvoiceId = invoice.InvoiceId;
         ExternalInvoiceId = invoice.ExternalInvoiceId;
         Paid = invoice.Paid;

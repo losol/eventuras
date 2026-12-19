@@ -532,8 +532,9 @@ public class PowerOfficeServiceTests
         var feedback = Assert.Single(result.Feedback);
         Assert.Equal(InvoiceFeedbackCodes.InvoiceSendFailed, feedback.Code);
         Assert.Equal(InvoiceFeedbackSeverity.Warning, feedback.Severity);
-        Assert.StartsWith("The invoice could not be sent by email: Send request error(s) Email address is not valid.",
-            feedback.Message);
+        Assert.Equal("The invoice could not be sent by email. The customer's email address was not accepted. " +
+                     "It is kept as a draft in PowerOffice, where it can be corrected and sent.", feedback.Message);
+        Assert.StartsWith("Send request error(s) Email address is not valid.", feedback.Detail);
         Assert.DoesNotContain(handler.ApiRequests, r => r.Uri.AbsolutePath.EndsWith("/SentState"));
     }
 
@@ -552,7 +553,8 @@ public class PowerOfficeServiceTests
         Assert.Null(result.SentBy);
         var feedback = Assert.Single(result.Feedback);
         Assert.Equal(InvoiceFeedbackCodes.InvoiceSendFailed, feedback.Code);
-        Assert.Contains("by EHF: ABC AS no longer support the receival of EHF invoice", feedback.Message);
+        Assert.Contains("by EHF. The customer cannot receive EHF invoices.", feedback.Message);
+        Assert.Equal("ABC AS no longer support the receival of EHF invoice", feedback.Detail);
     }
 
     [Fact]

@@ -13,7 +13,12 @@ public enum InvoiceFeedbackSeverity
 
 /// <summary>Something the person invoicing should know about an invoice that was created.</summary>
 /// <param name="Code">Stable, dotted code clients can switch on, e.g. <c>customer.delivery.fallback</c>.</param>
-public sealed record InvoiceFeedback(string Code, InvoiceFeedbackSeverity Severity, string Message);
+/// <param name="Detail">The accounting system's own explanation; shown to the caller, kept out of the audit log.</param>
+public sealed record InvoiceFeedback(
+    string Code,
+    InvoiceFeedbackSeverity Severity,
+    string Message,
+    string? Detail = null);
 
 public static class InvoiceFeedbackCodes
 {

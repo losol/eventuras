@@ -155,8 +155,10 @@ public class PowerOfficeService : IInvoicingProvider
     private static void AddSendFailed(InvoiceResult result, string channel, string reason) =>
         result.Feedback.Add(new InvoiceFeedback(InvoiceFeedbackCodes.InvoiceSendFailed,
             InvoiceFeedbackSeverity.Warning,
-            $"The invoice could not be sent by {channel}: {reason} " +
-            "It is kept as a draft in PowerOffice, where it can be corrected and sent."));
+            $"The invoice could not be sent by {channel}. " +
+            $"{PowerOfficeSendErrors.Describe(PowerOfficeSendErrors.Classify(reason))} " +
+            "It is kept as a draft in PowerOffice, where it can be corrected and sent.",
+            reason));
 
     // While in transit the sent state can carry a temporary, negative invoice number.
     private static bool IsDelivered(PowerOfficeSentState? state) =>

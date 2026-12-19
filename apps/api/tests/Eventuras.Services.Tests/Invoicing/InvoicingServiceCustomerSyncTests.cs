@@ -71,7 +71,20 @@ public class InvoicingServiceCustomerSyncTests
 
         Assert.Equal(feedback, Assert.Single(created.Feedback));
         var recorded = Assert.Single(events, e => e.Type == "invoice.customer.delivery.fallback");
-        Assert.Equal("Sent by email", recorded.Message);
+        Assert.Equal("Sent by email Reference: corr-1", recorded.Message);
+    }
+
+    [Fact]
+    public async Task Should_Keep_The_Detail_Out_Of_The_Audit_Log()
+    {
+        var feedback = new InvoiceFeedback(InvoiceFeedbackCodes.InvoiceSendFailed, InvoiceFeedbackSeverity.Warning,
+            "The invoice could not be sent by EHF.", "Receiver not found");
+
+        var (events, created) = await RunAsync(null, feedback);
+
+        Assert.Equal("Receiver not found", Assert.Single(created.Feedback).Detail);
+        var recorded = Assert.Single(events, e => e.Type == "invoice.send.failed");
+        Assert.Equal("The invoice could not be sent by EHF. Reference: corr-1", recorded.Message);
     }
 
     [Fact]
@@ -120,7 +133,7 @@ public class InvoicingServiceCustomerSyncTests
             Mock.Of<IOrderAccessControlService>(),
             businessEvents.Object,
             Mock.Of<IRegistrationRetrievalService>(),
-            Mock.Of<IHttpContextAccessor>(),
+            Mock.Of<IHttpContextAccessor>(a => a.HttpContext == new DefaultHttpContext { TraceIdentifier = "corr-1" }),
             NullLogger<InvoicingService>.Instance,
             db);
 
