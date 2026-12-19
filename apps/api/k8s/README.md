@@ -27,6 +27,8 @@ ArgoCD Application(Set) and routing are managed externally (e.g. eventuras-infra
 | `podDisruptionBudget.enabled`        | Enable PodDisruptionBudget                   | `false`                 |
 | `podDisruptionBudget.minAvailable`   | Minimum available pods during disruption     | `1`                     |
 | `topologySpreadConstraints`          | Spread pods across nodes                     | `[]`                    |
+| `migrations.enabled`                 | PreSync migration Job (see below)            | `false`                 |
+| `migrations.mode`                    | `apply` or `check`                           | `apply`                 |
 
 ### High availability
 
@@ -43,6 +45,18 @@ podDisruptionBudget:
   enabled: true
   minAvailable: 1
 ```
+
+### Database migrations
+
+The API does not migrate on startup. With `migrations.enabled`, Argo CD runs
+`Eventuras.MigrationService` from the same image as a PreSync Job before the
+Deployment changes. If the Job fails, the sync stops and the running version stays.
+
+- `apply`: applies pending migrations. The role in `ConnectionStrings__DefaultConnection` needs DDL rights.
+- `check`: changes nothing and fails if migrations are pending. For databases
+  migrated by hand: run `database-migrations.sql`, then sync again.
+
+Needs an image built with `/app/migrations`. Enable it only once the deployed tag has it.
 
 ### Database connections
 

@@ -1,0 +1,43 @@
+{{- if .Values.migrations.enabled }}
+{{- $mode := .Values.migrations.mode }}
+{{- if not (has $mode (list "apply" "check")) }}
+{{- fail (printf "migrations.mode must be apply or check, got %q" $mode) }}
+{{- end }}
+# Argo CD runs this before the Deployment changes. If it fails, the sync stops
+# and the running version stays.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Chart.Name }}-migrations
+  labels:
+    # Not `app: {{ .Chart.Name }}`: the Service must never select this pod.
+    app: {{ .Chart.Name }}-migrations
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    # Keep the last run (logs, failed state) until the next sync replaces it.
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 0
+  # Also ends a pod stuck pulling its image, so the Job is marked failed.
+  activeDeadlineSeconds: {{ .Values.migrations.activeDeadlineSeconds }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Chart.Name }}-migrations
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      containers:
+        - name: migrations
+          image: "{{ .Values.image.registry }}/{{ .Values.image.repository }}:{{ required "image.tag is required" .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["dotnet", "/app/migrations/Eventuras.MigrationService.dll"]
+          {{- if eq $mode "check" }}
+          args: ["--check"]
+          {{- end }}
+          envFrom:
+            - secretRef:
+                name: {{ .Chart.Name }}-secrets
+          resources:
+            {{- toYaml .Values.migrations.resources | nindent 12 }}
+{{- end }}
