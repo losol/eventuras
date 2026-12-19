@@ -8,6 +8,7 @@ import {
   economyFilterCounts,
   isEconomyFilter,
   matchesEconomyFilter,
+  needsReview,
   partitionDrafts,
   payerOf,
   paymentChannel,
@@ -127,42 +128,66 @@ describe('filters', () => {
       order(5, { status: 'Cancelled' }),
       order(6, { status: 'Refunded', invoice: { invoiceId: 9, paid: true } }),
     ]),
+    registration([order(7, { status: 'Draft' }), order(8, { status: 'Cancelled' })], {
+      registrationId: 2,
+      status: 'Cancelled',
+    }),
   ];
   const rows = buildEconomyRows(registrations);
   const ids = (filter: (typeof ECONOMY_FILTERS)[number]) =>
     rows.filter(r => matchesEconomyFilter(r, filter)).map(r => r.orderId);
 
   it('puts each order in the right tab', () => {
-    expect(ids('all')).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(ids('all')).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(ids('review')).toEqual([7]);
     expect(ids('ready')).toEqual([2]);
     expect(ids('unpaid')).toEqual([3]);
     expect(ids('paid')).toEqual([4]);
-    expect(ids('draft')).toEqual([1]);
-    expect(ids('cancelled')).toEqual([5, 6]);
+    expect(ids('draft')).toEqual([1, 7]);
+    expect(ids('cancelled')).toEqual([5, 6, 8]);
   });
 
   it('counts the same orders the tabs show', () => {
-    const counts = economyFilterCounts(computeOrderStatistics(registrations));
+    const counts = economyFilterCounts(computeOrderStatistics(registrations), rows);
     for (const filter of ECONOMY_FILTERS) expect(counts[filter]).toBe(ids(filter).length);
   });
 
   it('recognises filter keys from the URL', () => {
     expect(isEconomyFilter('ready')).toBe(true);
+    expect(isEconomyFilter('review')).toBe(true);
     expect(isEconomyFilter('nope')).toBe(false);
     expect(isEconomyFilter(null)).toBe(false);
   });
 });
 
 describe('partitionDrafts', () => {
-  it('separates drafts that can be verified from those that need fixing', () => {
-    const rows = buildEconomyRows([
-      registration([order(1, { status: 'Draft' })], { registrationId: 1 }),
-      registration([order(2, { status: 'Draft' })], { registrationId: 2, status: 'Cancelled' }),
-      registration([order(3)], { registrationId: 3 }),
-    ]);
-    const { verifiable, blocked } = partitionDrafts(rows);
+  const rows = buildEconomyRows([
+    registration([order(1, { status: 'Draft' })], { registrationId: 1 }),
+    registration([order(2, { status: 'Draft' })], { registrationId: 2, status: 'Cancelled' }),
+    registration([order(3)], { registrationId: 3 }),
+    registration([order(4, { status: 'Draft' })], {
+      registrationId: 4,
+      user: { name: '', email: '' },
+    }),
+    registration([order(5, { status: 'Verified' })], { registrationId: 5, status: 'Cancelled' }),
+  ]);
+
+  it('separates drafts that can be verified from those to review', () => {
+    const { verifiable, review } = partitionDrafts(rows);
     expect(verifiable.map(r => r.orderId)).toEqual([1]);
-    expect(blocked.map(r => r.orderId)).toEqual([2]);
+    expect(review.map(r => r.orderId).sort()).toEqual([2, 4]);
+  });
+
+  it('only asks to review drafts, not verified orders with problems', () => {
+    const verified = rows.find(r => r.orderId === 5)!;
+    expect(verified.problems).toContain('registrationCancelled');
+    expect(needsReview(verified)).toBe(false);
+  });
+
+  it('matches the review tab and its count', () => {
+    const reviewIds = rows.filter(r => matchesEconomyFilter(r, 'review')).map(r => r.orderId);
+    expect(reviewIds.sort()).toEqual([2, 4]);
+    expect(economyFilterCounts(computeOrderStatistics([]), rows).review).toBe(2);
   });
 });
 

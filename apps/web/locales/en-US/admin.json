@@ -135,6 +135,7 @@
       "label": "Order summary",
       "orders": "{count, plural, one {# order} other {# orders}}",
       "revenue": "{amount} incl. VAT",
+      "review": "{count, plural, one {# draft needs review} other {# drafts need review}}",
       "draft": "{count, plural, one {# draft} other {# drafts}}",
       "ready": "{count, plural, other {# ready to invoice}}",
       "unpaid": "{count, plural, other {# invoiced, unpaid}}",
@@ -144,6 +145,7 @@
     "filters": {
       "label": "Show orders",
       "all": "All",
+      "review": "Review",
       "ready": "Ready to invoice",
       "unpaid": "Invoiced, unpaid",
       "paid": "Paid",
@@ -152,6 +154,7 @@
     },
     "empty": {
       "all": "No orders for this event.",
+      "review": "No drafts need review.",
       "ready": "No orders are ready to invoice.",
       "unpaid": "No unpaid invoices.",
       "paid": "No paid invoices yet.",
@@ -192,10 +195,24 @@
       "button": "Verify",
       "label": "Verify order {id}",
       "all": "Verify all drafts ({count})",
-      "blockedHint": "Fix the payer on the registration",
       "done": "{count, plural, one {# order verified} other {# orders verified}}",
       "failed": "{count, plural, one {# order} other {# orders}} could not be verified. Please try again.",
-      "blocked": "{count, plural, one {# draft needs} other {# drafts need}} fixing before they can be verified."
+      "doneWithReview": "{verified, plural, other {# verified}}, {review, plural, one {# needs} other {# need}} review",
+      "review": {
+        "fixPayer": "Fix payer",
+        "seeRegistration": "See registration",
+        "anyway": "Verify anyway",
+        "anywayLabel": "Verify order {id} anyway",
+        "title": "Verify order {id} anyway?",
+        "intro": "The order was held back because:",
+        "outro": "A verified order can be invoiced as it is.",
+        "cancel": "Cancel",
+        "reasons": {
+          "registrationCancelled": "The registration is cancelled.",
+          "noPayer": "The order has no payer.",
+          "ehfWithoutOrgNumber": "An EHF invoice needs an organization number, and the payer has none."
+        }
+      }
     }
   },
   "editEvent": {
