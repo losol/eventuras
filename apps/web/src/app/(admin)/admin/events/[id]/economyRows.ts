@@ -98,11 +98,11 @@ export function problemsOf(
 }
 
 /** Problems that stop a draft from being verified: verifying would only send a bad invoice on. */
-const BLOCKING: readonly EconomyProblem[] = [
+const BLOCKING: ReadonlySet<EconomyProblem> = new Set<EconomyProblem>([
   'registrationCancelled',
   'noPayer',
   'ehfWithoutOrgNumber',
-];
+]);
 
 export function buildEconomyRows(registrations: RegistrationDto[]): EconomyRow[] {
   const rows: EconomyRow[] = [];
@@ -125,8 +125,7 @@ export function buildEconomyRows(registrations: RegistrationDto[]): EconomyRow[]
           ? { invoiceId: order.invoice.invoiceId ?? undefined, paid: !!order.invoice.paid }
           : undefined,
         problems,
-        verifyBlocker:
-          order.status === 'Draft' ? problems.find(p => BLOCKING.includes(p)) : undefined,
+        verifyBlocker: order.status === 'Draft' ? problems.find(p => BLOCKING.has(p)) : undefined,
       });
     }
   }

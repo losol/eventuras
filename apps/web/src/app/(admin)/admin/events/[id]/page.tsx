@@ -64,6 +64,24 @@ async function fetchRemainingRegistrations(
   });
 }
 
+function logLoadErrors(eventId: number, errors: Record<string, unknown>) {
+  for (const [what, error] of Object.entries(errors)) {
+    if (error) logger.warn({ eventId, error }, `Failed to load ${what}`);
+  }
+}
+
+// The first page is fetched with the rest of the page data; any further pages follow here.
+async function withRemainingRegistrations(
+  eventId: number,
+  firstPage: { data?: RegistrationDto[] | null; pages?: number } | undefined
+): Promise<RegistrationDto[] | undefined> {
+  if (!firstPage?.data) return undefined;
+  const pages = firstPage.pages ?? 1;
+  return pages > 1
+    ? [...firstPage.data, ...(await fetchRemainingRegistrations(eventId, pages))]
+    : firstPage.data;
+}
+
 type NotificationListResponse = {
   total: number;
   data: NotificationDto[];
@@ -99,42 +117,12 @@ export default async function EventAdminPage({ params, searchParams }: Readonly<
     logger.error({ eventId: id, error: eventinfoRes?.error }, `Event ${id} not found`);
     notFound();
   }
-  if (registrationsRes?.error) {
-    logger.warn(
-      {
-        eventId: id,
-        error: registrationsRes.error,
-      },
-      'Failed to load registrations'
-    );
-  }
-  if (eventProductsRes?.error) {
-    logger.warn(
-      {
-        eventId: id,
-        error: eventProductsRes.error,
-      },
-      'Failed to load event products'
-    );
-  }
-  if (statisticsRes?.error) {
-    logger.warn(
-      {
-        eventId: id,
-        error: statisticsRes.error,
-      },
-      'Failed to load statistics'
-    );
-  }
-  if (notificationsRes?.error) {
-    logger.warn(
-      {
-        eventId: id,
-        error: notificationsRes.error,
-      },
-      'Failed to load notifications'
-    );
-  }
+  logLoadErrors(id, {
+    registrations: registrationsRes?.error,
+    'event products': eventProductsRes?.error,
+    statistics: statisticsRes?.error,
+    notifications: notificationsRes?.error,
+  });
 
   // The overview shows the newest activity; the drawer loads the full log on demand.
   const activityRes = eventinfo.uuid ? await fetchEventActivity(eventinfo.uuid, 4) : undefined;
@@ -157,13 +145,7 @@ export default async function EventAdminPage({ params, searchParams }: Readonly<
     !eventProductsRes ||
     !statisticsRes
   );
-  const registrationPages = registrationsRes?.data?.pages ?? 1;
-  const registrations = registrationsRes?.data?.data
-    ? [
-        ...registrationsRes.data.data,
-        ...(registrationPages > 1 ? await fetchRemainingRegistrations(id, registrationPages) : []),
-      ]
-    : undefined;
+  const registrations = await withRemainingRegistrations(id, registrationsRes?.data);
   // From the statistics, not `registrations.length`, which counts cancellations
   // and the waiting list too. Undefined when the
   // statistics failed to load, so the sidebar omits the count rather than showing 0.
