@@ -84,7 +84,6 @@
       "keep": "Behold",
       "update": "Oppdater",
       "filledIn": "Fylles ut",
-      "send": "Send faktura",
       "skip": "Hopp over",
       "sendFailed": "Kunne ikke sende fakturaen. Prøv igjen.",
       "summary": "Sendt: {sent}. Hoppet over: {skipped}. Feilet: {failed}.",
@@ -95,7 +94,7 @@
         "Address": "Adresse",
         "Delivery": "Levering"
       },
-      "checking": "Sjekker kunder og sender fakturaer som stemmer … {done} av {total}",
+      "checking": "Sjekker kunder … {done} av {total}",
       "differs": "Kunden i regnskapssystemet er ikke lik betaleren. Velg hva som skal oppdateres. «Behold» er valgt der du ikke gjør noe.",
       "payer": "Betaler",
       "product": "Produkt",
@@ -107,7 +106,21 @@
       "verifyDrafts": "Verifiser {count}",
       "skipDrafts": "Hopp over",
       "verifying": "Verifiserer … {done} av {total}",
-      "verifyFailed": "{count, plural, one {# ordre} other {# ordre}} kunne ikke verifiseres."
+      "verifyFailed": "{count, plural, one {# ordre} other {# ordre}} kunne ikke verifiseres.",
+      "sending": "Sender fakturaer … {done} av {total}",
+      "sendDirect": "{channel, select, email {Send faktura (e-post)} ehf {Send faktura (EHF)} other {Send faktura}}",
+      "createDraft": "Lag fakturautkast",
+      "directNotice": "{channel, select, email {Fakturaen sendes direkte til kunden på e-post.} ehf {Fakturaen sendes direkte til kunden som EHF.} other {Fakturaen sendes direkte til kunden.}}",
+      "draftNotice": "Det lages et utkast som må godkjennes i regnskapssystemet.",
+      "confirmDirect": "{count, plural, one {# faktura sendes} other {# fakturaer sendes}} direkte til kunden, totalt {sum}.",
+      "confirmDirectNoSum": "{count, plural, one {# faktura sendes} other {# fakturaer sendes}} direkte til kunden.",
+      "confirmSend": "Bekreft og send",
+      "back": "Tilbake",
+      "feedback": {
+        "sent": "Faktura sendt til kunden",
+        "queued": "Fakturaen står i kø for sending",
+        "sendFailed": "Fakturaen ble ikke sendt"
+      }
     }
   },
   "editEvent": {
@@ -312,7 +325,6 @@
       "cancelFailed": "Kunne ikke kansellere. Prøv igjen.",
       "locked": "Ordren er låst og kan ikke endres.",
       "notInvoiceable": "Velg en PowerOffice-betalingsmåte for å fakturere.",
-      "sendToAccounting": "Send til regnskap ({channel})",
       "invoiceSent": "Fakturaen er sendt til regnskap",
       "log": "Eldre logg",
       "openFullPage": "Åpne ordresiden",

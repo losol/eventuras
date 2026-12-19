@@ -10,13 +10,13 @@ import { DescriptionList } from '@eventuras/ratio-ui/core/DescriptionList';
 import { Loading } from '@eventuras/ratio-ui/core/Loading';
 import { Panel, type PanelStatus } from '@eventuras/ratio-ui/core/Panel';
 import { Text } from '@eventuras/ratio-ui/core/Text';
-import { AlertTriangle, Check, Info } from '@eventuras/ratio-ui/icons';
+import { AlertTriangle, Check, Info, Send } from '@eventuras/ratio-ui/icons';
 import { AlertDialog } from '@eventuras/ratio-ui/layout/Dialog';
 import { Drawer } from '@eventuras/ratio-ui/layout/Drawer';
 import { useToast } from '@eventuras/ratio-ui/toast';
 
 import type { InvoicePreviewDto, OrderDto } from '@/lib/eventuras-sdk';
-import { showInvoiceFeedback } from '@/lib/invoice-feedback';
+import { hasSendOutcome, showInvoiceFeedback } from '@/lib/invoice-feedback';
 import { canCancelOrder, canInvoiceOrder, canVerifyOrder, orderTotals } from '@/lib/order-rules';
 import { getPaymentMethodLabel } from '@/lib/paymentMethod';
 
@@ -28,6 +28,7 @@ import {
   overwriteAll,
 } from '../events/[id]/invoicing/customerFieldChoices';
 import { CustomerFieldReview } from '../events/[id]/invoicing/CustomerFieldReview';
+import { directDelivery } from '../events/[id]/invoicing/invoiceDelivery';
 import { previewInvoice } from '../events/[id]/invoicing/invoicingActions';
 
 const logger = Logger.create({
@@ -36,6 +37,20 @@ const logger = Logger.create({
 });
 
 /** Whether the payer's customer exists in the accounting system, and whether it differs. */
+/** Whether the invoice goes straight to the customer, or becomes a draft to approve. */
+const DeliveryNotice = ({ preview }: { preview: InvoicePreviewDto }) => {
+  const t = useTranslations('admin.economy.invoicing');
+  const channel = directDelivery(preview);
+  return (
+    <Panel status={channel ? 'warning' : 'info'} accent="flush" size="sm" className="w-full">
+      <p className="flex items-start gap-2">
+        <span aria-hidden="true">{channel ? <Send /> : <Info />}</span>
+        <span>{channel ? t('directNotice', { channel }) : t('draftNotice')}</span>
+      </p>
+    </Panel>
+  );
+};
+
 const CustomerStatus = ({ preview }: { preview: InvoicePreviewDto }) => {
   const t = useTranslations('admin.economy.invoicing');
   let status: PanelStatus = 'info';
@@ -82,6 +97,7 @@ export const OrderActionsMenu = ({ order, inDrawer = false, onChanged }: OrderAc
   const [invoicing, setInvoicing] = useState(false);
   const router = useRouter();
   const shouldShowInvoiceButton = canInvoiceOrder(order);
+  const directChannel = directDelivery(preview);
   const changed = () => {
     router.refresh();
     onChanged?.();
@@ -166,8 +182,13 @@ export const OrderActionsMenu = ({ order, inDrawer = false, onChanged }: OrderAc
       }
 
       logger.info({ orderId: order.orderId }, 'Invoice created successfully');
-      toast.success(t('admin.orders.details.invoiceSent'));
-      showInvoiceFeedback(toast, result.data);
+      // A direct send reports its own outcome.
+      if (!hasSendOutcome(result.data)) toast.success(t('admin.orders.details.invoiceSent'));
+      showInvoiceFeedback(toast, result.data, {
+        sent: t('admin.economy.invoicing.feedback.sent'),
+        queued: t('admin.economy.invoicing.feedback.queued'),
+        sendFailed: t('admin.economy.invoicing.feedback.sendFailed'),
+      });
       setInvoiceDrawerOpen(false);
       setPreview(null);
       changed();
@@ -290,10 +311,11 @@ export const OrderActionsMenu = ({ order, inDrawer = false, onChanged }: OrderAc
           </section>
         </Drawer.Body>
         <Drawer.Footer>
+          {preview && <DeliveryNotice preview={preview} />}
           <Button onClick={handleInvoiceOrder} disabled={!preview} loading={invoicing}>
-            {t('admin.orders.details.sendToAccounting', {
-              channel: order.paymentMethod === 'PowerOfficeEmailInvoice' ? 'email' : 'EHF',
-            })}
+            {directChannel
+              ? t('admin.economy.invoicing.sendDirect', { channel: directChannel })
+              : t('admin.economy.invoicing.createDraft')}
           </Button>
         </Drawer.Footer>
       </Drawer>
