@@ -121,6 +121,30 @@
         "queued": "Invoice queued for sending",
         "sendFailed": "Invoice not sent"
       }
+    },
+    "invoiceSync": {
+      "button": "Sync invoices",
+      "failed": "Could not sync the invoices. Please try again.",
+      "checked": "{count, plural, =0 {No invoices to check} one {# invoice checked} other {# invoices checked}}",
+      "counts": {
+        "paid": "{count, plural, other {# paid}}",
+        "unpaid": "{count, plural, other {# unpaid}}",
+        "credited": "{count, plural, other {# credited}}",
+        "writtenOff": "{count, plural, other {# written off}}",
+        "reversed": "{count, plural, other {# reversed}}",
+        "notSent": "{count, plural, other {# not sent}}",
+        "unknown": "{count, plural, other {# unknown}}",
+        "failed": "{count, plural, other {# failed}}"
+      },
+      "checkedAt": "Checked {time}",
+      "failedCaption": "Could not be checked",
+      "changedCaption": "Status changed",
+      "invoice": "Invoice",
+      "status": "Status",
+      "error": "Error",
+      "unknownError": "Unknown error",
+      "invoiceNo": "Invoice no. {no}",
+      "invoiceId": "Invoice #{id}"
     }
   },
   "editEvent": {

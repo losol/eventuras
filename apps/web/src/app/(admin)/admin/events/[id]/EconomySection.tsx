@@ -13,6 +13,7 @@ import { Stack } from '@eventuras/ratio-ui/layout/Stack';
 
 import { RegistrationDto, RegistrationStatus } from '@/lib/eventuras-sdk';
 
+import { EventInvoiceSync } from './invoicing/EventInvoiceSync';
 import { InvoiceWizard } from './invoicing/InvoiceWizard';
 import { computeOrderStatistics } from './orderStatistics';
 import Registration from '../../registrations/Registration';
@@ -63,8 +64,9 @@ const EconomySection: React.FC<EconomySectionProps> = ({ eventId, participants }
 
   return (
     <Stack gap="xl" className="py-8">
-      <div>
+      <div className="flex flex-wrap items-start gap-2">
         <InvoiceWizard eventId={eventId} />
+        <EventInvoiceSync eventId={eventId} />
       </div>
 
       {/* Summary */}

@@ -6,12 +6,15 @@ import { formatApiError } from '@eventuras/core/errors';
 import { actionError, actionSuccess, ServerActionResult } from '@eventuras/core-nextjs/actions';
 import { Logger } from '@eventuras/logger';
 
+import { readCorrelationIdFromResponse } from '@/lib/correlation-id';
 import {
   CustomerField,
+  EventInvoicePaymentStatusDto,
   getV3Orders,
   InvoiceFeedbackDto,
   InvoicePreviewDto,
   OrderDto,
+  postV3EventsByIdInvoicesPaymentStatusRefresh,
   postV3Invoices,
   postV3InvoicesPreview,
 } from '@/lib/eventuras-sdk';
@@ -119,6 +122,40 @@ export async function sendInvoice(
     return actionSuccess(response.data.feedback ?? [], 'Invoice sent');
   } catch (error) {
     logger.error({ error, orderId }, 'Unexpected error creating invoice');
+    return actionError('An unexpected error occurred');
+  }
+}
+
+/** Check every invoice on the event in the accounting system; the API updates paid flags. */
+export async function refreshEventPaymentStatus(
+  eventId: number
+): Promise<ServerActionResult<EventInvoicePaymentStatusDto>> {
+  try {
+    const orgId = getOrganizationId();
+    const response = await postV3EventsByIdInvoicesPaymentStatusRefresh({
+      headers: { 'Eventuras-Org-Id': orgId },
+      path: { id: eventId },
+    });
+
+    if (!response.data) {
+      logger.error({ eventId, error: response.error }, 'Failed to sync invoice payment status');
+      return actionError(
+        formatApiError(
+          response.error,
+          'Failed to sync invoices',
+          response.response?.status,
+          response.response ? readCorrelationIdFromResponse(response.response) : undefined
+        )
+      );
+    }
+
+    const { checked, changed, failed } = response.data;
+    logger.info({ eventId, checked, changed, failed }, 'Invoice payment status synced');
+    revalidatePath(`/admin/events/${eventId}`);
+    revalidatePath('/admin/orders');
+    return actionSuccess(response.data);
+  } catch (error) {
+    logger.error({ error, eventId }, 'Unexpected error syncing invoice payment status');
     return actionError('An unexpected error occurred');
   }
 }
