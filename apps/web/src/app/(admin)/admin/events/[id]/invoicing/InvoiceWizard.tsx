@@ -1,11 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
+import { formatPrice } from '@eventuras/core/currency';
 import { Logger } from '@eventuras/logger';
 import { Button } from '@eventuras/ratio-ui/core/Button';
 import { Loading } from '@eventuras/ratio-ui/core/Loading';
+import { Panel } from '@eventuras/ratio-ui/core/Panel';
 import { Text } from '@eventuras/ratio-ui/core/Text';
 import { Checkbox, CheckBoxLabel } from '@eventuras/ratio-ui/forms';
 import { Drawer } from '@eventuras/ratio-ui/layout/Drawer';
@@ -18,6 +20,7 @@ import { getPaymentMethodLabel } from '@/lib/paymentMethod';
 
 import { defaultChoices, FieldChoices, fieldsToUpdate, needsReview } from './customerFieldChoices';
 import { CustomerFieldReview } from './CustomerFieldReview';
+import { directDelivery, directSummary, needsConfirmation } from './invoiceDelivery';
 import {
   getDraftOrders,
   getInvoiceableOrders,
@@ -33,11 +36,19 @@ const logger = Logger.create({
 
 type Outcome = 'sent' | 'skipped' | 'failed';
 
+/** Previewed orders: those that match go straight through, the rest wait for a choice. */
+type Prepared = {
+  matching: OrderDto[];
+  toReview: OrderDto[];
+  previews: Record<number, InvoicePreviewDto>;
+};
+
 const payerOf = (order: OrderDto) =>
   order.registration?.customerName ?? order.user?.name ?? `#${order.orderId}`;
 
 export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
   const t = useTranslations('admin.economy.invoicing');
+  const locale = useLocale();
   const toast = useToast();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -53,6 +64,9 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
   const [drafts, setDrafts] = useState<OrderDto[]>([]);
   const [draftSelected, setDraftSelected] = useState<Set<number>>(new Set());
   const [verifying, setVerifying] = useState<{ done: number; total: number } | null>(null);
+  const [pending, setPending] = useState<Prepared | null>(null);
+  const [sending, setSending] = useState<{ done: number; total: number } | null>(null);
+  const [direct, setDirect] = useState(false);
 
   const current = queue[index];
   const preview = current ? previews[current.orderId!] : undefined;
@@ -61,6 +75,8 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
     if (verifying) return 'verifying';
     if (drafts.length > 0) return 'drafts';
     if (checking) return 'checking';
+    if (sending) return 'sending';
+    if (pending) return 'confirm';
     if (queue.length === 0 && Object.keys(outcomes).length === 0) return 'select';
     return current ? 'review' : 'done';
   })();
@@ -72,6 +88,8 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
     setIndex(0);
     setOutcomes({});
     setPreviews({});
+    setPending(null);
+    setDirect(false);
     const draftResult = await getDraftOrders(eventId);
     if (draftResult.success) {
       setDrafts(draftResult.data);
@@ -124,15 +142,18 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
       toast.error(t('sendFailed'));
       return 'failed' as const;
     }
-    showInvoiceFeedback(toast, result.data);
+    showInvoiceFeedback(toast, result.data, {
+      sent: t('feedback.sent'),
+      queued: t('feedback.queued'),
+      sendFailed: t('feedback.sendFailed'),
+    });
     return 'sent' as const;
   };
 
-  // Orders whose customer matches go straight through; the rest wait for a choice.
+  // Preview every order first; nothing is sent until the admin has seen where it goes.
   const start = async () => {
     const chosen = (orders ?? []).filter(o => selected.has(o.orderId!));
-    const toReview: OrderDto[] = [];
-    const found: Record<number, InvoicePreviewDto> = {};
+    const prepared: Prepared = { matching: [], toReview: [], previews: {} };
     setChecking({ done: 0, total: chosen.length });
 
     for (const [i, order] of chosen.entries()) {
@@ -140,13 +161,31 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
       if (!result.success) {
         toast.error(result.error.message);
         record(order, 'failed');
-      } else if (needsReview(result.data)) {
-        found[order.orderId!] = result.data;
-        toReview.push(order);
       } else {
-        record(order, await deliver(order, defaultChoices(result.data.fields ?? [])));
+        prepared.previews[order.orderId!] = result.data;
+        (needsReview(result.data) ? prepared.toReview : prepared.matching).push(order);
       }
       setChecking({ done: i + 1, total: chosen.length });
+    }
+
+    const summary = directSummary([...prepared.matching, ...prepared.toReview], prepared.previews);
+    setDirect(summary.count > 0);
+    setChecking(null);
+    if (needsConfirmation(summary)) setPending(prepared);
+    else await proceed(prepared);
+  };
+
+  const back = () => {
+    setPending(null);
+    setOutcomes({});
+  };
+
+  const proceed = async ({ matching, toReview, previews: found }: Prepared) => {
+    setPending(null);
+    setSending({ done: 0, total: matching.length });
+    for (const [i, order] of matching.entries()) {
+      record(order, await deliver(order, defaultChoices(found[order.orderId!]?.fields ?? [])));
+      setSending({ done: i + 1, total: matching.length });
     }
 
     setPreviews(found);
@@ -154,7 +193,7 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
     setIndex(0);
     const first = toReview[0];
     if (first) setChoices(defaultChoices(found[first.orderId!]?.fields ?? []));
-    setChecking(null);
+    setSending(null);
   };
 
   const next = (order: OrderDto, outcome: Outcome) => {
@@ -174,6 +213,10 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
   };
 
   const fields = preview?.fields ?? [];
+  const channel = directDelivery(preview);
+  const summary = pending
+    ? directSummary([...pending.matching, ...pending.toReview], pending.previews)
+    : null;
   const count = (outcome: Outcome) => Object.values(outcomes).filter(o => o === outcome).length;
 
   return (
@@ -272,6 +315,26 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
             />
           )}
 
+          {step === 'sending' && sending && (
+            <Loading
+              showLabel
+              labels={{ loading: t('sending', { done: sending.done, total: sending.total }) }}
+            />
+          )}
+
+          {step === 'confirm' && summary && (
+            <Panel status="warning" accent="flush">
+              <p>
+                {summary.total === null
+                  ? t('confirmDirectNoSum', { count: summary.count })
+                  : t('confirmDirect', {
+                      count: summary.count,
+                      sum: formatPrice(summary.total, undefined, locale),
+                    })}
+              </p>
+            </Panel>
+          )}
+
           {step === 'review' && current && preview && (
             <Stack gap="md">
               <Text>
@@ -280,17 +343,21 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
               </Text>
               <Text>{t('differs')}</Text>
               <CustomerFieldReview fields={fields} choices={choices} onChange={setChoices} />
+              <Text>{channel ? t('directNotice', { channel }) : t('draftNotice')}</Text>
             </Stack>
           )}
 
           {step === 'done' && (
-            <Text>
-              {t('summary', {
-                sent: count('sent'),
-                skipped: count('skipped'),
-                failed: count('failed'),
-              })}
-            </Text>
+            <Stack gap="sm">
+              <Text>
+                {t('summary', {
+                  sent: count('sent'),
+                  skipped: count('skipped'),
+                  failed: count('failed'),
+                })}
+              </Text>
+              {!direct && count('sent') > 0 && <Text>{t('draftNotice')}</Text>}
+            </Stack>
           )}
         </Drawer.Body>
         <Drawer.Footer>
@@ -313,10 +380,20 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
               {t('start', { count: selected.size })}
             </Button>
           )}
+          {step === 'confirm' && pending && (
+            <>
+              <Button variant="primary" onClick={() => void proceed(pending)}>
+                {t('confirmSend')}
+              </Button>
+              <Button variant="secondary" onClick={back}>
+                {t('back')}
+              </Button>
+            </>
+          )}
           {step === 'review' && current && (
             <>
               <Button variant="primary" loading={busy} onClick={() => send(current)}>
-                {t('send')}
+                {channel ? t('sendDirect', { channel }) : t('createDraft')}
               </Button>
               <Button variant="secondary" disabled={busy} onClick={() => next(current, 'skipped')}>
                 {t('skip')}

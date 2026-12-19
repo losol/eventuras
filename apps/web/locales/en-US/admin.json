@@ -84,7 +84,6 @@
       "keep": "Keep",
       "update": "Update",
       "filledIn": "Filled in",
-      "send": "Send invoice",
       "skip": "Skip",
       "sendFailed": "Could not send the invoice. Please try again.",
       "summary": "Sent: {sent}. Skipped: {skipped}. Failed: {failed}.",
@@ -95,7 +94,7 @@
         "Address": "Address",
         "Delivery": "Delivery"
       },
-      "checking": "Checking customers and sending invoices that match … {done} of {total}",
+      "checking": "Checking customers … {done} of {total}",
       "differs": "The customer in the accounting system differs from the payer. Choose what to update. Fields you leave are kept.",
       "payer": "Payer",
       "product": "Product",
@@ -107,7 +106,21 @@
       "verifyDrafts": "Verify {count}",
       "skipDrafts": "Skip",
       "verifying": "Verifying … {done} of {total}",
-      "verifyFailed": "{count, plural, one {# order} other {# orders}} could not be verified."
+      "verifyFailed": "{count, plural, one {# order} other {# orders}} could not be verified.",
+      "sending": "Sending invoices … {done} of {total}",
+      "sendDirect": "{channel, select, email {Send invoice (email)} ehf {Send invoice (EHF)} other {Send invoice}}",
+      "createDraft": "Create invoice draft",
+      "directNotice": "{channel, select, email {The invoice goes straight to the customer by email.} ehf {The invoice goes straight to the customer as EHF.} other {The invoice goes straight to the customer.}}",
+      "draftNotice": "A draft is created for approval in the accounting system.",
+      "confirmDirect": "{count, plural, one {# invoice is} other {# invoices are}} sent straight to the customer, {sum} in total.",
+      "confirmDirectNoSum": "{count, plural, one {# invoice is} other {# invoices are}} sent straight to the customer.",
+      "confirmSend": "Confirm and send",
+      "back": "Back",
+      "feedback": {
+        "sent": "Invoice sent to the customer",
+        "queued": "Invoice queued for sending",
+        "sendFailed": "Invoice not sent"
+      }
     }
   },
   "editEvent": {
@@ -312,7 +325,6 @@
       "cancelFailed": "Could not cancel. Please try again.",
       "locked": "The order is locked and cannot be changed.",
       "notInvoiceable": "Choose a PowerOffice payment method to invoice.",
-      "sendToAccounting": "Send to accounting ({channel})",
       "invoiceSent": "Invoice sent to accounting",
       "log": "Legacy log",
       "openFullPage": "Open order page",
