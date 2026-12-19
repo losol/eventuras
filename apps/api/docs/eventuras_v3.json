@@ -3777,6 +3777,89 @@
         }
       }
     },
+    "/v3/events/{id}/invoices/payment-status/refresh": {
+      "post": {
+        "tags": [
+          "EventInvoices"
+        ],
+        "summary": "Refresh the payment status of an event's invoices",
+        "description": "Asks the accounting system for the payment status of every invoice of the event that was sent to it, one at a time, and updates each invoice's paid flag to match. Invoices that fail are counted and reported with an error; they do not stop the rest. States as for a single invoice's refresh. For admins of the event's organization, with that organization selected, and system admins.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Eventuras-Org-Id",
+            "in": "header",
+            "description": "Optional organization Id. Will be required in API version 4.",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventInvoicePaymentStatusDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v3/events/{eventId}/payment-methods": {
       "get": {
         "tags": [
@@ -6915,6 +6998,112 @@
           "Other"
         ]
       },
+      "EventInvoicePaymentStatusDto": {
+        "type": "object",
+        "properties": {
+          "checked": {
+            "type": "integer",
+            "description": "Invoices checked, failed ones included.",
+            "format": "int32"
+          },
+          "changed": {
+            "type": "integer",
+            "description": "Invoices whose paid flag or recorded payment state changed.",
+            "format": "int32"
+          },
+          "paid": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unpaid": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "credited": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "writtenOff": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reversed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notSent": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unknown": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "failed": {
+            "type": "integer",
+            "description": "Invoices that could not be checked; see each invoice's error.",
+            "format": "int32"
+          },
+          "checkedAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "invoices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventInvoicePaymentStatusItemDto"
+            }
+          }
+        },
+        "description": "The payment status refresh of every sent invoice of an event, with counts per outcome."
+      },
+      "EventInvoicePaymentStatusItemDto": {
+        "type": "object",
+        "properties": {
+          "invoiceId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "invoiceNo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The invoice number in the accounting system, once sent."
+          },
+          "status": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/InvoicePaymentState"
+              }
+            ],
+            "description": "The status found; null when the check failed."
+          },
+          "paid": {
+            "type": "boolean",
+            "description": "The invoice's paid flag in Eventuras after the check."
+          },
+          "changed": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why the status is `Unknown`."
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why the check failed."
+          }
+        }
+      },
       "EventParticipantsFilterDto": {
         "type": "object",
         "properties": {
@@ -9784,6 +9973,9 @@
     },
     {
       "name": "Invoices"
+    },
+    {
+      "name": "EventInvoices"
     },
     {
       "name": "EventPaymentMethods"
