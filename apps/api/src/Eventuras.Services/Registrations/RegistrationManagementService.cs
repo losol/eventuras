@@ -271,6 +271,12 @@ internal class RegistrationManagementService : IRegistrationManagementService
             }
         }
 
+        if (before?.Status == Registration.RegistrationStatus.Cancelled
+            && registration.Status != Registration.RegistrationStatus.Cancelled)
+        {
+            await CheckNoOtherActiveRegistrationAsync(registration, cancellationToken);
+        }
+
         if (before != null)
         {
             await EmitAuditEventsAsync(before, registration, cancellationToken);
@@ -283,13 +289,42 @@ internal class RegistrationManagementService : IRegistrationManagementService
 
         // One save for the registration and the order snapshots updated above, so a failure
         // cannot leave orders behind a payer change that a retry would no longer detect.
-        await _context.UpdateAsync(registration, cancellationToken);
+        try
+        {
+            await _context.UpdateAsync(registration, cancellationToken);
+        }
+        catch (DbUpdateException e) when (e.IsUniqueKeyViolation(ApplicationDbContext.RegistrationEventUserIndex))
+        {
+            // Another registration for the user on the event became active at the same time.
+            throw new DuplicateException(
+                "The user already has an active registration for this event. Change that registration instead.");
+        }
 
         // Send the status email on an actual status change (e.g. -> WaitingList
         // sends the waiting-list email, not a confirmation).
         if (before != null && before.Status != registration.Status)
         {
             await _notificationService.NotifyStatusChangeAsync(registration, before.Status, cancellationToken);
+        }
+    }
+
+    // Reactivating a cancelled duplicate would give the user two active registrations on the event.
+    private async Task CheckNoOtherActiveRegistrationAsync(Registration registration,
+        CancellationToken cancellationToken)
+    {
+        var activeId = await _context.Registrations
+            .AsNoTracking()
+            .Where(r => r.EventInfoId == registration.EventInfoId
+                        && r.UserId == registration.UserId
+                        && r.RegistrationId != registration.RegistrationId
+                        && r.Status != Registration.RegistrationStatus.Cancelled)
+            .Select(r => (int?)r.RegistrationId)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (activeId != null)
+        {
+            throw new DuplicateException(
+                $"The user already has an active registration for this event (registration {activeId}). " +
+                "Change that registration instead.");
         }
     }
 
