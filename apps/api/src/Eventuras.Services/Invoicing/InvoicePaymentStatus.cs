@@ -1,5 +1,6 @@
 #nullable enable
 
+using System.Collections.Generic;
 using NodaTime;
 
 namespace Eventuras.Services.Invoicing;
@@ -41,3 +42,10 @@ public sealed record InvoicePaymentStatus(
 
 /// <summary>The status found, and whether <c>Invoice.Paid</c> changed because of it.</summary>
 public sealed record InvoicePaymentRefresh(InvoicePaymentStatus Status, bool Paid, bool Changed, Instant CheckedAt);
+
+/// <summary>One invoice's refresh in an event-wide refresh: the refresh, or the error that stopped it.</summary>
+/// <param name="Paid">The invoice's paid flag in Eventuras after the check.</param>
+public sealed record InvoicePaymentRefreshResult(int InvoiceId, bool Paid, InvoicePaymentRefresh? Refresh, string? Error);
+
+/// <summary>The refreshes of every sent invoice of an event, in invoice id order.</summary>
+public sealed record EventInvoicePaymentRefresh(IReadOnlyList<InvoicePaymentRefreshResult> Invoices, Instant CheckedAt);

@@ -256,6 +256,58 @@ export const EventInfoType = {
 
 export type EventInfoType = typeof EventInfoType[keyof typeof EventInfoType];
 
+/**
+ * The payment status refresh of every sent invoice of an event, with counts per outcome.
+ */
+export type EventInvoicePaymentStatusDto = {
+    /**
+     * Invoices checked, failed ones included.
+     */
+    checked?: number;
+    /**
+     * Invoices whose paid flag or recorded payment state changed.
+     */
+    changed?: number;
+    paid?: number;
+    unpaid?: number;
+    credited?: number;
+    writtenOff?: number;
+    reversed?: number;
+    notSent?: number;
+    unknown?: number;
+    /**
+     * Invoices that could not be checked; see each invoice's error.
+     */
+    failed?: number;
+    checkedAt?: Instant;
+    invoices?: Array<EventInvoicePaymentStatusItemDto>;
+};
+
+export type EventInvoicePaymentStatusItemDto = {
+    invoiceId?: number;
+    /**
+     * The invoice number in the accounting system, once sent.
+     */
+    invoiceNo?: null | string;
+    /**
+     * The status found; null when the check failed.
+     */
+    status?: null | InvoicePaymentState;
+    /**
+     * The invoice's paid flag in Eventuras after the check.
+     */
+    paid?: boolean;
+    changed?: boolean;
+    /**
+     * Why the status is `Unknown`.
+     */
+    message?: null | string;
+    /**
+     * Why the check failed.
+     */
+    error?: null | string;
+};
+
 export type EventParticipantsFilterDto = {
     eventId?: null | number;
     productId?: null | number;
@@ -2758,6 +2810,51 @@ export type PostV3InvoicesResponses = {
 };
 
 export type PostV3InvoicesResponse = PostV3InvoicesResponses[keyof PostV3InvoicesResponses];
+
+export type PostV3EventsByIdInvoicesPaymentStatusRefreshData = {
+    body?: never;
+    headers?: {
+        /**
+         * Optional organization Id. Will be required in API version 4.
+         */
+        'Eventuras-Org-Id'?: number;
+    };
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/v3/events/{id}/invoices/payment-status/refresh';
+};
+
+export type PostV3EventsByIdInvoicesPaymentStatusRefreshErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PostV3EventsByIdInvoicesPaymentStatusRefreshError = PostV3EventsByIdInvoicesPaymentStatusRefreshErrors[keyof PostV3EventsByIdInvoicesPaymentStatusRefreshErrors];
+
+export type PostV3EventsByIdInvoicesPaymentStatusRefreshResponses = {
+    /**
+     * OK
+     */
+    200: EventInvoicePaymentStatusDto;
+};
+
+export type PostV3EventsByIdInvoicesPaymentStatusRefreshResponse = PostV3EventsByIdInvoicesPaymentStatusRefreshResponses[keyof PostV3EventsByIdInvoicesPaymentStatusRefreshResponses];
 
 export type GetV3EventsByEventIdPaymentMethodsData = {
     body?: never;

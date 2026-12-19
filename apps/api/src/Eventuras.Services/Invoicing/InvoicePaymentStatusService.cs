@@ -9,6 +9,7 @@ using Eventuras.Domain;
 using Eventuras.Infrastructure;
 using Eventuras.Services.Auth;
 using Eventuras.Services.BusinessEvents;
+using Eventuras.Services.Events;
 using Eventuras.Services.Exceptions;
 using Eventuras.Services.Organizations;
 using Eventuras.Services.Registrations;
@@ -22,6 +23,7 @@ namespace Eventuras.Services.Invoicing;
 internal class InvoicePaymentStatusService : IInvoicePaymentStatusService
 {
     private readonly IBusinessEventService _businessEventService;
+    private readonly IEventInfoAccessControlService _eventInfoAccessControlService;
     private readonly ICurrentOrganizationAccessorService _currentOrganizationAccessorService;
     private readonly ApplicationDbContext _db;
     private readonly IHttpContextAccessor _httpContextAccessor;
@@ -34,6 +36,7 @@ internal class InvoicePaymentStatusService : IInvoicePaymentStatusService
         IRegistrationAccessControlService registrationAccessControlService,
         ICurrentOrganizationAccessorService currentOrganizationAccessorService,
         IBusinessEventService businessEventService,
+        IEventInfoAccessControlService eventInfoAccessControlService,
         IHttpContextAccessor httpContextAccessor,
         ILogger<InvoicePaymentStatusService> logger,
         ApplicationDbContext db)
@@ -45,6 +48,8 @@ internal class InvoicePaymentStatusService : IInvoicePaymentStatusService
                                               throw new ArgumentNullException(
                                                   nameof(currentOrganizationAccessorService));
         _businessEventService = businessEventService ?? throw new ArgumentNullException(nameof(businessEventService));
+        _eventInfoAccessControlService = eventInfoAccessControlService ??
+                                         throw new ArgumentNullException(nameof(eventInfoAccessControlService));
         _httpContextAccessor = httpContextAccessor ?? throw new ArgumentNullException(nameof(httpContextAccessor));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _db = db ?? throw new ArgumentNullException(nameof(db));
@@ -70,6 +75,63 @@ internal class InvoicePaymentStatusService : IInvoicePaymentStatusService
         var organization = invoice.Orders[0].Registration.EventInfo.Organization;
         await CheckSelectedOrganizationAsync(organization, cancellationToken);
 
+        return await RefreshInvoiceAsync(invoice, organization, cancellationToken);
+    }
+
+    public async Task<EventInvoicePaymentRefresh> RefreshEventAsync(int eventId,
+        CancellationToken cancellationToken = default)
+    {
+        var eventInfo = await _db.EventInfos
+                            .Include(e => e.Organization)
+                            .FirstOrDefaultAsync(e => e.EventInfoId == eventId, cancellationToken)
+                        ?? throw new NotFoundException($"Event {eventId} not found.");
+
+        var user = _httpContextAccessor.HttpContext?.User;
+        if (user == null || user.IsAnonymous())
+        {
+            throw new NotAccessibleException("Anonymous users cannot check invoices.");
+        }
+
+        await _eventInfoAccessControlService.CheckEventManageAccessAsync(eventInfo, cancellationToken);
+        await CheckSelectedOrganizationAsync(eventInfo.Organization, cancellationToken);
+
+        var invoices = await _db.Invoices
+            .Include(i => i.Orders)
+            .ThenInclude(o => o.Registration)
+            .ThenInclude(r => r.EventInfo)
+            .Where(i => i.ExternalInvoiceId != null && i.ExternalInvoiceId.Trim() != "" &&
+                        i.Orders.Any(o => o.Registration.EventInfoId == eventId))
+            .OrderBy(i => i.InvoiceId)
+            .ToListAsync(cancellationToken);
+
+        var results = new List<InvoicePaymentRefreshResult>(invoices.Count);
+        foreach (var invoice in invoices)
+        {
+            try
+            {
+                // Orders of other organizations are outside this admin's access.
+                if (invoice.Orders.Any(o => o.Registration.EventInfo.OrganizationId != eventInfo.OrganizationId))
+                {
+                    throw new InvoicingException("The invoice has orders from another organization.");
+                }
+
+                var refresh = await RefreshInvoiceAsync(invoice, eventInfo.Organization, cancellationToken);
+                results.Add(new InvoicePaymentRefreshResult(invoice.InvoiceId, invoice.Paid, refresh, null));
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException and not DbUpdateException)
+            {
+                _logger.LogWarning(ex, "Payment status refresh failed for invoice {InvoiceId} of event {EventId}",
+                    invoice.InvoiceId, eventId);
+                results.Add(new InvoicePaymentRefreshResult(invoice.InvoiceId, invoice.Paid, null, ex.Message));
+            }
+        }
+
+        return new EventInvoicePaymentRefresh(results, SystemClock.Instance.GetCurrentInstant());
+    }
+
+    private async Task<InvoicePaymentRefresh> RefreshInvoiceAsync(Invoice invoice, Organization organization,
+        CancellationToken cancellationToken)
+    {
         if (string.IsNullOrWhiteSpace(invoice.ExternalInvoiceId))
         {
             throw new InvoicingException("The invoice was not sent to an accounting system.");
