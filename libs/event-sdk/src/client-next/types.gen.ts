@@ -1635,6 +1635,8 @@ export type GetV3RegistrationsData = {
         EventId?: number;
         UserId?: string;
         Statuses?: Array<RegistrationStatus>;
+        Search?: string;
+        Descending?: boolean;
         IncludeEventInfo?: boolean;
         IncludeUserInfo?: boolean;
         IncludeProducts?: boolean;
@@ -1725,6 +1727,8 @@ export type GetV3RegistrationsByIdData = {
         EventId?: number;
         UserId?: string;
         Statuses?: Array<RegistrationStatus>;
+        Search?: string;
+        Descending?: boolean;
         IncludeEventInfo?: boolean;
         IncludeUserInfo?: boolean;
         IncludeProducts?: boolean;
@@ -2515,6 +2519,9 @@ export type GetV3OrdersData = {
         EventId?: number;
         RegistrationId?: number;
         Status?: OrderStatus;
+        Statuses?: Array<OrderStatus>;
+        Search?: string;
+        Descending?: boolean;
         IncludeUser?: boolean;
         IncludeRegistration?: boolean;
         OrganizationId?: number;

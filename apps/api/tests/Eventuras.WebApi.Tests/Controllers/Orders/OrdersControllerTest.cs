@@ -72,7 +72,7 @@ public class OrdersControllerTest : IClassFixture<CustomWebApiApplicationFactory
         var response = await client.GetAsync("/v3/orders");
 
         var json = await response.CheckOk().AsTokenAsync();
-        json.CheckPaging((t, o) => t.CheckOrder(o), o1.Entity, o4.Entity);
+        json.CheckPaging((t, o) => t.CheckOrder(o), o4.Entity, o1.Entity);
     }
 
     [Fact]
@@ -118,7 +118,7 @@ public class OrdersControllerTest : IClassFixture<CustomWebApiApplicationFactory
         var response = await client.GetAsync($"/v3/orders?orgId={org.Entity.OrganizationId}");
 
         var json = await response.CheckOk().AsTokenAsync();
-        json.CheckPaging((t, o) => t.CheckOrder(o), o1.Entity, o2.Entity);
+        json.CheckPaging((t, o) => t.CheckOrder(o), o2.Entity, o1.Entity);
     }
 
     [Fact]
@@ -138,11 +138,11 @@ public class OrdersControllerTest : IClassFixture<CustomWebApiApplicationFactory
         var client = _factory.CreateClient().AuthenticatedAs(user.Entity);
         var response = await client.GetAsync("/v3/orders?page=1&count=2");
         var json = await response.CheckOk().AsTokenAsync();
-        json.CheckPaging(1, 2, 3, (t, o) => t.CheckOrder(o), o3.Entity, o2.Entity);
+        json.CheckPaging(1, 2, 3, (t, o) => t.CheckOrder(o), o1.Entity, o2.Entity);
 
         response = await client.GetAsync("/v3/orders?page=2&count=2");
         json = await response.CheckOk().AsTokenAsync();
-        json.CheckPaging(2, 2, 3, (t, o) => t.CheckOrder(o), o1.Entity);
+        json.CheckPaging(2, 2, 3, (t, o) => t.CheckOrder(o), o3.Entity);
     }
 
     [Fact]
@@ -256,6 +256,126 @@ public class OrdersControllerTest : IClassFixture<CustomWebApiApplicationFactory
 
         Assert.Contains(content.Data, o => o.OrderId == o1.Entity.OrderId);
         Assert.DoesNotContain(content.Data, o => o.OrderId == o2.Entity.OrderId);
+    }
+
+    [Fact]
+    public async Task List_Should_Sort_Oldest_First_When_Not_Descending()
+    {
+        using var scope = _factory.Services.NewTestScope();
+        using var user = await scope.CreateUserAsync();
+        using var evt = await scope.CreateEventAsync();
+        using var r = await scope.CreateRegistrationAsync(evt.Entity, user.Entity);
+        using var o1 =
+            await scope.CreateOrderAsync(r.Entity, time: SystemClock.Instance.Now().Minus(Duration.FromDays(1)));
+        using var o2 =
+            await scope.CreateOrderAsync(r.Entity, time: SystemClock.Instance.Now().Minus(Duration.FromDays(3)));
+        using var o3 =
+            await scope.CreateOrderAsync(r.Entity, time: SystemClock.Instance.Now().Minus(Duration.FromDays(2)));
+
+        var client = _factory.CreateClient().AuthenticatedAsSystemAdmin();
+        var response = await client.GetAsync("/v3/orders?descending=false");
+        var json = await response.CheckOk().AsTokenAsync();
+        json.CheckPaging((t, o) => t.CheckOrder(o), o2.Entity, o3.Entity, o1.Entity);
+
+        response = await client.GetAsync("/v3/orders?descending=true");
+        json = await response.CheckOk().AsTokenAsync();
+        json.CheckPaging((t, o) => t.CheckOrder(o), o1.Entity, o3.Entity, o2.Entity);
+    }
+
+    [Fact]
+    public async Task List_Should_Search_Customer_User_And_Event()
+    {
+        using var scope = _factory.Services.NewTestScope();
+        using var user = await scope.CreateUserAsync(givenName: "Kari", familyName: "Nordmann",
+            email: "kari.nordmann@example.com");
+        using var other = await scope.CreateUserAsync(givenName: "Ola", familyName: "Hansen",
+            email: "ola.hansen@example.com");
+        using var evt = await scope.CreateEventAsync(title: "Fagdag Bodø");
+        using var otherEvt = await scope.CreateEventAsync(title: "Sommerkurs");
+        using var r1 = await scope.CreateRegistrationAsync(evt.Entity, user.Entity);
+        using var r2 = await scope.CreateRegistrationAsync(otherEvt.Entity, other.Entity);
+        using var o1 = await scope.CreateOrderAsync(r1.Entity);
+        using var o2 = await scope.CreateOrderAsync(r2.Entity);
+        o2.Entity.CustomerName = "Acme Regnskap AS";
+        o2.Entity.CustomerEmail = "faktura@acme.example";
+        await scope.Db.SaveChangesAsync();
+
+        var client = _factory.CreateClient().AuthenticatedAsSystemAdmin();
+
+        async Task Check(string search, params Order[] expected)
+        {
+            var response = await client.GetAsync($"/v3/orders?search={Uri.EscapeDataString(search)}");
+            var json = await response.CheckOk().AsTokenAsync();
+            json.CheckPaging((t, o) => t.CheckOrder(o), expected);
+        }
+
+        await Check("kari nordmann", o1.Entity);
+        await Check("NORDMANN@EXAMPLE", o1.Entity);
+        await Check("  fagdag  ", o1.Entity);
+        await Check("acme regnskap", o2.Entity);
+        await Check("FAKTURA@", o2.Entity);
+        await Check(o2.Entity.OrderId.ToString(), o2.Entity);
+        await Check("example.com", o2.Entity, o1.Entity);
+        await Check("%");
+        await Check("_");
+        await Check("no such order");
+    }
+
+    [Fact]
+    public async Task List_Should_Search_Only_Within_Admin_Org()
+    {
+        using var scope = _factory.Services.NewTestScope();
+        using var user = await scope.CreateUserAsync(givenName: "Søkbar", familyName: "Person");
+        using var admin = await scope.CreateUserAsync(role: Roles.Admin);
+        using var org = await scope.CreateOrganizationAsync();
+        using var otherOrg = await scope.CreateOrganizationAsync();
+        using var member = await scope
+            .CreateOrganizationMemberAsync(admin.Entity, org.Entity, role: Roles.Admin);
+        using var evt = await scope.CreateEventAsync(organization: org.Entity);
+        using var otherEvent = await scope.CreateEventAsync(organization: otherOrg.Entity);
+        using var r1 = await scope.CreateRegistrationAsync(evt.Entity, user.Entity);
+        using var r2 = await scope.CreateRegistrationAsync(otherEvent.Entity, user.Entity);
+        using var o1 = await scope.CreateOrderAsync(r1.Entity);
+        using var o2 = await scope.CreateOrderAsync(r2.Entity);
+
+        var client = _factory.CreateClient().AuthenticatedAs(admin.Entity, Roles.Admin);
+        var response = await client.GetAsync($"/v3/orders?orgId={org.Entity.OrganizationId}&search=søkbar");
+        var json = await response.CheckOk().AsTokenAsync();
+        json.CheckPaging((t, o) => t.CheckOrder(o), o1.Entity);
+
+        response = await client.GetAsync(
+            $"/v3/orders?orgId={org.Entity.OrganizationId}&search={o2.Entity.OrderId}");
+        var content = await response.CheckOkAndGetContentAsync<PageResponseDto<OrderDto>>();
+        Assert.DoesNotContain(content.Data, o => o.OrderId == o2.Entity.OrderId);
+    }
+
+    [Fact]
+    public async Task List_Should_Support_Statuses_Param()
+    {
+        using var scope = _factory.Services.NewTestScope();
+        using var user = await scope.CreateUserAsync();
+        using var evt = await scope.CreateEventAsync();
+        using var r = await scope.CreateRegistrationAsync(evt.Entity, user.Entity);
+        var now = SystemClock.Instance.Now();
+        using var o1 = await scope.CreateOrderAsync(r.Entity, status: Order.OrderStatus.Verified,
+            time: now.Minus(Duration.FromDays(3)));
+        using var o2 = await scope.CreateOrderAsync(r.Entity, status: Order.OrderStatus.Invoiced,
+            time: now.Minus(Duration.FromDays(2)));
+        using var o3 = await scope.CreateOrderAsync(r.Entity, status: Order.OrderStatus.Cancelled,
+            time: now.Minus(Duration.FromDays(1)));
+
+        var client = _factory.CreateClient().AuthenticatedAsSystemAdmin();
+        var response = await client.GetAsync("/v3/orders?statuses=Verified&statuses=Invoiced");
+        var json = await response.CheckOk().AsTokenAsync();
+        json.CheckPaging((t, o) => t.CheckOrder(o), o2.Entity, o1.Entity);
+    }
+
+    [Fact]
+    public async Task List_Should_Reject_Too_Long_Search()
+    {
+        var client = _factory.CreateClient().AuthenticatedAsSystemAdmin();
+        var response = await client.GetAsync($"/v3/orders?search={new string('a', 101)}");
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]

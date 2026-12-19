@@ -30,5 +30,8 @@ public class RegistrationFilter
     public Registration.RegistrationStatus[] HavingStatuses { get; set; } =
         Array.Empty<Registration.RegistrationStatus>();
 
+    /// <summary>Free text: registration id, participant name, user name/email or event title.</summary>
+    public string? Search { get; set; }
+
     public Registration.RegistrationType[] HavingTypes { get; set; } = Array.Empty<Registration.RegistrationType>();
 }

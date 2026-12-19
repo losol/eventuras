@@ -685,6 +685,24 @@
             }
           },
           {
+            "name": "Search",
+            "in": "query",
+            "description": "",
+            "schema": {
+              "maxLength": 100,
+              "minLength": 0,
+              "type": "string"
+            }
+          },
+          {
+            "name": "Descending",
+            "in": "query",
+            "description": "",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "IncludeEventInfo",
             "in": "query",
             "description": "",
@@ -926,6 +944,24 @@
               "items": {
                 "$ref": "#/components/schemas/RegistrationStatus"
               }
+            }
+          },
+          {
+            "name": "Search",
+            "in": "query",
+            "description": "",
+            "schema": {
+              "maxLength": 100,
+              "minLength": 0,
+              "type": "string"
+            }
+          },
+          {
+            "name": "Descending",
+            "in": "query",
+            "description": "",
+            "schema": {
+              "type": "boolean"
             }
           },
           {
@@ -2876,6 +2912,35 @@
             "description": "",
             "schema": {
               "$ref": "#/components/schemas/OrderStatus"
+            }
+          },
+          {
+            "name": "Statuses",
+            "in": "query",
+            "description": "",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/OrderStatus"
+              }
+            }
+          },
+          {
+            "name": "Search",
+            "in": "query",
+            "description": "",
+            "schema": {
+              "maxLength": 100,
+              "minLength": 0,
+              "type": "string"
+            }
+          },
+          {
+            "name": "Descending",
+            "in": "query",
+            "description": "",
+            "schema": {
+              "type": "boolean"
             }
           },
           {
