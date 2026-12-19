@@ -163,7 +163,7 @@ public partial class PowerOfficeClient
         var reason = DescribeError(body);
         throw new PowerOfficeApiException(response.StatusCode,
             $"PowerOffice {method} {path} failed with {(int)response.StatusCode} {response.StatusCode}" +
-            (reason == null ? "." : $": {reason}"));
+            (reason == null ? "." : $": {reason}"), reason);
     }
 
     // PowerOffice answers with ProblemDetails, OAuth errors or APIM's { statusCode, message }.

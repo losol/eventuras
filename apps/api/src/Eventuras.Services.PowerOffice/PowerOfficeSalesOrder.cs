@@ -51,6 +51,26 @@ public sealed class PowerOfficeSalesOrder
     public List<PowerOfficeSalesOrderLine>? SalesOrderLines { get; set; }
 }
 
+/// <summary>Delivery for a send request (<c>SendInvoiceDeliveryType</c>); EHF has no fallback.</summary>
+public enum PowerOfficeSendDeliveryType
+{
+    PdfByEmail,
+    PdfPrintForDownload,
+    Auto,
+    EHF,
+    Efaktura,
+    AvtaleGiro
+}
+
+/// <summary>A v2 send request for a sales order (<c>SendInvoiceRequestPostDto</c>).</summary>
+public sealed class PowerOfficeSendInvoiceRequest
+{
+    public PowerOfficeSendDeliveryType? DeliveryType { get; set; }
+
+    /// <summary>For email delivery; the customer's invoice email when not set.</summary>
+    public string? EmailAddress { get; set; }
+}
+
 public sealed class PowerOfficeSalesOrderLine
 {
     public PowerOfficeLineType LineType { get; set; }

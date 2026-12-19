@@ -30,6 +30,12 @@ public partial class PowerOfficeClient
         SendAsync<PowerOfficeSalesOrder>(HttpMethod.Post, "SalesOrders/Complete", order,
             cancellationToken: cancellationToken);
 
+    /// <summary>Queues the sales order to be invoiced and delivered; the outcome shows in its sent state.</summary>
+    public Task<PowerOfficeSendInvoiceRequest> CreateAndSendInvoiceAsync(Guid salesOrderId,
+        PowerOfficeSendInvoiceRequest request, CancellationToken cancellationToken = default) =>
+        SendAsync<PowerOfficeSendInvoiceRequest>(HttpMethod.Post, $"SalesOrders/{salesOrderId}/CreateAndSendInvoice",
+            request, cancellationToken: cancellationToken);
+
     public Task AddSalesOrderNoteAsync(Guid salesOrderId, string text,
         CancellationToken cancellationToken = default) =>
         SendAsync<JsonElement>(HttpMethod.Post, $"SalesOrders/{salesOrderId}/Notes", new { NoteText = text },

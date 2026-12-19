@@ -18,11 +18,11 @@ public interface IInvoicingService
     Task<InvoiceCreated> CreateInvoiceAsync(Order[] orders, InvoiceInfo info = null);
 
     /// <summary>
-    ///     What invoicing these orders would do to the payer's customer in the accounting system.
-    ///     Null when the payment method's provider keeps no customers. Writes nothing.
+    ///     What invoicing these orders would do to the payer's customer in the accounting system,
+    ///     and whether the invoice would be sent to the customer directly. Writes nothing.
     /// </summary>
     /// <exception cref="InvoicingException">Failed to look up the customer.</exception>
-    Task<CustomerPreview> PreviewCustomerAsync(Order[] orders, InvoiceInfo info = null);
+    Task<InvoicePreview> PreviewAsync(Order[] orders, InvoiceInfo info = null);
 
     /// <summary>
     ///     Gets invoice by its id.
@@ -33,3 +33,7 @@ public interface IInvoicingService
     /// <returns>Invoice with the given id.</returns>
     Task<Invoice> GetInvoiceByIdAsync(int invoiceId, CancellationToken cancellationToken = default);
 }
+
+/// <param name="Customer">The payer's customer; null when the provider keeps no customers.</param>
+/// <param name="DirectDelivery">How the invoice would be sent to the customer; null when it becomes a draft.</param>
+public sealed record InvoicePreview(CustomerPreview Customer, InvoiceDelivery? DirectDelivery);

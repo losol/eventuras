@@ -3640,7 +3640,7 @@
           "Invoices"
         ],
         "summary": "Preview the customer for an invoice",
-        "description": "Shows whether the payer's customer exists in the accounting system and which fields differ from the payer in Eventuras. Writes nothing.",
+        "description": "Shows whether the payer's customer exists in the accounting system, which fields differ from the payer in Eventuras, and whether the invoice is sent to the customer directly (sendsDirectly, with delivery Email or Ehf) or created as a draft to approve. Writes nothing.",
         "parameters": [
           {
             "name": "Eventuras-Org-Id",
@@ -7124,6 +7124,14 @@
         "type": "string",
         "format": "date-time"
       },
+      "InvoiceDelivery": {
+        "enum": [
+          "Email",
+          "Ehf",
+          "Other",
+          null
+        ]
+      },
       "InvoiceDto": {
         "type": "object",
         "properties": {
@@ -7255,6 +7263,21 @@
               "$ref": "#/components/schemas/CustomerFieldDifferenceDto"
             },
             "description": "Fields where the accounting system differs from the payer."
+          },
+          "sendsDirectly": {
+            "type": "boolean",
+            "description": "True when invoicing sends the invoice to the customer; false when it creates a draft to approve."
+          },
+          "delivery": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/InvoiceDelivery"
+              }
+            ],
+            "description": "How the invoice is sent to the customer, Email or Ehf; null when it becomes a draft."
           }
         },
         "description": "The payer's customer in the accounting system, as invoicing would find it."

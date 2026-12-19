@@ -1,6 +1,7 @@
 #nullable enable
 
 using System.Linq;
+using Eventuras.Services.Invoicing;
 using Eventuras.Services.Invoicing.Customers;
 
 namespace Eventuras.WebApi.Controllers.v3.Invoices;
@@ -8,8 +9,11 @@ namespace Eventuras.WebApi.Controllers.v3.Invoices;
 /// <summary>The payer's customer in the accounting system, as invoicing would find it.</summary>
 public class InvoicePreviewDto
 {
-    public InvoicePreviewDto(CustomerPreview? preview)
+    public InvoicePreviewDto(InvoicePreview invoice)
     {
+        var preview = invoice.Customer;
+        Delivery = invoice.DirectDelivery;
+        SendsDirectly = invoice.DirectDelivery != null;
         SupportsCustomers = preview != null;
         CustomerExists = preview?.Exists ?? false;
         Fields = preview?.Changes.Select(c => new CustomerFieldDifferenceDto(c)).ToArray() ?? [];
@@ -23,6 +27,12 @@ public class InvoicePreviewDto
 
     /// <summary>Fields where the accounting system differs from the payer.</summary>
     public CustomerFieldDifferenceDto[] Fields { get; set; }
+
+    /// <summary>True when invoicing sends the invoice to the customer; false when it creates a draft to approve.</summary>
+    public bool SendsDirectly { get; set; }
+
+    /// <summary>How the invoice is sent to the customer, Email or Ehf; null when it becomes a draft.</summary>
+    public InvoiceDelivery? Delivery { get; set; }
 }
 
 public class CustomerFieldDifferenceDto(CustomerFieldChange change)

@@ -105,7 +105,7 @@ internal class InvoicingService : IInvoicingService
             AddCustomerSyncEvents(order, customerSync, organizationUuid, actorUserUuid);
             foreach (var item in feedback)
             {
-                _businessEventService.AddEvent(BusinessEventSubjects.ForOrder(order.Uuid), $"invoice.{item.Code}",
+                _businessEventService.AddEvent(BusinessEventSubjects.ForOrder(order.Uuid), EventType(item),
                     item.Message, organizationUuid: organizationUuid, actorUserUuid: actorUserUuid);
             }
 
@@ -117,7 +117,10 @@ internal class InvoicingService : IInvoicingService
         return new InvoiceCreated(invoice, feedback);
     }
 
-    public async Task<CustomerPreview> PreviewCustomerAsync(Order[] orders, InvoiceInfo info = null)
+    private static string EventType(InvoiceFeedback item) =>
+        item.Code.StartsWith("invoice.", StringComparison.Ordinal) ? item.Code : $"invoice.{item.Code}";
+
+    public async Task<InvoicePreview> PreviewAsync(Order[] orders, InvoiceInfo info = null)
     {
         orders.Check();
 
@@ -128,7 +131,9 @@ internal class InvoicingService : IInvoicingService
 
         info ??= InvoiceInfo.CreateFromOrderList(orders);
         var provider = _components.FirstOrDefault(c => c.AcceptPaymentProvider(info.PaymentMethod));
-        return provider == null ? null : await provider.PreviewCustomerAsync(info);
+        return provider == null
+            ? new InvoicePreview(null, null)
+            : new InvoicePreview(await provider.PreviewCustomerAsync(info), await provider.GetDirectDeliveryAsync(info));
     }
 
     // Saves the code back so later invoices reuse it; a code set meanwhile is kept.

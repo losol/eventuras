@@ -57,7 +57,7 @@ public class PowerOfficeDemoTests
             new PowerOfficeCredentials(AppKey!.Trim(), ClientKey!.Trim(), SubscriptionKey!.Trim()));
     }
 
-    private static PowerOfficeService CreateService(string? projectCodePrefix = null)
+    private static PowerOfficeService CreateService(string? projectCodePrefix = null, bool sendInvoices = false)
     {
         SkipWithoutKeys();
 
@@ -73,6 +73,12 @@ public class PowerOfficeDemoTests
                 .ReturnsAsync("true");
             settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_PROJECT_CODE_PREFIX"))
                 .ReturnsAsync(projectCodePrefix);
+        }
+
+        if (sendInvoices)
+        {
+            settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_SEND_INVOICES"))
+                .ReturnsAsync("true");
         }
 
         return new PowerOfficeService(
@@ -379,6 +385,39 @@ public class PowerOfficeDemoTests
         }
 
         Assert.Equal(InvoicePaymentState.Credited, status.State);
+    }
+
+    // example.com is reserved and takes no mail, so nothing reaches a real inbox.
+    [Fact]
+    public async Task Should_Send_An_Invoice_By_Email_When_Sending_Is_On_In_The_Demo_Client()
+    {
+        var service = CreateService(sendInvoices: true);
+        var id = Guid.NewGuid().ToString("N")[..8];
+        var info = Invoice($"Test Sending {id}", $"eventuras-test-{id}@example.com", "Storgata 1", ehf: false);
+
+        Assert.Equal(InvoiceDelivery.Email, await service.GetDirectDeliveryAsync(info));
+        var created = await service.CreateInvoiceAsync(info);
+
+        Assert.Equal(InvoiceDelivery.Email, created.SentBy);
+        var feedback = Assert.Single(created.Feedback);
+        Assert.Contains(feedback.Code, new[] { InvoiceFeedbackCodes.InvoiceSent, InvoiceFeedbackCodes.InvoiceSendQueued });
+
+        InvoicePaymentStatus status = null!;
+        for (var attempt = 0; attempt < 10; attempt++)
+        {
+            await WaitForReplicaAsync();
+            status = await service.GetPaymentStatusAsync(new Domain.Invoice { ExternalInvoiceId = created.InvoiceId });
+            if (status.State == InvoicePaymentState.Unpaid)
+            {
+                break;
+            }
+        }
+
+        Assert.Equal(InvoicePaymentState.Unpaid, status.State);
+        if (feedback.Code == InvoiceFeedbackCodes.InvoiceSent)
+        {
+            Assert.Equal($"Invoice {status.InvoiceNo} is sent to the customer by email.", feedback.Message);
+        }
     }
 
     // v2 reads come from a replica; PowerOffice advises waiting 1-2 s after a write.

@@ -74,6 +74,20 @@ public class InvoicingServiceCustomerSyncTests
         Assert.Equal("Sent by email", recorded.Message);
     }
 
+    [Fact]
+    public async Task Should_Keep_The_Orders_Invoiced_And_Record_A_Failed_Send()
+    {
+        var feedback = new InvoiceFeedback(InvoiceFeedbackCodes.InvoiceSendFailed, InvoiceFeedbackSeverity.Warning,
+            "The invoice could not be sent by EHF");
+
+        var (events, created) = await RunAsync(null, feedback);
+
+        Assert.Equal("INV-1", created.Invoice.ExternalInvoiceId);
+        Assert.All(created.Invoice.Orders, o => Assert.Equal(Order.OrderStatus.Invoiced, o.Status));
+        Assert.Contains(events, e => e.Type == "invoice.send.failed");
+        Assert.DoesNotContain(events, e => e.Type.StartsWith("invoice.invoice."));
+    }
+
     private static async Task<List<(string Type, string Message)>> InvoiceAsync(CustomerSyncResult? sync) =>
         (await RunAsync(sync)).Events;
 

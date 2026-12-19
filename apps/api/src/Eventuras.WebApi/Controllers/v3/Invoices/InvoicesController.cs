@@ -74,8 +74,9 @@ public class InvoicesController : ControllerBase
     [HttpPost("preview")]
     [EndpointSummary("Preview the customer for an invoice")]
     [EndpointDescription(
-        "Shows whether the payer's customer exists in the accounting system and which fields differ " +
-        "from the payer in Eventuras. Writes nothing.")]
+        "Shows whether the payer's customer exists in the accounting system, which fields differ " +
+        "from the payer in Eventuras, and whether the invoice is sent to the customer directly " +
+        "(sendsDirectly, with delivery Email or Ehf) or created as a draft to approve. Writes nothing.")]
     [ProducesResponseType(typeof(InvoicePreviewDto), 200)]
     [ProducesResponseType(400)]
     public async Task<ActionResult<InvoicePreviewDto>> PreviewInvoice([FromBody] InvoiceRequestDto request,
@@ -85,7 +86,7 @@ public class InvoicesController : ControllerBase
         {
             var orders =
                 await _orderRetrievalService.GetOrdersPopulatedByRegistrationAsync(request.OrderIds, cancellationToken);
-            var preview = await _invoicingService.PreviewCustomerAsync(orders.ToArray());
+            var preview = await _invoicingService.PreviewAsync(orders.ToArray());
             return new InvoicePreviewDto(preview);
         }
         catch (InvoicingException ex)

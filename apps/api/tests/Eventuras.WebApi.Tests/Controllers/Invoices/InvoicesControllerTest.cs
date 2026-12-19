@@ -161,9 +161,12 @@ public class InvoicesControllerTest : IClassFixture<CustomWebApiApplicationFacto
         var preview = await response.Content.ReadFromJsonAsync<PreviewResponse>();
         Assert.False(preview!.SupportsCustomers);
         Assert.Empty(preview.Fields);
+        Assert.False(preview.SendsDirectly);
+        Assert.Null(preview.Delivery);
     }
 
-    private sealed record PreviewResponse(bool SupportsCustomers, bool CustomerExists, object[] Fields);
+    private sealed record PreviewResponse(bool SupportsCustomers, bool CustomerExists, object[] Fields,
+        bool SendsDirectly, string Delivery);
 
     [Fact]
     public async Task Should_Link_The_Invoice_To_The_Order_When_Invoiced()

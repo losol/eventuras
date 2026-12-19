@@ -25,6 +25,15 @@ public static class InvoiceFeedbackCodes
 
     /// <summary>The event's project could not be created, so the invoice has no project.</summary>
     public const string ProjectCreateFailed = "project.create.failed";
+
+    /// <summary>The invoice is sent to the customer from the accounting system.</summary>
+    public const string InvoiceSent = "invoice.sent";
+
+    /// <summary>The invoice is queued for sending, but the outcome was not known yet.</summary>
+    public const string InvoiceSendQueued = "invoice.send.queued";
+
+    /// <summary>Sending failed, so the invoice is left as a draft in the accounting system.</summary>
+    public const string InvoiceSendFailed = "invoice.send.failed";
 }
 
 /// <summary>A created invoice and the feedback from the accounting system.</summary>
