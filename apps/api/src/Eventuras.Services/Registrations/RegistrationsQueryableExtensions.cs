@@ -67,6 +67,22 @@ internal static class RegistrationsQueryableExtensions
             query = query.Where(r => filter.HavingTypes.Contains(r.Type));
         }
 
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var q = filter.Search.Trim().ToLower();
+            var hasId = int.TryParse(q, out var id);
+
+            // Contains is translated with escaped wildcards, and works on the in-memory provider too.
+            query = query.Where(r =>
+                (hasId && r.RegistrationId == id) ||
+                (r.ParticipantName != null && r.ParticipantName.ToLower().Contains(q)) ||
+                (r.User.GivenName != null && r.User.GivenName.ToLower().Contains(q)) ||
+                (r.User.FamilyName != null && r.User.FamilyName.ToLower().Contains(q)) ||
+                (r.User.GivenName + " " + r.User.FamilyName).ToLower().Contains(q) ||
+                r.User.Email.ToLower().Contains(q) ||
+                (r.EventInfo.Title != null && r.EventInfo.Title.ToLower().Contains(q)));
+        }
+
         return query;
     }
 
@@ -143,9 +159,11 @@ internal static class RegistrationsQueryableExtensions
         switch (order)
         {
             case RegistrationListOrder.RegistrationTime:
+                // Registrations without a time go last either way.
+                var byTime = query.OrderBy(r => r.RegistrationTime == null);
                 query = descending
-                    ? query.OrderByDescending(r => r.RegistrationTime)
-                    : query.OrderBy(r => r.RegistrationTime);
+                    ? byTime.ThenByDescending(r => r.RegistrationTime).ThenByDescending(r => r.RegistrationId)
+                    : byTime.ThenBy(r => r.RegistrationTime).ThenBy(r => r.RegistrationId);
                 break;
         }
 

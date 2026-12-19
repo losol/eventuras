@@ -54,12 +54,16 @@ public class OrdersController : ControllerBase
             {
                 Limit = query.Limit,
                 Offset = query.Offset,
+                Order = OrderListOrder.Time,
+                Descending = query.Descending,
                 Filter = new OrderListFilter
                 {
                     EventId = query.EventId,
                     UserId = query.UserId,
                     RegistrationId = query.RegistrationId,
                     Status = query.Status,
+                    Statuses = query.Statuses,
+                    Search = query.Search,
                     AccessibleOnly = true,
                     OrganizationId = query.OrganizationId
                 }

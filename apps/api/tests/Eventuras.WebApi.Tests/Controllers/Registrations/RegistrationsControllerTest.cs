@@ -8,6 +8,7 @@ using Eventuras.Domain;
 using Eventuras.Services;
 using Eventuras.TestAbstractions;
 using Eventuras.WebApi.Controllers.v3.Registrations;
+using Eventuras.WebApi.Models;
 using Losol.Communication.Email;
 using Microsoft.EntityFrameworkCore;
 using Moq;
@@ -205,6 +206,112 @@ public class RegistrationsControllerTest(CustomWebApiApplicationFactory<Program>
         paging = await response.AsTokenAsync();
         paging.CheckPaging(1, 3, (token, r) => token.CheckRegistration(r),
             verified.Entity, attended.Entity, cancelled.Entity);
+    }
+
+    [Fact]
+    public async Task Should_Sort_Oldest_First_When_Not_Descending_With_Missing_Time_Last()
+    {
+        using var scope = factory.Services.NewTestScope();
+        using var e = await scope.CreateEventAsync();
+        using var user = await scope.CreateUserAsync();
+        var now = SystemClock.Instance.Now();
+        using var r1 = await scope.CreateRegistrationAsync(e.Entity, user.Entity, time: now.Minus(Duration.FromDays(1)));
+        using var r2 = await scope.CreateRegistrationAsync(e.Entity, user.Entity, time: now.Minus(Duration.FromDays(3)));
+        using var r3 = await scope.CreateRegistrationAsync(e.Entity, user.Entity, time: now.Minus(Duration.FromDays(2)));
+        using var noTime = await scope.CreateRegistrationAsync(e.Entity, user.Entity);
+        noTime.Entity.RegistrationTime = null;
+        await scope.Db.SaveChangesAsync();
+
+        var client = factory.CreateClient().AuthenticatedAsSystemAdmin();
+
+        var response = await client.GetAsync($"/v3/registrations?eventId={e.Entity.EventInfoId}");
+        var paging = await response.AsTokenAsync();
+        paging.CheckPaging(1, 4, (token, r) => token.CheckRegistration(r),
+            r1.Entity, r3.Entity, r2.Entity, noTime.Entity);
+
+        response = await client.GetAsync($"/v3/registrations?eventId={e.Entity.EventInfoId}&descending=false");
+        paging = await response.AsTokenAsync();
+        paging.CheckPaging(1, 4, (token, r) => token.CheckRegistration(r),
+            r2.Entity, r3.Entity, r1.Entity, noTime.Entity);
+    }
+
+    [Fact]
+    public async Task Should_Search_Registrations()
+    {
+        var tag = Guid.NewGuid().ToString("N")[..8];
+        using var scope = factory.Services.NewTestScope();
+        using var user = await scope.CreateUserAsync(givenName: $"Kari{tag}", familyName: "Nordmann",
+            email: $"kari.{tag}@example.com");
+        using var other = await scope.CreateUserAsync(givenName: "Ola", familyName: $"Hansen{tag}",
+            email: $"ola.{tag}@example.com");
+        using var e1 = await scope.CreateEventAsync(title: $"Fagdag {tag}");
+        using var e2 = await scope.CreateEventAsync(title: "Sommerkurs");
+        var now = SystemClock.Instance.Now();
+        using var r1 = await scope.CreateRegistrationAsync(e1.Entity, user.Entity, time: now.Minus(Duration.FromDays(2)));
+        using var r2 = await scope.CreateRegistrationAsync(e2.Entity, other.Entity, time: now.Minus(Duration.FromDays(1)));
+        r2.Entity.ParticipantName = $"Deltaker {tag}";
+        await scope.Db.SaveChangesAsync();
+
+        var client = factory.CreateClient().AuthenticatedAsSystemAdmin();
+
+        async Task Check(string search, params Registration[] expected)
+        {
+            var response = await client.GetAsync($"/v3/registrations?search={Uri.EscapeDataString(search)}");
+            var paging = await response.AsTokenAsync();
+            paging.CheckPaging(1, expected.Length, (token, r) => token.CheckRegistration(r), expected);
+        }
+
+        await Check($"KARI{tag} nordmann", r1.Entity);
+        await Check($"kari.{tag}@EXAMPLE", r1.Entity);
+        await Check($"  fagdag {tag} ", r1.Entity);
+        await Check($"deltaker {tag}", r2.Entity);
+        await Check($"hansen{tag}", r2.Entity);
+        await Check(tag, r2.Entity, r1.Entity);
+
+        // Digits can also match other rows' emails, so scope the id lookup to the event.
+        var byId = await client.GetAsync(
+            $"/v3/registrations?eventId={e1.Entity.EventInfoId}&search={r1.Entity.RegistrationId}");
+        (await byId.AsTokenAsync()).CheckPaging(1, 1, (token, r) => token.CheckRegistration(r), r1.Entity);
+
+        await Check($"%{tag}");
+        await Check($"_{tag}");
+    }
+
+    [Fact]
+    public async Task Should_Search_Only_Within_Admin_Org()
+    {
+        var tag = Guid.NewGuid().ToString("N")[..8];
+        using var scope = factory.Services.NewTestScope();
+        using var user = await scope.CreateUserAsync(givenName: $"Søkbar{tag}");
+        using var admin = await scope.CreateUserAsync();
+        using var org = await scope.CreateOrganizationAsync();
+        using var otherOrg = await scope.CreateOrganizationAsync();
+        await scope.CreateOrganizationMemberAsync(admin.Entity, org.Entity, role: Roles.Admin);
+        using var e1 =
+            await scope.CreateEventAsync(organization: org.Entity, organizationId: org.Entity.OrganizationId);
+        using var e2 = await scope.CreateEventAsync(organization: otherOrg.Entity,
+            organizationId: otherOrg.Entity.OrganizationId);
+        using var r1 = await scope.CreateRegistrationAsync(e1.Entity, user.Entity);
+        using var r2 = await scope.CreateRegistrationAsync(e2.Entity, user.Entity);
+
+        var client = factory.CreateClient().AuthenticatedAs(admin.Entity, Roles.Admin);
+
+        var response = await client.GetAsync($"/v3/registrations?orgId={org.Entity.OrganizationId}&search=søkbar{tag}");
+        var paging = await response.AsTokenAsync();
+        paging.CheckPaging(1, 1, (token, r) => token.CheckRegistration(r), r1.Entity);
+
+        response = await client.GetAsync(
+            $"/v3/registrations?orgId={org.Entity.OrganizationId}&search={r2.Entity.RegistrationId}");
+        var content = await response.CheckOkAndGetContentAsync<PageResponseDto<RegistrationDto>>();
+        Assert.DoesNotContain(content.Data, r => r.RegistrationId == r2.Entity.RegistrationId);
+    }
+
+    [Fact]
+    public async Task Should_Reject_Too_Long_Search()
+    {
+        var client = factory.CreateClient().AuthenticatedAsSystemAdmin();
+        var response = await client.GetAsync($"/v3/registrations?search={new string('a', 101)}");
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]

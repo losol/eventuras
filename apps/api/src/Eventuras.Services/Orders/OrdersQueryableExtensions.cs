@@ -81,6 +81,28 @@ public static class OrdersQueryableExtensions
             query = query.Where(o => o.Status == filter.Status);
         }
 
+        if (filter.Statuses is { Length: > 0 })
+        {
+            query = query.Where(o => filter.Statuses.Contains(o.Status));
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var q = filter.Search.Trim().ToLower();
+            var hasId = int.TryParse(q, out var id);
+
+            // Contains is translated with escaped wildcards, and works on the in-memory provider too.
+            query = query.Where(o =>
+                (hasId && o.OrderId == id) ||
+                (o.CustomerName != null && o.CustomerName.ToLower().Contains(q)) ||
+                (o.CustomerEmail != null && o.CustomerEmail.ToLower().Contains(q)) ||
+                (o.User.GivenName != null && o.User.GivenName.ToLower().Contains(q)) ||
+                (o.User.FamilyName != null && o.User.FamilyName.ToLower().Contains(q)) ||
+                (o.User.GivenName + " " + o.User.FamilyName).ToLower().Contains(q) ||
+                o.User.Email.ToLower().Contains(q) ||
+                (o.Registration.EventInfo.Title != null && o.Registration.EventInfo.Title.ToLower().Contains(q)));
+        }
+
         if (filter.OrganizationId.HasValue)
         {
             query = query.Where(o => o.Registration.EventInfo.OrganizationId == filter.OrganizationId);
@@ -98,8 +120,8 @@ public static class OrdersQueryableExtensions
         {
             case OrderListOrder.Time:
                 query = descending
-                    ? query.OrderByDescending(o => o.OrderTime)
-                    : query.OrderBy(o => o.OrderTime);
+                    ? query.OrderByDescending(o => o.OrderTime).ThenByDescending(o => o.OrderId)
+                    : query.OrderBy(o => o.OrderTime).ThenBy(o => o.OrderId);
                 break;
         }
 

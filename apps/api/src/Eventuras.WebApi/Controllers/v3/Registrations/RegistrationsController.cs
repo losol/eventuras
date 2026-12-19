@@ -72,10 +72,11 @@ public class RegistrationsController : ControllerBase
                 AccessibleOnly = true,
                 EventInfoId = query.EventId,
                 UserId = query.UserId,
-                HavingStatuses = query.Statuses
+                HavingStatuses = query.Statuses,
+                Search = query.Search
             },
             OrderBy = RegistrationListOrder.RegistrationTime,
-            Descending = true
+            Descending = query.Descending
         };
 
         // Check for Excel export based on Accept header
