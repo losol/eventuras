@@ -1,5 +1,25 @@
 # @eventuras/event-sdk
 
+## 3.12.0
+
+### Minor Changes
+
+- 88ea826: Org admins can refresh the payment status of all of an event's invoices at once with `POST /v3/events/{id}/invoices/payment-status/refresh`. Each invoice sent to the accounting system is checked in turn; one that fails is reported with its error and does not stop the rest. The response counts the invoices per state, changed and failed, and lists each invoice's result.
+- 76f4b99: Admins can refresh an invoice's payment status from the accounting system with `POST /v3/invoices/{id}/payment-status/refresh`, which reports NotSent, Unpaid, Paid, Credited, WrittenOff or Reversed (PowerOffice for now) and updates the invoice's paid flag to match, so a credited invoice no longer shows as paid.
+- 7900fd4: Orders now return the price, VAT and names stored on each line, the order's customer snapshot and totals, and the invoice the order is on.
+- bf46632: Organizations can let Eventuras send PowerOffice invoices directly by email or EHF (`POWER_OFFICE_SEND_INVOICES`), and the invoice preview tells whether an invoice is sent directly or created as a draft.
+
+### Patch Changes
+
+- Updated dependencies [ffa4367]
+- Updated dependencies [382ee37]
+- Updated dependencies [88ea826]
+- Updated dependencies [76f4b99]
+- Updated dependencies [7900fd4]
+- Updated dependencies [bf46632]
+- Updated dependencies [06a4950]
+  - @eventuras/api@3.19.0
+
 ## 3.11.1
 
 ### Patch Changes

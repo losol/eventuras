@@ -1,5 +1,25 @@
 # @eventuras/web
 
+## 3.17.0
+
+### Minor Changes
+
+- 52c7e63: Admins can sync payment status for every invoice on an event with the new "Synkroniser fakturaer" button in the event's economy tab. A toast sums up what was found, and a panel lists invoices that could not be checked, with their errors, and those whose status changed.
+- 5597777: Admin order view shows snapshot prices with VAT and totals, payer, invoice status and editable comments, can cancel orders, and opens in a drawer from order lists, the user drawer and registrations.
+- d289813: Admins can check an invoice's payment status in the accounting system from the order view.
+- b899cee: Show admins when invoicing sends the invoice straight to the customer, confirm bulk sends with count and total, and report the send outcome.
+
+### Patch Changes
+
+- b924cf4: Sending an invoice to the accounting system now shows a spinner on the button and blocks a second click until the answer comes back, so a slow PowerOffice can no longer lead to a double invoice. The invoicing wizard and the order invoice drawer also show a spinner while they load orders and look up the customer.
+- fedcc52: The invoicing wizard offers to verify draft orders first, and an order marked invoiced without a linked invoice no longer reads as not invoiced.
+- 311ba1f: The organization settings list is compact: short labels with the description behind an info button, and switches for on/off settings.
+- Updated dependencies [88ea826]
+- Updated dependencies [76f4b99]
+- Updated dependencies [7900fd4]
+- Updated dependencies [bf46632]
+  - @eventuras/event-sdk@3.12.0
+
 ## 3.16.1
 
 ### Patch Changes
