@@ -121,6 +121,30 @@
         "queued": "Fakturaen står i kø for sending",
         "sendFailed": "Fakturaen ble ikke sendt"
       }
+    },
+    "invoiceSync": {
+      "button": "Synkroniser fakturaer",
+      "failed": "Kunne ikke synkronisere fakturaene. Prøv igjen.",
+      "checked": "{count, plural, =0 {Ingen fakturaer å sjekke} one {# faktura sjekket} other {# fakturaer sjekket}}",
+      "counts": {
+        "paid": "{count, plural, other {# betalt}}",
+        "unpaid": "{count, plural, other {# ubetalt}}",
+        "credited": "{count, plural, other {# kreditert}}",
+        "writtenOff": "{count, plural, other {# avskrevet}}",
+        "reversed": "{count, plural, other {# reversert}}",
+        "notSent": "{count, plural, other {# ikke sendt}}",
+        "unknown": "{count, plural, other {# ukjent}}",
+        "failed": "{count, plural, other {# feilet}}"
+      },
+      "checkedAt": "Sjekket {time}",
+      "failedCaption": "Kunne ikke sjekkes",
+      "changedCaption": "Endret status",
+      "invoice": "Faktura",
+      "status": "Status",
+      "error": "Feil",
+      "unknownError": "Ukjent feil",
+      "invoiceNo": "Fakturanr. {no}",
+      "invoiceId": "Faktura #{id}"
     }
   },
   "editEvent": {
