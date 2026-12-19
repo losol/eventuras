@@ -125,9 +125,7 @@ function InvoiceApprovalCard({
         </Stack>
       </Card.Body>
       <Card.Footer>
-        <div role="status" className="min-w-0">
-          {result && <ApprovalResult result={result} />}
-        </div>
+        <output className="min-w-0">{result && <ApprovalResult result={result} />}</output>
         {!handled && (
           <Button variant="primary" loading={sending} disabled={!canSendNow} onClick={onSend}>
             {channel ? t('approve.send') : t('createDraft')}

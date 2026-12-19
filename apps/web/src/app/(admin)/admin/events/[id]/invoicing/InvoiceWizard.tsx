@@ -416,7 +416,13 @@ type OrderChecklistProps = {
 };
 
 /** Orders with a checkbox each, and one to pick them all. */
-function OrderChecklist({ idPrefix, intro, orders, selected, onChange }: OrderChecklistProps) {
+function OrderChecklist({
+  idPrefix,
+  intro,
+  orders,
+  selected,
+  onChange,
+}: Readonly<OrderChecklistProps>) {
   const t = useTranslations('admin.economy.invoicing');
   const toggle = (orderId: number, checked: boolean) => {
     const nextSelected = new Set(selected);
@@ -460,7 +466,7 @@ type InvoicingResultProps = {
 };
 
 /** What happened: counts, and the invoices left unsent because nobody approved them. */
-function InvoicingResult({ outcomes, direct, notApproved }: InvoicingResultProps) {
+function InvoicingResult({ outcomes, direct, notApproved }: Readonly<InvoicingResultProps>) {
   const t = useTranslations('admin.economy.invoicing');
   const count = (outcome: Outcome) => Object.values(outcomes).filter(o => o === outcome).length;
 
