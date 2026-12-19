@@ -48,21 +48,6 @@
     "success": "Arrangement opprettet!"
   },
   "economy": {
-    "labels": {
-      "cancelledRegistrationWarning": "Registrering avbestilt - ikke fakturer",
-      "noOrders": "Ingen ordre for dette arrangementet",
-      "orderDetails": "Ordredetaljer",
-      "participant": "Deltaker"
-    },
-    "statistics": {
-      "cancelledOrders": "Kansellert",
-      "draftOrders": "Utkast",
-      "invoicedOrders": "Fakturert",
-      "refundedOrders": "Tilbakebetalt",
-      "totalOrders": "Totale ordre",
-      "totalRevenue": "Total inntekt",
-      "verifiedOrders": "Verifisert"
-    },
     "invoicing": {
       "open": "Fakturer",
       "title": "Fakturering",
@@ -145,6 +130,72 @@
       "unknownError": "Ukjent feil",
       "invoiceNo": "Fakturanr. {no}",
       "invoiceId": "Faktura #{id}"
+    },
+    "summary": {
+      "label": "Oppsummering av ordre",
+      "orders": "{count, plural, one {# ordre} other {# ordre}}",
+      "revenue": "{amount} inkl. mva",
+      "draft": "{count, plural, one {# kladd} other {# kladder}}",
+      "ready": "{count, plural, one {# klar til fakturering} other {# klare til fakturering}}",
+      "unpaid": "{count, plural, other {# fakturert, ubetalt}}",
+      "paid": "{count, plural, other {# betalt}}",
+      "cancelled": "{count, plural, other {# avbestilt}}"
+    },
+    "filters": {
+      "label": "Vis ordre",
+      "all": "Alle",
+      "ready": "Klare til fakturering",
+      "unpaid": "Fakturert, ubetalt",
+      "paid": "Betalt",
+      "draft": "Kladd",
+      "cancelled": "Avbestilt"
+    },
+    "empty": {
+      "all": "Ingen ordre for dette arrangementet.",
+      "ready": "Ingen ordre er klare til fakturering.",
+      "unpaid": "Ingen ubetalte fakturaer.",
+      "paid": "Ingen betalte fakturaer ennå.",
+      "draft": "Ingen kladder. Alle ordre er verifisert.",
+      "cancelled": "Ingen avbestilte ordre."
+    },
+    "columns": {
+      "participant": "Deltaker",
+      "payer": "Betaler",
+      "payment": "Betaling",
+      "amount": "Beløp inkl. mva",
+      "order": "Ordre",
+      "invoice": "Faktura",
+      "actions": "Handlinger"
+    },
+    "payer": {
+      "private": "Privat",
+      "orgNumber": "Org.nr. {number}",
+      "missing": "Mangler"
+    },
+    "paymentChannels": {
+      "email": "E-post",
+      "ehf": "EHF",
+      "card": "Kort",
+      "vipps": "Vipps"
+    },
+    "problems": {
+      "noPayer": "Mangler betaler",
+      "ehfWithoutOrgNumber": "EHF uten org.nr.",
+      "registrationCancelled": "Registreringen er avbestilt. Ikke fakturer.",
+      "draft": "Ikke verifisert"
+    },
+    "invoice": {
+      "number": "Faktura {id}",
+      "none": "Ikke fakturert"
+    },
+    "verify": {
+      "button": "Verifiser",
+      "label": "Verifiser ordre {id}",
+      "all": "Verifiser alle kladder ({count})",
+      "blockedHint": "Rett betaleren på registreringen",
+      "done": "{count, plural, one {# ordre verifisert} other {# ordre verifisert}}",
+      "failed": "{count, plural, one {# ordre} other {# ordre}} kunne ikke verifiseres. Prøv igjen.",
+      "blocked": "{count, plural, one {# kladd må} other {# kladder må}} rettes før de kan verifiseres."
     }
   },
   "editEvent": {

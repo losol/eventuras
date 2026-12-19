@@ -14,6 +14,7 @@ import {
   getV3Notifications,
   getV3Registrations,
   NotificationDto,
+  type RegistrationDto,
 } from '@/lib/eventuras-sdk';
 import { getOrganizationId } from '@/utils/organization';
 import { activeRegistrations } from '@/utils/registration-helpers';
@@ -31,6 +32,55 @@ type EventInfoProps = {
   }>;
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
+
+// The API's largest page; most events fit in one.
+const REGISTRATION_PAGE_SIZE = 250;
+
+const registrationQuery = (eventId: number, page: number) => ({
+  query: {
+    EventId: eventId,
+    IncludeUserInfo: true,
+    IncludeProducts: true,
+    IncludeOrders: true,
+    Page: page,
+    Count: REGISTRATION_PAGE_SIZE,
+  },
+});
+
+/** Registrations on the pages after the first, fetched in parallel. */
+async function fetchRemainingRegistrations(
+  eventId: number,
+  pages: number
+): Promise<RegistrationDto[]> {
+  const rest = await Promise.all(
+    Array.from({ length: pages - 1 }, (_, i) =>
+      getV3Registrations(registrationQuery(eventId, i + 2))
+    )
+  );
+  return rest.flatMap((res, i) => {
+    if (res.error)
+      logger.warn({ eventId, page: i + 2, error: res.error }, 'Failed to load registrations page');
+    return res.data?.data ?? [];
+  });
+}
+
+function logLoadErrors(eventId: number, errors: Record<string, unknown>) {
+  for (const [what, error] of Object.entries(errors)) {
+    if (error) logger.warn({ eventId, error }, `Failed to load ${what}`);
+  }
+}
+
+// The first page is fetched with the rest of the page data; any further pages follow here.
+async function withRemainingRegistrations(
+  eventId: number,
+  firstPage: { data?: RegistrationDto[] | null; pages?: number } | undefined
+): Promise<RegistrationDto[] | undefined> {
+  if (!firstPage?.data) return undefined;
+  const pages = firstPage.pages ?? 1;
+  return pages > 1
+    ? [...firstPage.data, ...(await fetchRemainingRegistrations(eventId, pages))]
+    : firstPage.data;
+}
 
 type NotificationListResponse = {
   total: number;
@@ -50,14 +100,7 @@ export default async function EventAdminPage({ params, searchParams }: Readonly<
   const [eventinfoRes, registrationsRes, eventProductsRes, statisticsRes, notificationsRes] =
     await Promise.all([
       getV3EventsById({ path: { id } }),
-      getV3Registrations({
-        query: {
-          EventId: id,
-          IncludeUserInfo: true,
-          IncludeProducts: true,
-          IncludeOrders: true,
-        },
-      }),
+      getV3Registrations(registrationQuery(id, 1)),
       getV3EventsByEventIdProducts({ path: { eventId: id } }),
       getV3EventsByEventIdStatistics({ path: { eventId: id } }),
       getV3Notifications({
@@ -74,42 +117,12 @@ export default async function EventAdminPage({ params, searchParams }: Readonly<
     logger.error({ eventId: id, error: eventinfoRes?.error }, `Event ${id} not found`);
     notFound();
   }
-  if (registrationsRes?.error) {
-    logger.warn(
-      {
-        eventId: id,
-        error: registrationsRes.error,
-      },
-      'Failed to load registrations'
-    );
-  }
-  if (eventProductsRes?.error) {
-    logger.warn(
-      {
-        eventId: id,
-        error: eventProductsRes.error,
-      },
-      'Failed to load event products'
-    );
-  }
-  if (statisticsRes?.error) {
-    logger.warn(
-      {
-        eventId: id,
-        error: statisticsRes.error,
-      },
-      'Failed to load statistics'
-    );
-  }
-  if (notificationsRes?.error) {
-    logger.warn(
-      {
-        eventId: id,
-        error: notificationsRes.error,
-      },
-      'Failed to load notifications'
-    );
-  }
+  logLoadErrors(id, {
+    registrations: registrationsRes?.error,
+    'event products': eventProductsRes?.error,
+    statistics: statisticsRes?.error,
+    notifications: notificationsRes?.error,
+  });
 
   // The overview shows the newest activity; the drawer loads the full log on demand.
   const activityRes = eventinfo.uuid ? await fetchEventActivity(eventinfo.uuid, 4) : undefined;
@@ -132,9 +145,9 @@ export default async function EventAdminPage({ params, searchParams }: Readonly<
     !eventProductsRes ||
     !statisticsRes
   );
-  const registrations = registrationsRes?.data?.data;
-  // From the statistics, not `registrations.length` — that is one page of at most
-  // 100, and counts cancellations and the waiting list too. Undefined when the
+  const registrations = await withRemainingRegistrations(id, registrationsRes?.data);
+  // From the statistics, not `registrations.length`, which counts cancellations
+  // and the waiting list too. Undefined when the
   // statistics failed to load, so the sidebar omits the count rather than showing 0.
   const participantCount = statisticsRes?.data
     ? activeRegistrations(statisticsRes.data)

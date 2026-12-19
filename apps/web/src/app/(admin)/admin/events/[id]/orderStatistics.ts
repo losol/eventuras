@@ -1,22 +1,25 @@
 import type { OrderDto, RegistrationDto } from '@/lib/eventuras-sdk';
+import { orderTotals } from '@/lib/order-rules';
 
 export type OrderStatistics = {
   totalOrders: number;
+  /** Excluding VAT. */
   totalRevenue: number;
+  totalRevenueIncVat: number;
   draftOrders: number;
   verifiedOrders: number;
   invoicedOrders: number;
+  /** Invoiced orders whose invoice is marked paid. */
+  paidOrders: number;
+  /** Invoiced orders without a paid invoice. */
+  unpaidOrders: number;
   cancelledOrders: number;
   refundedOrders: number;
 };
 
+/** The order's total excluding VAT, at the prices on its lines. */
 export function orderTotal(order: OrderDto): number {
-  return (
-    order.items?.reduce(
-      (sum, item) => sum + (item.quantity ?? 0) * (item.product?.price ?? 0),
-      0
-    ) ?? 0
-  );
+  return orderTotals(order).exVat;
 }
 
 /** Cancelled and refunded orders carry no revenue. */
@@ -40,9 +43,12 @@ export function computeOrderStatistics(registrations: RegistrationDto[]): OrderS
   const stats: OrderStatistics = {
     totalOrders: 0,
     totalRevenue: 0,
+    totalRevenueIncVat: 0,
     draftOrders: 0,
     verifiedOrders: 0,
     invoicedOrders: 0,
+    paidOrders: 0,
+    unpaidOrders: 0,
     cancelledOrders: 0,
     refundedOrders: 0,
   };
@@ -53,7 +59,9 @@ export function computeOrderStatistics(registrations: RegistrationDto[]): OrderS
     for (const order of registration.orders ?? []) {
       stats.totalOrders++;
       if (!isRegistrationCancelled && countsAsRevenue(order)) {
-        stats.totalRevenue += orderTotal(order);
+        const totals = orderTotals(order);
+        stats.totalRevenue += totals.exVat;
+        stats.totalRevenueIncVat += totals.incVat;
       }
 
       switch (order.status) {
@@ -65,6 +73,8 @@ export function computeOrderStatistics(registrations: RegistrationDto[]): OrderS
           break;
         case 'Invoiced':
           stats.invoicedOrders++;
+          if (order.invoice?.paid) stats.paidOrders++;
+          else stats.unpaidOrders++;
           break;
         case 'Cancelled':
           stats.cancelledOrders++;

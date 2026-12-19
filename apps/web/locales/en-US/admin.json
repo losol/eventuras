@@ -48,21 +48,6 @@
     "success": "Event created successfully!"
   },
   "economy": {
-    "labels": {
-      "cancelledRegistrationWarning": "Registration cancelled - do not invoice",
-      "noOrders": "No orders for this event",
-      "orderDetails": "Order Details",
-      "participant": "Participant"
-    },
-    "statistics": {
-      "cancelledOrders": "Cancelled",
-      "draftOrders": "Draft",
-      "invoicedOrders": "Invoiced",
-      "refundedOrders": "Refunded",
-      "totalOrders": "Total Orders",
-      "totalRevenue": "Total Revenue",
-      "verifiedOrders": "Verified"
-    },
     "invoicing": {
       "open": "Invoice",
       "title": "Invoicing",
@@ -145,6 +130,72 @@
       "unknownError": "Unknown error",
       "invoiceNo": "Invoice no. {no}",
       "invoiceId": "Invoice #{id}"
+    },
+    "summary": {
+      "label": "Order summary",
+      "orders": "{count, plural, one {# order} other {# orders}}",
+      "revenue": "{amount} incl. VAT",
+      "draft": "{count, plural, one {# draft} other {# drafts}}",
+      "ready": "{count, plural, other {# ready to invoice}}",
+      "unpaid": "{count, plural, other {# invoiced, unpaid}}",
+      "paid": "{count, plural, other {# paid}}",
+      "cancelled": "{count, plural, other {# cancelled}}"
+    },
+    "filters": {
+      "label": "Show orders",
+      "all": "All",
+      "ready": "Ready to invoice",
+      "unpaid": "Invoiced, unpaid",
+      "paid": "Paid",
+      "draft": "Draft",
+      "cancelled": "Cancelled"
+    },
+    "empty": {
+      "all": "No orders for this event.",
+      "ready": "No orders are ready to invoice.",
+      "unpaid": "No unpaid invoices.",
+      "paid": "No paid invoices yet.",
+      "draft": "No drafts. Every order is verified.",
+      "cancelled": "No cancelled orders."
+    },
+    "columns": {
+      "participant": "Participant",
+      "payer": "Payer",
+      "payment": "Payment",
+      "amount": "Amount incl. VAT",
+      "order": "Order",
+      "invoice": "Invoice",
+      "actions": "Actions"
+    },
+    "payer": {
+      "private": "Private",
+      "orgNumber": "Org. no. {number}",
+      "missing": "Missing"
+    },
+    "paymentChannels": {
+      "email": "Email",
+      "ehf": "EHF",
+      "card": "Card",
+      "vipps": "Vipps"
+    },
+    "problems": {
+      "noPayer": "No payer",
+      "ehfWithoutOrgNumber": "EHF without org. no.",
+      "registrationCancelled": "Registration cancelled. Do not invoice.",
+      "draft": "Not verified"
+    },
+    "invoice": {
+      "number": "Invoice {id}",
+      "none": "Not invoiced"
+    },
+    "verify": {
+      "button": "Verify",
+      "label": "Verify order {id}",
+      "all": "Verify all drafts ({count})",
+      "blockedHint": "Fix the payer on the registration",
+      "done": "{count, plural, one {# order verified} other {# orders verified}}",
+      "failed": "{count, plural, one {# order} other {# orders}} could not be verified. Please try again.",
+      "blocked": "{count, plural, one {# draft needs} other {# drafts need}} fixing before they can be verified."
     }
   },
   "editEvent": {
