@@ -296,6 +296,40 @@
     "sendCertificates": "Send certificates",
     "users": "Users"
   },
+  "listFilters": {
+    "clear": "Clear",
+    "clearEvent": "Clear event filter",
+    "clearSearch": "Clear search",
+    "empty": {
+      "noOrders": "No orders yet",
+      "noRegistrations": "No registrations yet",
+      "orders": "No orders match the filter",
+      "registrations": "No registrations match the filter"
+    },
+    "eventLabel": "Event",
+    "eventPlaceholder": "Search for an event",
+    "orderStatus": {
+      "all": "All",
+      "draft": "Draft",
+      "verified": "Verified",
+      "invoiced": "Invoiced",
+      "cancelled": "Cancelled",
+      "refunded": "Refunded"
+    },
+    "registrationStatus": {
+      "all": "All",
+      "draft": "Draft",
+      "verified": "Verified",
+      "waitingList": "Waiting list",
+      "attended": "Attended",
+      "notAttended": "No show",
+      "cancelled": "Cancelled"
+    },
+    "reset": "Reset filters",
+    "searchLabel": "Search {list}",
+    "searchPlaceholder": "Name, email, event or no.",
+    "statusLabel": "Filter {list} by status"
+  },
   "nav": {
     "ariaLabel": "Admin navigation",
     "closeEvent": "Close event",

@@ -1,15 +1,19 @@
 'use client';
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { createColumnHelper, DataTable } from '@eventuras/datatable';
+import { Badge } from '@eventuras/ratio-ui/core/Badge';
 import { Button } from '@eventuras/ratio-ui/core/Button';
 import { Pagination } from '@eventuras/ratio-ui/core/Pagination';
+import { Link } from '@eventuras/ratio-ui-next/Link';
 
 import { UserName } from '@/components/admin/user';
-import { RegistrationDto } from '@/lib/eventuras-sdk';
+import type { RegistrationDto } from '@/lib/eventuras-sdk';
+import { registrationBadgeStatus } from '@/utils/registration-helpers';
 
+import { formatRegistrationTime } from './Registration';
 import RegistrationDrawer from './RegistrationDrawer';
 const columnHelper = createColumnHelper<RegistrationDto>();
 // Module-level, so the table doesn't remount the cell on every render.
@@ -27,6 +31,7 @@ export default function RegistrationsTable({
   totalPages,
 }: Readonly<RegistrationsTableProps>) {
   const t = useTranslations();
+  const locale = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [selectedRegistrationId, setSelectedRegistrationId] = useState<number | null>(null);
@@ -50,8 +55,30 @@ export default function RegistrationsTable({
       cell: UserCell,
     }),
     columnHelper.accessor('event.title', {
-      header: t('common.orders.labels.time').toString(),
-      cell: info => info.getValue(),
+      header: t('common.registrations.labels.eventTitle').toString(),
+      cell: info => {
+        const event = info.row.original.event;
+        return event?.id ? (
+          <Link href={`/admin/events/${event.id}`}>{info.getValue()}</Link>
+        ) : (
+          info.getValue()
+        );
+      },
+    }),
+    columnHelper.accessor('registrationTime', {
+      header: t('common.registrations.labels.registeredAt').toString(),
+      cell: info => formatRegistrationTime(info.getValue(), locale),
+    }),
+    columnHelper.accessor('status', {
+      header: t('common.registrations.labels.status').toString(),
+      cell: info => {
+        const status = info.getValue();
+        return status ? (
+          <Badge variant="soft" status={registrationBadgeStatus(status)}>
+            {t(`common.registrations.labels.${status.charAt(0).toLowerCase()}${status.slice(1)}`)}
+          </Badge>
+        ) : null;
+      },
     }),
     columnHelper.display({
       id: 'actions',

@@ -59,6 +59,8 @@ async function getEventOrders(
           IncludeUser: true,
           Page: page,
           Count: PAGE_SIZE,
+          // Keep the wizard's oldest-first order; the API now defaults to newest first.
+          Descending: false,
         },
       });
 
