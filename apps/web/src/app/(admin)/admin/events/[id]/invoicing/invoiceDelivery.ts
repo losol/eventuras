@@ -1,4 +1,4 @@
-import type { InvoicePreviewDto, OrderDto } from '@/lib/eventuras-sdk';
+import type { InvoicePreviewDto } from '@/lib/eventuras-sdk';
 
 export type DeliveryChannel = 'email' | 'ehf' | 'other';
 
@@ -12,17 +12,12 @@ export const directDelivery = (
   return 'other';
 };
 
-/** Orders invoiced straight to the customer, and their total; total is null when one lacks it. */
-export const directSummary = (
-  orders: Pick<OrderDto, 'orderId' | 'totalIncVat'>[],
-  previews: Record<number, Pick<InvoicePreviewDto, 'sendsDirectly' | 'delivery'>>
-) => {
-  const direct = orders.filter(o => directDelivery(previews[o.orderId!]) !== null);
-  const total = direct.every(o => typeof o.totalIncVat === 'number')
-    ? direct.reduce((sum, o) => sum + (o.totalIncVat ?? 0), 0)
-    : null;
-  return { count: direct.length, total };
-};
+export type InvoicingMode = 'approve' | 'draft';
 
-/** Sending to customers can't be undone, so it needs a confirmation first. */
-export const needsConfirmation = (summary: { count: number }) => summary.count > 0;
+/**
+ * From the previews, never from UI state: when invoices go straight to the customer, each one is
+ * approved and sent on its own; otherwise they become drafts to approve in the accounting system.
+ */
+export const invoicingMode = (
+  previews: Pick<InvoicePreviewDto, 'sendsDirectly' | 'delivery'>[]
+): InvoicingMode => (previews.some(p => directDelivery(p) !== null) ? 'approve' : 'draft');
