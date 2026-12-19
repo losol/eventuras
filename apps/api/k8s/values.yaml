@@ -29,6 +29,23 @@ resources:
 database:
   maxPoolSize: ""
 
+# Database migrations as an Argo CD PreSync Job, with this release's image.
+# Needs an image that has /app/migrations. Uses ConnectionStrings__DefaultConnection
+# from <chart>-secrets, so that role needs DDL rights.
+#   apply: apply pending migrations, then roll the Deployment
+#   check: change nothing; fail the sync if migrations are pending (apply by hand)
+migrations:
+  enabled: false
+  mode: apply
+  activeDeadlineSeconds: 600
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "512Mi"
+      cpu: "1000m"
+
 # Health check configuration
 healthCheck:
   path: /health

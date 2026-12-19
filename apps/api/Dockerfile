@@ -59,6 +59,13 @@ RUN dotnet publish -c Release -o /app/out \
   -p:InformationalVersion=${BUILD_VERSION}+${BUILD_SHA} \
   -p:IncludeSourceRevisionInInformationalVersion=false
 
+# Migration runner, for the chart's pre-sync Job. Own folder: its deps differ from the API's.
+WORKDIR /app/src/Eventuras.MigrationService
+RUN dotnet publish -c Release -o /app/migrations \
+  -p:Version=${BUILD_VERSION} \
+  -p:InformationalVersion=${BUILD_VERSION}+${BUILD_SHA} \
+  -p:IncludeSourceRevisionInInformationalVersion=false
+
 #
 # Stage 1
 # Copy the built files over
@@ -73,5 +80,6 @@ ENV BUILD_SHA=${BUILD_SHA}
 # Copy files over from the build stage
 WORKDIR /app
 COPY --from=build /app/out .
+COPY --from=build /app/migrations ./migrations
 
 ENTRYPOINT ["dotnet", "Eventuras.WebApi.dll"]
