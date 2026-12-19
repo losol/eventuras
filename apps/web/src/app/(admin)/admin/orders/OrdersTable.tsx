@@ -5,11 +5,13 @@ import { useTranslations } from 'next-intl';
 
 import { formatDateSpan } from '@eventuras/core/datetime';
 import { createColumnHelper, DataTable } from '@eventuras/datatable';
+import { Badge } from '@eventuras/ratio-ui/core/Badge';
 import { Button } from '@eventuras/ratio-ui/core/Button';
 import { Pagination } from '@eventuras/ratio-ui/core/Pagination';
 
 import { UserName } from '@/components/admin/user';
 import type { OrderDto } from '@/lib/eventuras-sdk';
+import { orderBadgeStatus, orderStatusLabelKey } from '@/lib/order-rules';
 
 import { OrderButton, OrderDrawer } from './OrderDrawer';
 const columnHelper = createColumnHelper<OrderDto>();
@@ -48,6 +50,15 @@ const buildColumns = (t: Translate, onOpen: (id: number) => void) => [
     cell: info => formatDateSpan(info.row.original.time!.toString(), null, { showTime: true }),
   }),
   columnHelper.accessor('status', {
+    header: t('common.registrations.labels.status').toString(),
+    cell: info => (
+      <Badge variant="soft" status={orderBadgeStatus(info.getValue())}>
+        {t(orderStatusLabelKey(info.getValue()))}
+      </Badge>
+    ),
+  }),
+  columnHelper.display({
+    id: 'actions',
     header: t('admin.eventColumns.actions').toString(),
     cell: info => <ViewButton order={info.row.original} onOpen={onOpen} />,
   }),

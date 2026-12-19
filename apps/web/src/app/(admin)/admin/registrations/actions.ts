@@ -11,6 +11,7 @@ import { client } from '@/lib/eventuras-client';
 import {
   getV3Registrations,
   getV3RegistrationsById,
+  type GetV3RegistrationsData,
   PageResponseDtoOfRegistrationDto,
   patchV3RegistrationsById,
   postV3RegistrationsByIdCertificateSend,
@@ -31,7 +32,17 @@ export default async function revalidateRegistrationCache() {
   revalidatePath('/admin/registrations');
 }
 
-export async function getRegistrations(page: number = 1, pageSize: number = 50) {
+/** Filter and sort part of the list query; see `toListQuery`. */
+export type RegistrationListQuery = Pick<
+  NonNullable<GetV3RegistrationsData['query']>,
+  'Statuses' | 'Search' | 'EventId' | 'Descending'
+>;
+
+export async function getRegistrations(
+  page: number = 1,
+  pageSize: number = 50,
+  filters?: RegistrationListQuery
+) {
   let organizationId: number | undefined;
 
   try {
@@ -47,7 +58,7 @@ export async function getRegistrations(page: number = 1, pageSize: number = 50) 
         IncludeEventInfo: true,
         Page: page,
         Count: pageSize,
-        Ordering: ['registrationId:desc'],
+        ...filters,
       },
     });
 
@@ -58,6 +69,7 @@ export async function getRegistrations(page: number = 1, pageSize: number = 50) 
           organizationId,
           page,
           pageSize,
+          filters,
         },
         'Failed to fetch registrations'
       );

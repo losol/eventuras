@@ -3,7 +3,7 @@
 import { Lookup } from '@eventuras/ratio-ui/core/Lookup';
 
 import { fetchEventsForLookup } from '@/app/(admin)/admin/actions/events';
-import { EventDto } from '@/lib/eventuras-sdk';
+import type { EventDto } from '@/lib/eventuras-sdk';
 
 let cachedEvents: EventDto[] | null = null;
 
@@ -13,6 +13,8 @@ export type EventLookupConstraints = {
 
 export type EventLookupProps = {
   id?: string;
+  label?: string;
+  placeholder?: string;
   eventLookupConstraints?: EventLookupConstraints;
   onEventSelected?: (event: EventDto) => Promise<void> | void;
 };
@@ -31,8 +33,8 @@ async function loadEvents(query: string): Promise<EventDto[]> {
 
 const EventLookup = (props: EventLookupProps) => (
   <Lookup<EventDto>
-    label="Event"
-    placeholder="Event name"
+    label={props.label ?? 'Event'}
+    placeholder={props.placeholder ?? 'Event name'}
     minChars={1}
     inputId={props.id}
     load={loadEvents}

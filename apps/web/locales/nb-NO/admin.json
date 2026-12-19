@@ -296,6 +296,40 @@
     "sendCertificates": "Send kursbevis",
     "users": "Brukere"
   },
+  "listFilters": {
+    "clear": "Fjern",
+    "clearEvent": "Fjern arrangementsfilter",
+    "clearSearch": "Tøm søk",
+    "empty": {
+      "noOrders": "Ingen ordre ennå",
+      "noRegistrations": "Ingen registreringer ennå",
+      "orders": "Ingen ordre matcher filteret",
+      "registrations": "Ingen registreringer matcher filteret"
+    },
+    "eventLabel": "Arrangement",
+    "eventPlaceholder": "Søk etter arrangement",
+    "orderStatus": {
+      "all": "Alle",
+      "draft": "Kladd",
+      "verified": "Bekreftet",
+      "invoiced": "Fakturert",
+      "cancelled": "Avbestilt",
+      "refunded": "Kreditert"
+    },
+    "registrationStatus": {
+      "all": "Alle",
+      "draft": "Kladd",
+      "verified": "Bekreftet",
+      "waitingList": "Venteliste",
+      "attended": "Deltatt",
+      "notAttended": "Ikke møtt",
+      "cancelled": "Avbestilt"
+    },
+    "reset": "Nullstill filter",
+    "searchLabel": "Søk i {list}",
+    "searchPlaceholder": "Navn, e-post, arrangement eller nr.",
+    "statusLabel": "Filtrer {list} etter status"
+  },
   "nav": {
     "ariaLabel": "Admin-navigasjon",
     "closeEvent": "Lukk arrangementet",

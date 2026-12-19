@@ -8,7 +8,7 @@ import {
 import { Logger } from '@eventuras/logger';
 
 import type { EventDto } from '@/lib/eventuras-sdk';
-import { getV3Events } from '@/lib/eventuras-sdk';
+import { getV3Events, getV3EventsById } from '@/lib/eventuras-sdk';
 import { getOrganizationId } from '@/utils/organization';
 
 const logger = Logger.create({
@@ -62,5 +62,23 @@ export async function fetchEventsForLookup(
   } catch (error) {
     logger.error({ error, organizationId: orgId }, 'Unexpected error fetching events');
     return actionError('An unexpected error occurred');
+  }
+}
+
+/** Title of the event a list is filtered by; null when it can't be loaded. */
+export async function fetchEventTitle(eventId: number): Promise<string | null> {
+  try {
+    const response = await getV3EventsById({
+      path: { id: eventId },
+      headers: { 'Eventuras-Org-Id': getOrganizationId() },
+    });
+    if (!response.data) {
+      logger.warn({ eventId, error: response.error }, 'Failed to load event for list filter');
+      return null;
+    }
+    return response.data.title ?? null;
+  } catch (error) {
+    logger.error({ error, eventId }, 'Unexpected error loading event for list filter');
+    return null;
   }
 }

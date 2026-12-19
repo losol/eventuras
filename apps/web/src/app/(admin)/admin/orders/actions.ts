@@ -13,6 +13,7 @@ import {
   deleteV3OrdersById,
   getV3Orders,
   getV3OrdersById,
+  type GetV3OrdersData,
   InvoiceFeedbackDto,
   InvoicePaymentStatusDto,
   InvoiceRequestDto,
@@ -29,13 +30,19 @@ const logger = Logger.create({
   context: { module: 'actions' },
 });
 
+/** Filter and sort part of the list query; see `toListQuery`. */
+export type OrderListQuery = Pick<
+  NonNullable<GetV3OrdersData['query']>,
+  'Statuses' | 'Search' | 'EventId' | 'Descending'
+>;
+
 export interface GetOrdersResult {
   data: OrderDto[];
   pages: number;
   count: number;
 }
 
-export async function getOrders(page: number = 1, pageSize: number = 50) {
+export async function getOrders(page: number = 1, pageSize: number = 50, filters?: OrderListQuery) {
   let organizationId: number | undefined;
 
   try {
@@ -52,7 +59,7 @@ export async function getOrders(page: number = 1, pageSize: number = 50) {
         IncludeRegistration: true,
         Page: page,
         Count: pageSize,
-        Ordering: ['time:desc'],
+        ...filters,
       },
     });
 
@@ -63,6 +70,7 @@ export async function getOrders(page: number = 1, pageSize: number = 50) {
           organizationId,
           page,
           pageSize,
+          filters,
         },
         'Failed to fetch orders'
       );
