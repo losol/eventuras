@@ -105,8 +105,7 @@ internal class InvoicingService : IInvoicingService
             AddCustomerSyncEvents(order, customerSync, organizationUuid, actorUserUuid);
             foreach (var item in feedback)
             {
-                _businessEventService.AddEvent(BusinessEventSubjects.ForOrder(order.Uuid), EventType(item),
-                    item.Message, organizationUuid: organizationUuid, actorUserUuid: actorUserUuid);
+                AddFeedbackEvent(order, item, organizationUuid, actorUserUuid);
             }
 
             _db.Orders.Update(order);
@@ -115,6 +114,18 @@ internal class InvoicingService : IInvoicingService
         _db.Invoices.Add(invoice);
         await _db.SaveChangesAsync();
         return new InvoiceCreated(invoice, feedback);
+    }
+
+    // The detail stays in the system log; warnings carry the correlation id to find it there.
+    private void AddFeedbackEvent(Order order, InvoiceFeedback item, Guid? organizationUuid, Guid? actorUserUuid)
+    {
+        var correlationId = item.Severity == InvoiceFeedbackSeverity.Warning
+            ? _httpContextAccessor.HttpContext?.TraceIdentifier
+            : null;
+        var message = correlationId == null ? item.Message : $"{item.Message} Reference: {correlationId}";
+        _businessEventService.AddEvent(BusinessEventSubjects.ForOrder(order.Uuid), EventType(item), message,
+            organizationUuid: organizationUuid, actorUserUuid: actorUserUuid,
+            metadata: correlationId == null ? null : new { correlationId });
     }
 
     private static string EventType(InvoiceFeedback item) =>
