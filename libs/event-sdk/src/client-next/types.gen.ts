@@ -347,6 +347,14 @@ export type EventStatisticsDto = {
 
 export type Instant = string;
 
+export const InvoiceDelivery = {
+    EMAIL: 'Email',
+    EHF: 'Ehf',
+    OTHER: 'Other'
+} as const;
+
+export type InvoiceDelivery = typeof InvoiceDelivery[keyof typeof InvoiceDelivery];
+
 export type InvoiceDto = {
     invoiceId?: number;
     externalInvoiceId?: string;
@@ -424,6 +432,14 @@ export type InvoicePreviewDto = {
      * Fields where the accounting system differs from the payer.
      */
     fields?: Array<CustomerFieldDifferenceDto>;
+    /**
+     * True when invoicing sends the invoice to the customer; false when it creates a draft to approve.
+     */
+    sendsDirectly?: boolean;
+    /**
+     * How the invoice is sent to the customer, Email or Ehf; null when it becomes a draft.
+     */
+    delivery?: null | InvoiceDelivery;
 };
 
 export type InvoiceRequestDto = {

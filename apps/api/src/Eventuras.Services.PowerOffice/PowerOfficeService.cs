@@ -21,6 +21,15 @@ public class PowerOfficeService : IInvoicingProvider
     private readonly IOrganizationSettingsAccessorService _organizationSettingsAccessorService;
     private readonly PowerOfficeTokenCache _tokens;
 
+    // When to read the sent state after a send request; PowerOffice settles it in a few seconds.
+    internal static readonly TimeSpan[] SentStateChecks =
+    [
+        TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1),
+        TimeSpan.FromSeconds(1)
+    ];
+
+    internal Func<TimeSpan, Task> Delay { get; set; } = Task.Delay;
+
     public PowerOfficeService(
         ILogger<PowerOfficeService> logger,
         IOrganizationSettingsAccessorService organizationSettingsAccessorService,
@@ -83,8 +92,113 @@ public class PowerOfficeService : IInvoicingProvider
         _logger.LogInformation("PowerOffice sales order {SalesOrderNo} created as draft", salesOrder.SalesOrderNo);
 
         await AddChangeNoteAsync(client, salesOrder.Id!.Value, info, sync, result);
+
+        if (await SendInvoicesEnabledAsync())
+        {
+            var delivery = store.EhfRejected ? InvoiceDelivery.Email : DeliveryFor(info);
+            await SendAsync(client, salesOrder, delivery, sync.Customer.Details.Email, result);
+        }
+
         return result;
     }
+
+    // A failed send leaves the sales order as a draft in PowerOffice, so the invoice is kept either way.
+    private async Task SendAsync(PowerOfficeClient client, PowerOfficeSalesOrder salesOrder,
+        InvoiceDelivery delivery, string? email, InvoiceResult result)
+    {
+        var id = salesOrder.Id!.Value;
+        var channel = delivery == InvoiceDelivery.Ehf ? "EHF" : "email";
+        try
+        {
+            await client.CreateAndSendInvoiceAsync(id, delivery == InvoiceDelivery.Ehf
+                ? new PowerOfficeSendInvoiceRequest { DeliveryType = PowerOfficeSendDeliveryType.EHF }
+                : new PowerOfficeSendInvoiceRequest
+                {
+                    DeliveryType = PowerOfficeSendDeliveryType.PdfByEmail,
+                    EmailAddress = email
+                });
+        }
+        catch (Exception ex) when (ex is PowerOfficeApiException or HttpRequestException)
+        {
+            _logger.LogWarning(ex, "PowerOffice refused to send sales order {SalesOrderNo} by {Delivery}",
+                salesOrder.SalesOrderNo, delivery);
+            AddSendFailed(result, channel, (ex as PowerOfficeApiException)?.Reason ?? ex.Message);
+            return;
+        }
+
+        var state = await WaitForSentStateAsync(client, id);
+        if (!string.IsNullOrWhiteSpace(state?.LastErrorMessage))
+        {
+            _logger.LogWarning("PowerOffice could not send sales order {SalesOrderNo} by {Delivery}: {Error}",
+                salesOrder.SalesOrderNo, delivery, state.LastErrorMessage);
+            AddSendFailed(result, channel, state.LastErrorMessage);
+            return;
+        }
+
+        result.SentBy = delivery;
+        if (IsDelivered(state))
+        {
+            _logger.LogInformation("PowerOffice sent sales order {SalesOrderNo} as invoice {InvoiceNo} by {Delivery}",
+                salesOrder.SalesOrderNo, state.InvoiceNo, delivery);
+            result.Feedback.Add(new InvoiceFeedback(InvoiceFeedbackCodes.InvoiceSent, InvoiceFeedbackSeverity.Info,
+                $"Invoice {state.InvoiceNo} is sent to the customer by {channel}."));
+            return;
+        }
+
+        _logger.LogInformation("PowerOffice queued sales order {SalesOrderNo} for sending by {Delivery}",
+            salesOrder.SalesOrderNo, delivery);
+        result.Feedback.Add(new InvoiceFeedback(InvoiceFeedbackCodes.InvoiceSendQueued, InvoiceFeedbackSeverity.Info,
+            $"Sales order {salesOrder.SalesOrderNo} is queued in PowerOffice to be sent by {channel}. " +
+            "Refresh the payment status to see the outcome."));
+    }
+
+    private static void AddSendFailed(InvoiceResult result, string channel, string reason) =>
+        result.Feedback.Add(new InvoiceFeedback(InvoiceFeedbackCodes.InvoiceSendFailed,
+            InvoiceFeedbackSeverity.Warning,
+            $"The invoice could not be sent by {channel}: {reason} " +
+            "It is kept as a draft in PowerOffice, where it can be corrected and sent."));
+
+    // While in transit the sent state can carry a temporary, negative invoice number.
+    private static bool IsDelivered(PowerOfficeSentState? state) =>
+        state is { SentDateTimeOffset: not null, IsInvoiceBeingProcessed: not true, InvoiceNo: > 0 };
+
+    // Delivered or failed, or the last state read if neither shows up in time.
+    private async Task<PowerOfficeSentState?> WaitForSentStateAsync(PowerOfficeClient client, Guid salesOrderId)
+    {
+        PowerOfficeSentState? state = null;
+        foreach (var wait in SentStateChecks)
+        {
+            await Delay(wait);
+            try
+            {
+                state = await client.GetSentStateAsync(salesOrderId);
+            }
+            catch (Exception ex) when (ex is PowerOfficeApiException or HttpRequestException)
+            {
+                _logger.LogWarning(ex, "Could not read the sent state of sales order {SalesOrderId}", salesOrderId);
+                return null;
+            }
+
+            if (IsDelivered(state) || !string.IsNullOrWhiteSpace(state?.LastErrorMessage))
+            {
+                return state;
+            }
+        }
+
+        return state;
+    }
+
+    public async Task<InvoiceDelivery?> GetDirectDeliveryAsync(InvoiceInfo info) =>
+        await SendInvoicesEnabledAsync() ? DeliveryFor(info) : null;
+
+    // EHF needs an organization number; anything else goes by email.
+    private static InvoiceDelivery DeliveryFor(InvoiceInfo info) =>
+        info.PaymentMethod == PaymentProvider.PowerOfficeEHFInvoice
+        && CustomerDetails.NormalizeVatNumber(info.CustomerVatNumber) != null
+            ? InvoiceDelivery.Ehf
+            : InvoiceDelivery.Email;
+
+    private async Task<bool> SendInvoicesEnabledAsync() => await IsOnAsync(PowerOfficeConstants.SendInvoicesKey);
 
     // A code someone set on the event is never replaced, and a failure leaves the invoice without a project.
     private async Task<ProjectSyncResult?> EnsureEventProjectAsync(PowerOfficeClient client, InvoiceInfo info,
@@ -117,10 +231,11 @@ public class PowerOfficeService : IInvoicingProvider
         }
     }
 
-    private async Task<bool> CreateProjectsEnabledAsync()
+    private async Task<bool> CreateProjectsEnabledAsync() => await IsOnAsync(PowerOfficeConstants.CreateProjectsKey);
+
+    private async Task<bool> IsOnAsync(string key)
     {
-        var configured = await _organizationSettingsAccessorService
-            .GetOrganizationSettingByNameAsync(PowerOfficeConstants.CreateProjectsKey);
+        var configured = await _organizationSettingsAccessorService.GetOrganizationSettingByNameAsync(key);
         return bool.TryParse(configured?.Trim(), out var enabled) && enabled;
     }
 

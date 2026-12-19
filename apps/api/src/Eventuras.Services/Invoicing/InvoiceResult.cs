@@ -23,4 +23,7 @@ public class InvoiceResult
 
     /// <summary>The project the provider found or created for an event without a project code.</summary>
     public ProjectSyncResult Project { get; set; }
+
+    /// <summary>How the invoice was sent or queued to the customer; null when it was left as a draft.</summary>
+    public InvoiceDelivery? SentBy { get; set; }
 }

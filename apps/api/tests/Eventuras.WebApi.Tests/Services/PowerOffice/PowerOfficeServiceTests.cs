@@ -23,7 +23,7 @@ public class PowerOfficeServiceTests
 {
     private static PowerOfficeService Service(FakePowerOfficeHandler handler, string? subscriptionKey = "sub",
         string? defaultSalesAccount = null, string? environment = "Demo", string? createProjects = null,
-        string? projectCodePrefix = null)
+        string? projectCodePrefix = null, string? sendInvoices = null)
     {
         var settings = new Mock<IOrganizationSettingsAccessorService>();
         settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_APP_KEY")).ReturnsAsync("app");
@@ -38,6 +38,8 @@ public class PowerOfficeServiceTests
             .ReturnsAsync(createProjects!);
         settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_PROJECT_CODE_PREFIX"))
             .ReturnsAsync(projectCodePrefix!);
+        settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_SEND_INVOICES"))
+            .ReturnsAsync(sendInvoices!);
 
         var factory = new Mock<IHttpClientFactory>();
         factory.Setup(f => f.CreateClient(PowerOfficeClient.HttpClientName)).Returns(() => new HttpClient(handler));
@@ -46,7 +48,8 @@ public class PowerOfficeServiceTests
             NullLogger<PowerOfficeService>.Instance,
             settings.Object,
             factory.Object,
-            new PowerOfficeTokenCache());
+            new PowerOfficeTokenCache())
+        { Delay = _ => Task.CompletedTask };
     }
 
     private static InvoiceInfo Invoice() =>
@@ -407,5 +410,185 @@ public class PowerOfficeServiceTests
 
         Assert.Equal(InvoiceFeedbackCodes.ProjectCreateFailed, Assert.Single(result.Feedback).Code);
         Assert.Null(SalesOrderProjectCode(handler));
+    }
+
+    private const string SalesOrderId = "0193f5a2-7b1c-7000-8000-000000000001";
+
+    private static string SentState(long invoiceNo) =>
+        $$"""[{"Id":"{{SalesOrderId}}","InvoiceNo":{{invoiceNo}},"IsInvoiceBeingProcessed":false,"SentDateTimeOffset":"2026-12-19T10:54:02Z"}]""";
+
+    private static RecordedRequest SendRequest(FakePowerOfficeHandler handler) =>
+        Assert.Single(handler.ApiRequests, r => r.Uri.AbsolutePath.EndsWith("/CreateAndSendInvoice"));
+
+    private static InvoiceInfo EmailInvoice()
+    {
+        var info = Invoice();
+        info.PaymentMethod = PaymentProvider.PowerOfficeEmailInvoice;
+        return info;
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("false")]
+    [InlineData("nonsense")]
+    public async Task Should_Leave_A_Draft_When_Sending_Is_Off(string? sendInvoices)
+    {
+        var handler = ExistingCustomerAndProducts().Respond(HttpStatusCode.Created, CreatedOrder);
+        var service = Service(handler, sendInvoices: sendInvoices);
+
+        var result = await service.CreateInvoiceAsync(Invoice());
+
+        Assert.DoesNotContain(handler.ApiRequests, r => r.Uri.AbsolutePath.Contains("CreateAndSendInvoice"));
+        Assert.Null(result.SentBy);
+        Assert.Empty(result.Feedback);
+        Assert.Null(await service.GetDirectDeliveryAsync(Invoice()));
+    }
+
+    [Fact]
+    public async Task Should_Send_By_Ehf_And_Report_The_Invoice_Number()
+    {
+        var handler = ExistingCustomerAndProducts()
+            .Respond(HttpStatusCode.Created, CreatedOrder)
+            .Respond(HttpStatusCode.Accepted, $$"""{"Id":"{{SalesOrderId}}","DeliveryType":"EHF"}""")
+            .Respond(HttpStatusCode.OK, SentState(10011));
+
+        var result = await Service(handler, sendInvoices: "true").CreateInvoiceAsync(Invoice());
+
+        var send = SendRequest(handler);
+        Assert.Equal($"/Demo/v2/SalesOrders/{SalesOrderId}/CreateAndSendInvoice", send.PathAndQuery);
+        using (var body = JsonDocument.Parse(send.Body!))
+        {
+            Assert.Equal("EHF", body.RootElement.GetProperty("DeliveryType").GetString());
+            Assert.False(body.RootElement.TryGetProperty("EmailAddress", out _));
+        }
+
+        Assert.Equal(SalesOrderId, result.InvoiceId);
+        Assert.Equal(InvoiceDelivery.Ehf, result.SentBy);
+        var feedback = Assert.Single(result.Feedback);
+        Assert.Equal(InvoiceFeedbackCodes.InvoiceSent, feedback.Code);
+        Assert.Equal(InvoiceFeedbackSeverity.Info, feedback.Severity);
+        Assert.Equal("Invoice 10011 is sent to the customer by EHF.", feedback.Message);
+    }
+
+    [Fact]
+    public async Task Should_Send_By_Email_To_The_Customers_Invoice_Address()
+    {
+        var handler = ExistingCustomerAndProducts()
+            .Respond(HttpStatusCode.Created, CreatedOrder)
+            .Respond(HttpStatusCode.Accepted, "{}")
+            .Respond(HttpStatusCode.NoContent, "")
+            .Respond(HttpStatusCode.OK,
+                $$"""[{"Id":"{{SalesOrderId}}","InvoiceNo":-593964656,"IsInvoiceBeingProcessed":true,"SentDateTimeOffset":"2026-12-19T10:54:02Z"}]""")
+            .Respond(HttpStatusCode.OK, SentState(10012));
+
+        var result = await Service(handler, sendInvoices: "True").CreateInvoiceAsync(EmailInvoice());
+
+        using (var body = JsonDocument.Parse(SendRequest(handler).Body!))
+        {
+            Assert.Equal("PdfByEmail", body.RootElement.GetProperty("DeliveryType").GetString());
+            Assert.Equal("faktura@firma.example", body.RootElement.GetProperty("EmailAddress").GetString());
+        }
+
+        Assert.Equal(InvoiceDelivery.Email, result.SentBy);
+        Assert.Equal("Invoice 10012 is sent to the customer by email.", Assert.Single(result.Feedback).Message);
+    }
+
+    [Fact]
+    public async Task Should_Send_By_Email_When_Ehf_Is_Rejected_For_The_Customer()
+    {
+        var handler = new FakePowerOfficeHandler()
+            .Respond(_ => new HttpResponseMessage(HttpStatusCode.NoContent))
+            .Respond(HttpStatusCode.BadRequest,
+                """{"Title":"Aggregated (multiple) Validation Exception","Detail":"The provided organization no. 974760673 is not registered for EHF.","Status":400}""")
+            .Respond(HttpStatusCode.Created,
+                """{"Id":11,"Number":10001,"Name":"Firma AS","OrganizationNumber":"974760673","InvoiceEmailAddress":"faktura@firma.example","InvoiceDeliveryType":"PdfByEmail"}""")
+            .Respond(HttpStatusCode.OK, """[{"Id":1,"Code":"KURS","Name":"Kurs"}]""")
+            .Respond(HttpStatusCode.OK, """[{"Id":2,"Code":"MAT","Name":"Lunsj"}]""")
+            .Respond(HttpStatusCode.Created, CreatedOrder)
+            .Respond(HttpStatusCode.Accepted, "{}")
+            .Respond(HttpStatusCode.OK, SentState(10013));
+
+        var result = await Service(handler, sendInvoices: "true").CreateInvoiceAsync(Invoice());
+
+        using var body = JsonDocument.Parse(SendRequest(handler).Body!);
+        Assert.Equal("PdfByEmail", body.RootElement.GetProperty("DeliveryType").GetString());
+        Assert.Equal(InvoiceDelivery.Email, result.SentBy);
+        Assert.Equal([InvoiceFeedbackCodes.DeliveryFallback, InvoiceFeedbackCodes.InvoiceSent],
+            result.Feedback.Select(f => f.Code));
+    }
+
+    [Fact]
+    public async Task Should_Keep_The_Invoice_With_A_Warning_When_PowerOffice_Refuses_To_Send()
+    {
+        var handler = ExistingCustomerAndProducts()
+            .Respond(HttpStatusCode.Created, CreatedOrder)
+            .Respond(HttpStatusCode.BadRequest,
+                """{"Title":"Send request error(s)","Detail":"Email address is not valid.","Status":400}""");
+
+        var result = await Service(handler, sendInvoices: "true").CreateInvoiceAsync(EmailInvoice());
+
+        Assert.Equal(SalesOrderId, result.InvoiceId);
+        Assert.Null(result.SentBy);
+        var feedback = Assert.Single(result.Feedback);
+        Assert.Equal(InvoiceFeedbackCodes.InvoiceSendFailed, feedback.Code);
+        Assert.Equal(InvoiceFeedbackSeverity.Warning, feedback.Severity);
+        Assert.StartsWith("The invoice could not be sent by email: Send request error(s) Email address is not valid.",
+            feedback.Message);
+        Assert.DoesNotContain(handler.ApiRequests, r => r.Uri.AbsolutePath.EndsWith("/SentState"));
+    }
+
+    [Fact]
+    public async Task Should_Warn_When_Delivery_Fails_After_The_Send_Request_Is_Queued()
+    {
+        var handler = ExistingCustomerAndProducts()
+            .Respond(HttpStatusCode.Created, CreatedOrder)
+            .Respond(HttpStatusCode.Accepted, "{}")
+            .Respond(HttpStatusCode.OK,
+                $$"""[{"Id":"{{SalesOrderId}}","IsInvoiceBeingProcessed":false,"LastErrorMessage":"ABC AS no longer support the receival of EHF invoice"}]""");
+
+        var result = await Service(handler, sendInvoices: "true").CreateInvoiceAsync(Invoice());
+
+        Assert.Equal(SalesOrderId, result.InvoiceId);
+        Assert.Null(result.SentBy);
+        var feedback = Assert.Single(result.Feedback);
+        Assert.Equal(InvoiceFeedbackCodes.InvoiceSendFailed, feedback.Code);
+        Assert.Contains("by EHF: ABC AS no longer support the receival of EHF invoice", feedback.Message);
+    }
+
+    [Fact]
+    public async Task Should_Report_A_Queued_Send_When_PowerOffice_Has_No_Outcome_Yet()
+    {
+        var handler = ExistingCustomerAndProducts()
+            .Respond(HttpStatusCode.Created, CreatedOrder)
+            .Respond(HttpStatusCode.Accepted, "{}");
+        foreach (var _ in PowerOfficeService.SentStateChecks)
+        {
+            handler.Respond(HttpStatusCode.OK, $$"""[{"Id":"{{SalesOrderId}}","IsInvoiceBeingProcessed":true}]""");
+        }
+
+        var result = await Service(handler, sendInvoices: "true").CreateInvoiceAsync(Invoice());
+
+        Assert.Equal(PowerOfficeService.SentStateChecks.Length,
+            handler.ApiRequests.Count(r => r.Uri.AbsolutePath.EndsWith("/SentState")));
+        Assert.Equal(InvoiceDelivery.Ehf, result.SentBy);
+        var feedback = Assert.Single(result.Feedback);
+        Assert.Equal(InvoiceFeedbackCodes.InvoiceSendQueued, feedback.Code);
+        Assert.Contains("Sales order 5", feedback.Message);
+    }
+
+    [Theory]
+    [InlineData(PaymentProvider.PowerOfficeEHFInvoice, "974760673", InvoiceDelivery.Ehf)]
+    [InlineData(PaymentProvider.PowerOfficeEHFInvoice, null, InvoiceDelivery.Email)]
+    [InlineData(PaymentProvider.PowerOfficeEmailInvoice, "974760673", InvoiceDelivery.Email)]
+    public async Task Should_Preview_The_Delivery_When_Sending_Is_On(PaymentProvider method, string? vatNumber,
+        InvoiceDelivery expected)
+    {
+        var info = Invoice();
+        info.PaymentMethod = method;
+        info.CustomerVatNumber = vatNumber!;
+        var handler = new FakePowerOfficeHandler();
+
+        Assert.Equal(expected, await Service(handler, sendInvoices: "true").GetDirectDeliveryAsync(info));
+        Assert.Empty(handler.Requests);
     }
 }

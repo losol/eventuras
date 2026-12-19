@@ -49,6 +49,13 @@ public class PowerOfficeSettingsRegistryComponent : IOrganizationSettingsRegistr
                 allowedValues: ["true", "false"]);
 
         registry
+            .RegisterSetting(PowerOfficeConstants.SendInvoicesKey,
+                PowerOfficeConstants.SectionName,
+                PowerOfficeConstants.SendInvoicesDescription,
+                OrganizationSettingType.Boolean,
+                allowedValues: ["true", "false"]);
+
+        registry
             .RegisterSetting(PowerOfficeConstants.ProjectCodePrefixKey,
                 PowerOfficeConstants.SectionName,
                 PowerOfficeConstants.ProjectCodePrefixDescription,

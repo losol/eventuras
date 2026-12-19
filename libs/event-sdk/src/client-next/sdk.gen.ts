@@ -333,7 +333,7 @@ export const postV3InvoicesByIdPaymentStatusRefresh = <ThrowOnError extends bool
 /**
  * Preview the customer for an invoice
  *
- * Shows whether the payer's customer exists in the accounting system and which fields differ from the payer in Eventuras. Writes nothing.
+ * Shows whether the payer's customer exists in the accounting system, which fields differ from the payer in Eventuras, and whether the invoice is sent to the customer directly (sendsDirectly, with delivery Email or Ehf) or created as a draft to approve. Writes nothing.
  */
 export const postV3InvoicesPreview = <ThrowOnError extends boolean = false>(options: Options<PostV3InvoicesPreviewData, ThrowOnError>): RequestResult<PostV3InvoicesPreviewResponses, PostV3InvoicesPreviewErrors, ThrowOnError> => (options.client ?? client).post<PostV3InvoicesPreviewResponses, PostV3InvoicesPreviewErrors, ThrowOnError>({
     url: '/v3/invoices/preview',
