@@ -7,6 +7,8 @@ namespace Eventuras.Infrastructure;
 
 public class ApplicationDbContext : DbContext
 {
+    public const string RegistrationEventUserIndex = "IX_Registrations_EventInfoId_UserId";
+
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
     {
     }
@@ -91,6 +93,17 @@ public class ApplicationDbContext : DbContext
         builder.Entity<OrganizationPaymentMethod>()
             .HasIndex(m => m.Uuid)
             .IsUnique();
+
+        // One active registration per user and event; cancelled ones are kept as history.
+        builder.Entity<Registration>()
+            .HasIndex(r => new { r.EventInfoId, r.UserId })
+            .IsUnique()
+            .HasFilter($@"""{nameof(Registration.Status)}"" <> {(int)Registration.RegistrationStatus.Cancelled}")
+            .HasDatabaseName(RegistrationEventUserIndex);
+
+        // Kept explicitly: the partial index above does not serve lookups that include cancelled rows.
+        builder.Entity<Registration>()
+            .HasIndex(r => r.EventInfoId);
 
         var eventInfo = builder.Entity<EventInfo>();
         eventInfo.OwnsOne(e => e.Options,

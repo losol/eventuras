@@ -14,8 +14,10 @@ using Eventuras.Services.Registrations.Notifications;
 using Eventuras.Services.Users;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using Npgsql;
 using Xunit;
 
 namespace Eventuras.Services.Tests.Registrations;
@@ -23,11 +25,13 @@ namespace Eventuras.Services.Tests.Registrations;
 public class RegistrationManagementServiceTests : IDisposable
 {
     private readonly ApplicationDbContext _context;
+    private readonly FailingSaveInterceptor _saveInterceptor = new();
 
     public RegistrationManagementServiceTests()
     {
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .AddInterceptors(_saveInterceptor)
             .Options;
 
         _context = new ApplicationDbContext(options);
@@ -221,6 +225,80 @@ public class RegistrationManagementServiceTests : IDisposable
         Assert.Equal(PaymentMethod.PaymentProvider.EmailInvoice, registration.PaymentMethod);
     }
 
+    [Theory]
+    [InlineData(Registration.RegistrationStatus.Verified)]
+    [InlineData(Registration.RegistrationStatus.Cancelled)]
+    public async Task Should_Throw_Duplicate_When_User_Already_Has_A_Registration(
+        Registration.RegistrationStatus existingStatus)
+    {
+        var eventInfo = MakeFullEvent(maxParticipants: 0, verifiedRegistrations: 0);
+        var service = BuildService(eventInfo);
+        var userId = Guid.NewGuid();
+        _context.Registrations.Add(new Registration
+        {
+            EventInfoId = eventInfo.EventInfoId,
+            UserId = userId,
+            Status = existingStatus,
+        });
+        await _context.SaveChangesAsync();
+
+        await Assert.ThrowsAsync<DuplicateException>(() =>
+            service.CreateRegistrationAsync(eventInfo.EventInfoId, userId));
+    }
+
+    [Fact]
+    public async Task Should_Throw_Duplicate_When_Unique_Index_Rejects_A_Concurrent_Registration()
+    {
+        // The in-memory provider has no unique index, so the race is simulated at save time.
+        var eventInfo = MakeFullEvent(maxParticipants: 0, verifiedRegistrations: 0);
+        var notifications = new Mock<IRegistrationNotificationService>();
+        var service = BuildService(eventInfo, notifications: notifications);
+        _saveInterceptor.NextError = UniqueViolation(ApplicationDbContext.RegistrationEventUserIndex);
+
+        await Assert.ThrowsAsync<DuplicateException>(() =>
+            service.CreateRegistrationAsync(eventInfo.EventInfoId, Guid.NewGuid()));
+
+        Assert.DoesNotContain(_context.ChangeTracker.Entries<Registration>(),
+            entry => entry.State == EntityState.Added);
+        notifications.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task Should_Not_Hide_Unique_Violations_On_Other_Indexes()
+    {
+        var eventInfo = MakeFullEvent(maxParticipants: 0, verifiedRegistrations: 0);
+        var service = BuildService(eventInfo);
+        _saveInterceptor.NextError = UniqueViolation("IX_Registrations_Uuid");
+
+        await Assert.ThrowsAsync<DbUpdateException>(() =>
+            service.CreateRegistrationAsync(eventInfo.EventInfoId, Guid.NewGuid()));
+    }
+
+    private static DbUpdateException UniqueViolation(string indexName) =>
+        new("Unique violation", new PostgresException(
+            "duplicate key value violates unique constraint", "ERROR", "ERROR", "23505",
+            constraintName: indexName));
+
+    /// <summary>Throws the given error on the next save, standing in for a database constraint.</summary>
+    private sealed class FailingSaveInterceptor : SaveChangesInterceptor
+    {
+        public DbUpdateException? NextError { get; set; }
+
+        public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
+            DbContextEventData eventData,
+            InterceptionResult<int> result,
+            CancellationToken cancellationToken = default)
+        {
+            if (NextError is { } error)
+            {
+                NextError = null;
+                throw error;
+            }
+
+            return base.SavingChangesAsync(eventData, result, cancellationToken);
+        }
+    }
+
     private static EventInfo MakeFullEvent(int maxParticipants, int verifiedRegistrations)
     {
         var eventInfo = new EventInfo
@@ -245,7 +323,8 @@ public class RegistrationManagementServiceTests : IDisposable
     private RegistrationManagementService BuildService(
         EventInfo eventInfo,
         Guid? callerUserId = null,
-        Mock<IBusinessEventService>? businessEvents = null)
+        Mock<IBusinessEventService>? businessEvents = null,
+        Mock<IRegistrationNotificationService>? notifications = null)
     {
         // Seed the organisation first so eventInfo.OrganizationId is stable
         // before any downstream consumer (the retrieval mock, the service)
@@ -285,7 +364,7 @@ public class RegistrationManagementServiceTests : IDisposable
             Mock.Of<IRegistrationRetrievalService>(),
             Mock.Of<IOrderManagementService>(),
             eventInfoRetrieval,
-            Mock.Of<IRegistrationNotificationService>(),
+            notifications?.Object ?? Mock.Of<IRegistrationNotificationService>(),
             userRetrieval.Object,
             businessEvents?.Object ?? Mock.Of<IBusinessEventService>(),
             httpContextAccessor,

@@ -1243,6 +1243,11 @@ namespace Eventuras.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
+                    b.HasIndex("EventInfoId", "UserId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Registrations_EventInfoId_UserId")
+                        .HasFilter("\"Status\" <> 1");
+
                     b.ToTable("Registrations");
                 });
 
