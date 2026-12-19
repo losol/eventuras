@@ -141,7 +141,18 @@ internal class RegistrationManagementService : IRegistrationManagementService
             registration.Status = Registration.RegistrationStatus.WaitingList;
         }
 
-        await _context.CreateAsync(registration, true, cancellationToken);
+        try
+        {
+            await _context.CreateAsync(registration, true, cancellationToken);
+        }
+        catch (DbUpdateException e) when (e.IsUniqueKeyViolation(ApplicationDbContext.RegistrationEventUserIndex))
+        {
+            // A concurrent request registered the same user first.
+            _context.Entry(registration).State = EntityState.Detached;
+            _logger.LogWarning("Concurrent registration for user on event: EventId {EventId}, UserId {UserId}.",
+                eventId, userId);
+            throw new DuplicateException("Found existing registration for user on event.");
+        }
 
         // Waiting-list registrations order nothing, neither mandatory nor selected products.
         if (registration.Status != Registration.RegistrationStatus.WaitingList)

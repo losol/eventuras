@@ -367,6 +367,25 @@ public class RegistrationsControllerTest(CustomWebApiApplicationFactory<Program>
         token.CheckRegistration(reg);
     }
 
+    [Theory]
+    [InlineData(Registration.RegistrationStatus.Verified)]
+    [InlineData(Registration.RegistrationStatus.Cancelled)]
+    public async Task Should_Return_Conflict_When_User_Is_Already_Registered(Registration.RegistrationStatus status)
+    {
+        using var scope = factory.Services.NewTestScope();
+        using var user = await scope.CreateUserAsync();
+        using var e = await scope.CreateEventAsync(status: EventInfo.EventInfoStatus.RegistrationsOpen);
+        using var existing = await scope.CreateRegistrationAsync(e.Entity, user.Entity, status);
+
+        var client = factory.CreateClient().AuthenticatedAs(user.Entity);
+        var response = await client.PostAsync("/v3/registrations",
+            new { userId = user.Entity.Id, eventId = e.Entity.EventInfoId });
+        response.CheckConflict();
+
+        Assert.Equal(1, await scope.Db.Registrations.CountAsync(r =>
+            r.EventInfoId == e.Entity.EventInfoId && r.UserId == user.Entity.Id));
+    }
+
     [Fact]
     public async Task Should_Allow_Regular_User_To_Register_Via_Alias_Endpoint()
     {
