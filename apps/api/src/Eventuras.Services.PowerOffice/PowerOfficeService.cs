@@ -1,7 +1,9 @@
 #nullable enable annotations
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Eventuras.Domain;
@@ -211,9 +213,7 @@ public class PowerOfficeService : IInvoicingProvider
             return null;
         }
 
-        var prefix = await _organizationSettingsAccessorService
-            .GetOrganizationSettingByNameAsync(PowerOfficeConstants.ProjectCodePrefixKey);
-        var wanted = ProjectSynchronizer.ForEvent(info.Event, prefix);
+        var wanted = await WantedProjectAsync(info.Event, null);
         try
         {
             var project = await ProjectSynchronizer.EnsureAsync(new PowerOfficeProjectStore(client), wanted);
@@ -231,6 +231,15 @@ public class PowerOfficeService : IInvoicingProvider
                 "so the invoice was sent without a project."));
             return null;
         }
+    }
+
+    // The event's own code when set, else the prefixed event id; named after the event either way.
+    private async Task<AccountingProject> WantedProjectAsync(InvoiceEvent invoiceEvent, string? projectCode)
+    {
+        var prefix = await _organizationSettingsAccessorService
+            .GetOrganizationSettingByNameAsync(PowerOfficeConstants.ProjectCodePrefixKey);
+        var wanted = ProjectSynchronizer.ForEvent(invoiceEvent, prefix);
+        return string.IsNullOrWhiteSpace(projectCode) ? wanted : wanted with { Code = projectCode.Trim() };
     }
 
     private async Task<bool> CreateProjectsEnabledAsync() => await IsOnAsync(PowerOfficeConstants.CreateProjectsKey);
@@ -351,22 +360,144 @@ public class PowerOfficeService : IInvoicingProvider
     // Existing products are left as they are, including their sales account.
     private async Task CreateProductsIfNotExistsAsync(PowerOfficeClient client, InvoiceInfo info)
     {
-        var lines = info.Lines
-            .Where(l => l.Type == InvoiceLineType.Product && !string.IsNullOrWhiteSpace(l.ProductCode))
+        foreach (var line in ProductLines(info.Lines))
+        {
+            var found = await FindProductAsync(client, line);
+            if (found.State == ProductSetupState.Missing)
+            {
+                await CreateProductAsync(client, line, found.SalesAccount!.Value);
+            }
+        }
+    }
+
+    private static IEnumerable<InvoiceLine> ProductLines(IEnumerable<InvoiceLine> lines) =>
+        lines.Where(l => l.Type == InvoiceLineType.Product && !string.IsNullOrWhiteSpace(l.ProductCode))
             .DistinctBy(l => l.ProductCode, StringComparer.OrdinalIgnoreCase);
 
-        foreach (var line in lines)
+    // A missing product gets the line's sales account, else the organization default.
+    private async Task<ProductSetup> FindProductAsync(PowerOfficeClient client, InvoiceLine line)
+    {
+        var existing = await client.FindProductByCodeAsync(line.ProductCode);
+        return existing != null
+            ? new ProductSetup(line.ProductCode, (int?)existing.StandardSalesAccount, ProductSetupState.Exists)
+            : new ProductSetup(line.ProductCode, line.SalesAccount ?? await ResolveDefaultSalesAccountAsync(),
+                ProductSetupState.Missing);
+    }
+
+    private async Task CreateProductAsync(PowerOfficeClient client, InvoiceLine line, int salesAccount)
+    {
+        await client.CreateProductAsync(PowerOfficeInvoiceMapper.CreateProduct(line, salesAccount));
+        _logger.LogInformation("PowerOffice product {ProductCode} created with sales account {SalesAccount}",
+            line.ProductCode, salesAccount);
+    }
+
+    public Task<InvoicingSetup?> GetSetupAsync(InvoicingSetupRequest request) => SetupAsync(request, false);
+
+    public Task<InvoicingSetup?> EnsureSetupAsync(InvoicingSetupRequest request) => SetupAsync(request, true);
+
+    // Null when the organization has no PowerOffice keys at all.
+    private async Task<InvoicingSetup?> SetupAsync(InvoicingSetupRequest request, bool create)
+    {
+        if (!await AnyCredentialSetAsync())
         {
-            if (await client.FindProductByCodeAsync(line.ProductCode) != null)
+            return null;
+        }
+
+        var client = await GetClientAsync();
+        var project = await ProjectSetupAsync(client, request, create);
+        var products = new List<ProductSetup>();
+        foreach (var line in ProductLines(request.Products))
+        {
+            products.Add(await ProductSetupAsync(client, line, create));
+        }
+
+        return new InvoicingSetup("PowerOffice", project, products);
+    }
+
+    private async Task<ProductSetup> ProductSetupAsync(PowerOfficeClient client, InvoiceLine line, bool create)
+    {
+        ProductSetup found;
+        try
+        {
+            found = await FindProductAsync(client, line);
+        }
+        catch (Exception ex) when (ex is PowerOfficeApiException or HttpRequestException)
+        {
+            _logger.LogWarning(ex, "Could not look up PowerOffice product {ProductCode}", line.ProductCode);
+            throw new InvoicingException($"Products could not be checked in PowerOffice{StatusOf(ex)}.", ex);
+        }
+
+        if (!create || found.State == ProductSetupState.Exists)
+        {
+            return found;
+        }
+
+        try
+        {
+            await CreateProductAsync(client, line, found.SalesAccount!.Value);
+            return found with { State = ProductSetupState.Exists, Created = true };
+        }
+        catch (Exception ex) when (ex is PowerOfficeApiException or HttpRequestException)
+        {
+            _logger.LogWarning(ex, "Could not create PowerOffice product {ProductCode}", line.ProductCode);
+            return found with { Message = $"The product could not be created in PowerOffice{StatusOf(ex)}." };
+        }
+    }
+
+    // Projects need the Project_Full role, so a refusal is reported rather than thrown.
+    private async Task<ProjectSetup> ProjectSetupAsync(PowerOfficeClient client, InvoicingSetupRequest request,
+        bool create)
+    {
+        var code = string.IsNullOrWhiteSpace(request.ProjectCode) ? null : request.ProjectCode.Trim();
+        if (request.Event == null || !await CreateProjectsEnabledAsync())
+        {
+            return new ProjectSetup(ProjectSetupState.Disabled, code, null);
+        }
+
+        var wanted = await WantedProjectAsync(request.Event, code);
+        var store = new PowerOfficeProjectStore(client);
+        try
+        {
+            if (create)
             {
-                continue;
+                var sync = await ProjectSynchronizer.EnsureAsync(store, wanted);
+                _logger.LogInformation("PowerOffice project {ProjectCode} for event {EventId}: created {Created}",
+                    sync.Project.Code, request.Event.Id, sync.Created);
+                return new ProjectSetup(ProjectSetupState.Exists, sync.Project.Code, sync.Project.Name,
+                    Created: sync.Created);
             }
 
-            var salesAccount = line.SalesAccount ?? await ResolveDefaultSalesAccountAsync();
-            await client.CreateProductAsync(PowerOfficeInvoiceMapper.CreateProduct(line, salesAccount));
-            _logger.LogInformation("PowerOffice product {ProductCode} created with sales account {SalesAccount}",
-                line.ProductCode, salesAccount);
+            var found = await store.FindAsync(wanted.Code);
+            return found == null
+                ? new ProjectSetup(ProjectSetupState.Missing, wanted.Code, wanted.Name)
+                : new ProjectSetup(ProjectSetupState.Exists, found.Code, found.Name);
         }
+        catch (Exception ex) when (ex is PowerOfficeApiException or HttpRequestException or InvoicingException)
+        {
+            _logger.LogWarning(ex, "Could not check PowerOffice project {ProjectCode} for event {EventId}",
+                wanted.Code, request.Event.Id);
+            var denied = ex is PowerOfficeApiException { StatusCode: HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized };
+            return new ProjectSetup(ProjectSetupState.Unavailable, wanted.Code, wanted.Name,
+                denied
+                    ? "PowerOffice does not give Eventuras access to projects (Project_Full)."
+                    : $"Projects could not be checked in PowerOffice{StatusOf(ex)}.");
+        }
+    }
+
+    private static string StatusOf(Exception ex) =>
+        ex is PowerOfficeApiException api ? $" ({(int)api.StatusCode})" : "";
+
+    private async Task<bool> AnyCredentialSetAsync()
+    {
+        foreach (var key in new[] { PowerOfficeConstants.ApplicationKey, PowerOfficeConstants.ClientKey, PowerOfficeConstants.SubscriptionKey })
+        {
+            if (!string.IsNullOrWhiteSpace(await _organizationSettingsAccessorService.GetOrganizationSettingByNameAsync(key)))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private async Task<int> ResolveDefaultSalesAccountAsync()

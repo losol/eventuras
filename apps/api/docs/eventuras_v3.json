@@ -3925,6 +3925,170 @@
         }
       }
     },
+    "/v3/events/{id}/invoicing/setup": {
+      "get": {
+        "tags": [
+          "EventInvoicingSetup"
+        ],
+        "summary": "Check an event's accounting setup before invoicing",
+        "description": "Looks up the event's project and products in the organization's accounting system, as the event's invoices would use them, and says what is missing. Writes nothing. Products are the event's products, one per variant, with the codes invoice lines use. The project is Disabled when the organization doesn't create projects, and Unavailable when the accounting system could not be asked (see message). Ready is true when nothing is missing. Without an accounting system, configured is false. For admins of the event's organization, with that organization selected, and system admins.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Eventuras-Org-Id",
+            "in": "header",
+            "description": "Optional organization Id. Will be required in API version 4.",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventInvoicingSetupDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "EventInvoicingSetup"
+        ],
+        "summary": "Create what an event's invoices need in the accounting system",
+        "description": "Creates the event's missing project (when the organization creates projects) and missing products in the accounting system, saves the project code on the event, and returns the setup as GET does. Existing products and projects are left as they are, so the call is safe to repeat. For admins of the event's organization, with that organization selected, and system admins.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Eventuras-Org-Id",
+            "in": "header",
+            "description": "Optional organization Id. Will be required in API version 4.",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventInvoicingSetupDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v3/events/{eventId}/payment-methods": {
       "get": {
         "tags": [
@@ -7169,6 +7333,43 @@
           }
         }
       },
+      "EventInvoicingSetupDto": {
+        "type": "object",
+        "properties": {
+          "configured": {
+            "type": "boolean",
+            "description": "False when the organization has no accounting system set up; project is then null and products empty."
+          },
+          "provider": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The accounting system, e.g. PowerOffice."
+          },
+          "ready": {
+            "type": "boolean",
+            "description": "Nothing is missing. A disabled or unavailable project doesn't count as missing."
+          },
+          "project": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/InvoicingSetupProjectDto"
+              }
+            ]
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvoicingSetupProductDto"
+            }
+          }
+        },
+        "description": "What the event's invoices need in the accounting system, and whether it is there."
+      },
       "EventParticipantsFilterDto": {
         "type": "object",
         "properties": {
@@ -7555,6 +7756,84 @@
               "$ref": "#/components/schemas/CustomerField"
             },
             "description": "Customer fields to overwrite in the accounting system with the payer's details.\nEmpty fields there are always filled in. Leave out to use the default rules."
+          }
+        }
+      },
+      "InvoicingSetupProductDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "productVariantId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "code": {
+            "type": "string",
+            "description": "The product code on invoice lines."
+          },
+          "name": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number",
+            "description": "Unit price excluding VAT.",
+            "format": "double"
+          },
+          "vatPercent": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "salesAccount": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The existing product's sales account, or the one a new product gets.",
+            "format": "int32"
+          },
+          "state": {
+            "$ref": "#/components/schemas/ProductSetupState"
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why a missing product could not be created."
+          }
+        }
+      },
+      "InvoicingSetupProjectDto": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/ProjectSetupState"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The project code the invoices get; for `Disabled`, the code set on the event, if any."
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why the project is `Unavailable`."
           }
         }
       },
@@ -9095,6 +9374,12 @@
           }
         }
       },
+      "ProductSetupState": {
+        "enum": [
+          "Exists",
+          "Missing"
+        ]
+      },
       "ProductStatisticsDto": {
         "type": "object",
         "properties": {
@@ -9197,6 +9482,14 @@
         "enum": [
           "Event",
           "Collection"
+        ]
+      },
+      "ProjectSetupState": {
+        "enum": [
+          "Disabled",
+          "Exists",
+          "Missing",
+          "Unavailable"
         ]
       },
       "PurposeDecisionFormDto": {
@@ -10041,6 +10334,9 @@
     },
     {
       "name": "EventInvoices"
+    },
+    {
+      "name": "EventInvoicingSetup"
     },
     {
       "name": "EventPaymentMethods"

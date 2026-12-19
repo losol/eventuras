@@ -8,5 +8,6 @@ internal static class InvoicingServiceCollectionExtensions
     {
         services.AddTransient<IInvoicingService, InvoicingService>();
         services.AddTransient<IInvoicePaymentStatusService, InvoicePaymentStatusService>();
+        services.AddTransient<IInvoicingSetupService, InvoicingSetupService>();
     }
 }

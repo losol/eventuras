@@ -23,11 +23,12 @@ public class PowerOfficeServiceTests
 {
     private static PowerOfficeService Service(FakePowerOfficeHandler handler, string? subscriptionKey = "sub",
         string? defaultSalesAccount = null, string? environment = "Demo", string? createProjects = null,
-        string? projectCodePrefix = null, string? sendInvoices = null)
+        string? projectCodePrefix = null, string? sendInvoices = null, string? appKey = "app",
+        string? clientKey = "client")
     {
         var settings = new Mock<IOrganizationSettingsAccessorService>();
-        settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_APP_KEY")).ReturnsAsync("app");
-        settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_CLIENT_KEY")).ReturnsAsync("client");
+        settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_APP_KEY")).ReturnsAsync(appKey!);
+        settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_CLIENT_KEY")).ReturnsAsync(clientKey!);
         settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_SUBSCRIPTION_KEY"))
             .ReturnsAsync(subscriptionKey!);
         settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_DEFAULT_SALES_ACCOUNT"))
@@ -592,5 +593,149 @@ public class PowerOfficeServiceTests
 
         Assert.Equal(expected, await Service(handler, sendInvoices: "true").GetDirectDeliveryAsync(info));
         Assert.Empty(handler.Requests);
+    }
+
+    private static InvoicingSetupRequest SetupRequest(string? projectCode = null) =>
+        new(new InvoiceEvent(42, "Kurs i førstehjelp", new LocalDate(2027, 2, 3)), projectCode,
+        [
+            new InvoiceLine { ProductCode = "K1", Description = "Kurs", Price = 1500m, SalesAccount = 3000 },
+            new InvoiceLine { ProductCode = "K2-5", Description = "Lunsj (Vegetar)", Price = 250m }
+        ]);
+
+    [Fact]
+    public async Task Should_Have_No_Setup_Without_Credentials()
+    {
+        var handler = new FakePowerOfficeHandler();
+
+        var setup = await Service(handler, subscriptionKey: null, appKey: null, clientKey: null)
+            .GetSetupAsync(SetupRequest());
+
+        Assert.Null(setup);
+        Assert.Empty(handler.Requests);
+    }
+
+    [Fact]
+    public async Task Should_Find_What_Is_Missing_Without_Creating_It()
+    {
+        var handler = new FakePowerOfficeHandler()
+            .Respond(HttpStatusCode.NoContent, "")
+            .Respond(HttpStatusCode.OK, """[{"Id":1,"Code":"K1","Name":"Kurs","StandardSalesAccount":3010}]""")
+            .Respond(HttpStatusCode.OK, "[]");
+
+        var setup = await Service(handler, createProjects: "true", defaultSalesAccount: "3200")
+            .GetSetupAsync(SetupRequest());
+
+        Assert.Equal("PowerOffice", setup!.Provider);
+        Assert.Equal(new ProjectSetup(ProjectSetupState.Missing, "EV-42", "Kurs i førstehjelp 2027-02-03"),
+            setup.Project);
+        Assert.Equal(
+            [
+                new ProductSetup("K1", 3010, ProductSetupState.Exists),
+                new ProductSetup("K2-5", 3200, ProductSetupState.Missing)
+            ],
+            setup.Products);
+        Assert.DoesNotContain(handler.ApiRequests, r => r.Method == HttpMethod.Post);
+    }
+
+    [Fact]
+    public async Task Should_Create_The_Missing_Project_And_Products()
+    {
+        var handler = new FakePowerOfficeHandler()
+            .Respond(HttpStatusCode.NoContent, "")
+            .Respond(HttpStatusCode.Created, """{"Id":7,"Code":"EV-42","Name":"Kurs i førstehjelp 2027-02-03"}""")
+            .Respond(HttpStatusCode.OK, "[]")
+            .Respond(HttpStatusCode.Created, """{"Id":1,"Code":"K1"}""")
+            .Respond(HttpStatusCode.OK, """[{"Id":2,"Code":"K2-5","StandardSalesAccount":3100}]""");
+
+        var setup = await Service(handler, createProjects: "true").EnsureSetupAsync(SetupRequest());
+
+        Assert.Equal(ProjectSetupState.Exists, setup!.Project.State);
+        Assert.True(setup.Project.Created);
+        Assert.Equal(new ProductSetup("K1", 3000, ProductSetupState.Exists, Created: true), setup.Products[0]);
+        Assert.Equal(new ProductSetup("K2-5", 3100, ProductSetupState.Exists), setup.Products[1]);
+        var product = Assert.Single(handler.ApiRequests,
+            r => r.Method == HttpMethod.Post && r.Uri.AbsolutePath.EndsWith("/Products"));
+        using var body = JsonDocument.Parse(product.Body!);
+        Assert.Equal("K1", body.RootElement.GetProperty("Code").GetString());
+        Assert.Equal("Kurs", body.RootElement.GetProperty("Name").GetString());
+        Assert.Equal(3000, body.RootElement.GetProperty("StandardSalesAccount").GetInt64());
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("false")]
+    public async Task Should_Report_Projects_Disabled_Without_Asking(string? createProjects)
+    {
+        var handler = new FakePowerOfficeHandler()
+            .Respond(HttpStatusCode.OK, """[{"Id":1,"Code":"K1"}]""")
+            .Respond(HttpStatusCode.OK, """[{"Id":2,"Code":"K2-5"}]""");
+
+        var setup = await Service(handler, createProjects: createProjects).EnsureSetupAsync(SetupRequest("P1"));
+
+        Assert.Equal(new ProjectSetup(ProjectSetupState.Disabled, "P1", null), setup!.Project);
+        Assert.DoesNotContain(handler.ApiRequests, r => r.Uri.AbsolutePath.Contains("/Projects"));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Should_Report_Projects_Unavailable_When_PowerOffice_Refuses(bool create)
+    {
+        var handler = new FakePowerOfficeHandler()
+            .Respond(HttpStatusCode.Forbidden, """{"statusCode":403,"message":"Missing access to Project_Full"}""")
+            .Respond(HttpStatusCode.OK, """[{"Id":1,"Code":"K1"}]""")
+            .Respond(HttpStatusCode.OK, """[{"Id":2,"Code":"K2-5"}]""");
+        var service = Service(handler, createProjects: "true");
+
+        var setup = create
+            ? await service.EnsureSetupAsync(SetupRequest())
+            : await service.GetSetupAsync(SetupRequest());
+
+        Assert.Equal(ProjectSetupState.Unavailable, setup!.Project.State);
+        Assert.Equal("EV-42", setup.Project.Code);
+        Assert.DoesNotContain("Missing access", setup.Project.Message);
+        Assert.All(setup.Products, p => Assert.Equal(ProductSetupState.Exists, p.State));
+    }
+
+    [Fact]
+    public async Task Should_Create_A_Missing_Project_With_The_Code_Set_On_The_Event()
+    {
+        var handler = new FakePowerOfficeHandler()
+            .Respond(HttpStatusCode.NoContent, "")
+            .Respond(HttpStatusCode.Created, """{"Id":7,"Code":"P1","Name":"Kurs i førstehjelp 2027-02-03"}""")
+            .Respond(HttpStatusCode.OK, """[{"Id":1,"Code":"K1"}]""")
+            .Respond(HttpStatusCode.OK, """[{"Id":2,"Code":"K2-5"}]""");
+
+        var setup = await Service(handler, createProjects: "true").EnsureSetupAsync(SetupRequest(" P1 "));
+
+        Assert.Equal("P1", setup!.Project.Code);
+        Assert.Equal("/Demo/v2/Projects?projectCodes=P1", handler.ApiRequests.First().PathAndQuery);
+    }
+
+    [Fact]
+    public async Task Should_Leave_A_Product_Missing_When_Creating_It_Fails()
+    {
+        var handler = new FakePowerOfficeHandler()
+            .Respond(HttpStatusCode.OK, "[]")
+            .Respond(HttpStatusCode.BadRequest, """{"title":"Bad","status":400,"detail":"Secret detail"}""")
+            .Respond(HttpStatusCode.OK, """[{"Id":2,"Code":"K2-5"}]""");
+
+        var setup = await Service(handler).EnsureSetupAsync(SetupRequest());
+
+        var failed = setup!.Products[0];
+        Assert.Equal(ProductSetupState.Missing, failed.State);
+        Assert.False(failed.Created);
+        Assert.Equal("The product could not be created in PowerOffice (400).", failed.Message);
+    }
+
+    [Fact]
+    public async Task Should_Refuse_With_A_Safe_Message_When_Products_Cannot_Be_Checked()
+    {
+        var handler = new FakePowerOfficeHandler()
+            .Respond(HttpStatusCode.Forbidden, """{"title":"Secret detail","status":403}""");
+
+        var ex = await Assert.ThrowsAsync<InvoicingException>(() => Service(handler).GetSetupAsync(SetupRequest()));
+
+        Assert.Equal("Products could not be checked in PowerOffice (403).", ex.Message);
     }
 }

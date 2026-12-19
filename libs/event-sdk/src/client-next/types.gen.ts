@@ -308,6 +308,26 @@ export type EventInvoicePaymentStatusItemDto = {
     error?: null | string;
 };
 
+/**
+ * What the event's invoices need in the accounting system, and whether it is there.
+ */
+export type EventInvoicingSetupDto = {
+    /**
+     * False when the organization has no accounting system set up; project is then null and products empty.
+     */
+    configured?: boolean;
+    /**
+     * The accounting system, e.g. PowerOffice.
+     */
+    provider?: null | string;
+    /**
+     * Nothing is missing. A disabled or unavailable project doesn't count as missing.
+     */
+    ready?: boolean;
+    project?: null | InvoicingSetupProjectDto;
+    products?: Array<InvoicingSetupProductDto>;
+};
+
 export type EventParticipantsFilterDto = {
     eventId?: null | number;
     productId?: null | number;
@@ -501,6 +521,43 @@ export type InvoiceRequestDto = {
      * Empty fields there are always filled in. Leave out to use the default rules.
      */
     customerFieldsToUpdate?: null | Array<CustomerField>;
+};
+
+export type InvoicingSetupProductDto = {
+    productId?: number;
+    productVariantId?: null | number;
+    /**
+     * The product code on invoice lines.
+     */
+    code?: string;
+    name?: string;
+    /**
+     * Unit price excluding VAT.
+     */
+    price?: number;
+    vatPercent?: number;
+    /**
+     * The existing product's sales account, or the one a new product gets.
+     */
+    salesAccount?: null | number;
+    state?: ProductSetupState;
+    /**
+     * Why a missing product could not be created.
+     */
+    message?: null | string;
+};
+
+export type InvoicingSetupProjectDto = {
+    state?: ProjectSetupState;
+    /**
+     * The project code the invoices get; for `Disabled`, the code set on the event, if any.
+     */
+    code?: null | string;
+    name?: null | string;
+    /**
+     * Why the project is `Unavailable`.
+     */
+    message?: null | string;
 };
 
 export type JsonElement = unknown;
@@ -1059,6 +1116,10 @@ export type ProductOrdersSummaryDto = {
     sumQuantity?: number;
 };
 
+export const ProductSetupState = { EXISTS: 'Exists', MISSING: 'Missing' } as const;
+
+export type ProductSetupState = typeof ProductSetupState[keyof typeof ProductSetupState];
+
 export type ProductStatisticsDto = {
     byRegistrationStatus?: ByRegistrationStatus;
 };
@@ -1088,6 +1149,15 @@ export type ProductVariantDto = {
 export const ProductVisibility = { EVENT: 'Event', COLLECTION: 'Collection' } as const;
 
 export type ProductVisibility = typeof ProductVisibility[keyof typeof ProductVisibility];
+
+export const ProjectSetupState = {
+    DISABLED: 'Disabled',
+    EXISTS: 'Exists',
+    MISSING: 'Missing',
+    UNAVAILABLE: 'Unavailable'
+} as const;
+
+export type ProjectSetupState = typeof ProjectSetupState[keyof typeof ProjectSetupState];
 
 export type PurposeDecisionFormDto = {
     /**
@@ -2862,6 +2932,96 @@ export type PostV3EventsByIdInvoicesPaymentStatusRefreshResponses = {
 };
 
 export type PostV3EventsByIdInvoicesPaymentStatusRefreshResponse = PostV3EventsByIdInvoicesPaymentStatusRefreshResponses[keyof PostV3EventsByIdInvoicesPaymentStatusRefreshResponses];
+
+export type GetV3EventsByIdInvoicingSetupData = {
+    body?: never;
+    headers?: {
+        /**
+         * Optional organization Id. Will be required in API version 4.
+         */
+        'Eventuras-Org-Id'?: number;
+    };
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/v3/events/{id}/invoicing/setup';
+};
+
+export type GetV3EventsByIdInvoicingSetupErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetV3EventsByIdInvoicingSetupError = GetV3EventsByIdInvoicingSetupErrors[keyof GetV3EventsByIdInvoicingSetupErrors];
+
+export type GetV3EventsByIdInvoicingSetupResponses = {
+    /**
+     * OK
+     */
+    200: EventInvoicingSetupDto;
+};
+
+export type GetV3EventsByIdInvoicingSetupResponse = GetV3EventsByIdInvoicingSetupResponses[keyof GetV3EventsByIdInvoicingSetupResponses];
+
+export type PostV3EventsByIdInvoicingSetupData = {
+    body?: never;
+    headers?: {
+        /**
+         * Optional organization Id. Will be required in API version 4.
+         */
+        'Eventuras-Org-Id'?: number;
+    };
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/v3/events/{id}/invoicing/setup';
+};
+
+export type PostV3EventsByIdInvoicingSetupErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PostV3EventsByIdInvoicingSetupError = PostV3EventsByIdInvoicingSetupErrors[keyof PostV3EventsByIdInvoicingSetupErrors];
+
+export type PostV3EventsByIdInvoicingSetupResponses = {
+    /**
+     * OK
+     */
+    200: EventInvoicingSetupDto;
+};
+
+export type PostV3EventsByIdInvoicingSetupResponse = PostV3EventsByIdInvoicingSetupResponses[keyof PostV3EventsByIdInvoicingSetupResponses];
 
 export type GetV3EventsByEventIdPaymentMethodsData = {
     body?: never;
