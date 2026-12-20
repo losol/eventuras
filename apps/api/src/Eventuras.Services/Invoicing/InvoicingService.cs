@@ -7,6 +7,7 @@ using Eventuras.Domain;
 using Eventuras.Infrastructure;
 using Eventuras.Services.Auth;
 using Eventuras.Services.BusinessEvents;
+using Eventuras.Services.Exceptions;
 using Eventuras.Services.Invoicing.Customers;
 using Eventuras.Services.Invoicing.Projects;
 using Eventuras.Services.Orders;
@@ -48,12 +49,13 @@ internal class InvoicingService : IInvoicingService
 
     public async Task<InvoiceCreated> CreateInvoiceAsync(Order[] orders, InvoiceInfo info)
     {
-        orders.Check();
-
+        ArgumentNullException.ThrowIfNull(orders);
         foreach (var order in orders)
         {
             await _orderAccessControlService.CheckOrderUpdateAccessAsync(order);
         }
+
+        orders.Check();
 
         info ??= InvoiceInfo.CreateFromOrderList(orders);
 
@@ -133,12 +135,13 @@ internal class InvoicingService : IInvoicingService
 
     public async Task<InvoicePreview> PreviewAsync(Order[] orders, InvoiceInfo info = null)
     {
-        orders.Check();
-
+        ArgumentNullException.ThrowIfNull(orders);
         foreach (var order in orders)
         {
             await _orderAccessControlService.CheckOrderUpdateAccessAsync(order);
         }
+
+        orders.Check();
 
         info ??= InvoiceInfo.CreateFromOrderList(orders);
         var provider = _components.FirstOrDefault(c => c.AcceptPaymentProvider(info.PaymentMethod));
@@ -221,7 +224,7 @@ internal class InvoicingService : IInvoicingService
 
         if (invoice == null)
         {
-            throw new InvoicingException($"Invoice with id {invoiceId} not found.");
+            throw new NotFoundException($"Invoice {invoiceId} not found.");
         }
 
         foreach (var order in invoice.Orders)

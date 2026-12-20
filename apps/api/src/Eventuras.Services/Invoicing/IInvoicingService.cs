@@ -15,6 +15,7 @@ public interface IInvoicingService
     /// <param name="orders">Array of orders (not empty).</param>
     /// <param name="info">Optional explicitly specified invoice info.</param>
     /// <exception cref="InvoicingException">Failed to create invoice.</exception>
+    /// <exception cref="Exceptions.InvalidOperationServiceException">The orders can't be invoiced.</exception>
     Task<InvoiceCreated> CreateInvoiceAsync(Order[] orders, InvoiceInfo info = null);
 
     /// <summary>
@@ -22,6 +23,7 @@ public interface IInvoicingService
     ///     and whether the invoice would be sent to the customer directly. Writes nothing.
     /// </summary>
     /// <exception cref="InvoicingException">Failed to look up the customer.</exception>
+    /// <exception cref="Exceptions.InvalidOperationServiceException">The orders can't be invoiced.</exception>
     Task<InvoicePreview> PreviewAsync(Order[] orders, InvoiceInfo info = null);
 
     /// <summary>
@@ -29,7 +31,7 @@ public interface IInvoicingService
     /// </summary>
     /// <param name="invoiceId">Invoice id.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <exception cref="InvoicingException">Failed to get invoice.</exception>
+    /// <exception cref="Exceptions.NotFoundException">No invoice with that id.</exception>
     /// <returns>Invoice with the given id.</returns>
     Task<Invoice> GetInvoiceByIdAsync(int invoiceId, CancellationToken cancellationToken = default);
 }

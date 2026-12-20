@@ -39,8 +39,11 @@ public class InvoiceInfo
     /// <summary>Name of the person invoicing, for notes in the accounting system.</summary>
     public string InvoicedBy { get; set; }
 
-    public static InvoiceInfo CreateFromOrderList(IReadOnlyCollection<Order> orders) =>
-        new()
+    /// <exception cref="Exceptions.InvalidOperationServiceException">The orders can't be invoiced together.</exception>
+    public static InvoiceInfo CreateFromOrderList(IReadOnlyCollection<Order> orders)
+    {
+        orders.Check();
+        return new InvoiceInfo
         {
             OrderId = string.Join('-', orders.Select(o => o.OrderId)),
             OrderDate = orders.Min(o => o.OrderTime.ToLocalDate()),
@@ -75,6 +78,7 @@ public class InvoiceInfo
                         Total = l.LineTotal
                     }))).ToList()
         };
+    }
 
     private static string FormatDescription(Order order)
     {

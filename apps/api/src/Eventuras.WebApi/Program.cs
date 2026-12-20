@@ -115,7 +115,7 @@ builder.Services.AddApplicationServices(builder.Configuration);
 builder.Services.AddMemoryCache();
 builder.Services.Configure<AuthSettings>(builder.Configuration.GetSection("Auth"));
 
-// Problem Details for unhandled exceptions. Populates `traceId` from the
+// Problem Details for unhandled exceptions. Populates `traceId` and `correlationId` from the
 // correlation ID and re-sets the X-Correlation-Id response header after
 // ASP.NET's exception middleware clears response state — so clients can
 // still look the failure up in logs.
@@ -125,6 +125,7 @@ builder.Services.AddProblemDetails(options =>
     {
         var correlationId = ctx.HttpContext.TraceIdentifier;
         ctx.ProblemDetails.Extensions["traceId"] = correlationId;
+        ctx.ProblemDetails.Extensions["correlationId"] = correlationId;
         ctx.HttpContext.Response.Headers[Api.CorrelationIdHeader] = correlationId;
     };
 });
@@ -204,12 +205,12 @@ app.UseWhen(
     ctx => !ctx.Request.Path.StartsWithSegments("/health"),
     branch => branch.UseSerilogRequestLogging());
 
-// Production-style exception handler — renders Problem Details (with traceId
-// and re-applied correlation-id header). DeveloperExceptionPage is pushed on
-// top in dev/tests so contributors still see the full stack trace.
+// Production-style exception handler — renders Problem Details (with the
+// correlation id and re-applied header). DeveloperExceptionPage is pushed on
+// top in dev so contributors see the stack trace; tests get the production body.
 app.UseExceptionHandler();
 
-if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("IntegrationTests"))
+if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
 }

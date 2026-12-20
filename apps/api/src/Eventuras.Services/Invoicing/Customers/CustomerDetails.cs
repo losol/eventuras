@@ -49,7 +49,7 @@ public sealed record CustomerDetails(
     {
         if (string.IsNullOrWhiteSpace(info.CustomerName))
         {
-            throw new InvoicingException("Customer name is required");
+            throw new InvoicingException($"Order {info.OrderId} has no customer name.");
         }
 
         var vatNumber = NormalizeVatNumber(info.CustomerVatNumber);
