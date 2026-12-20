@@ -33,7 +33,7 @@ public class HttpResponseExceptionFilter : IExceptionFilter
             DuplicateException => new ConflictObjectResult(ex.Message),
             ArgumentServiceException argEx => new BadRequestObjectResult(CreateBadRequestModel(argEx.Message,
                 argEx.ParamName)),
-            InvalidOperationServiceException invEx => new BadRequestObjectResult(CreateBadRequestModel(invEx.Message)),
+            InvalidOperationServiceException invEx => new BadRequestObjectResult(CreateProblem(invEx.Message)),
             _ => null
         });
 
@@ -57,6 +57,16 @@ public class HttpResponseExceptionFilter : IExceptionFilter
                 result);
         }
     }
+
+    // Not tied to a field, so the message goes in `detail`, where clients show it as is.
+    private static ProblemDetails CreateProblem(string message) =>
+        new()
+        {
+            Type = "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+            Title = "Bad Request",
+            Status = StatusCodes.Status400BadRequest,
+            Detail = message
+        };
 
     private static ValidationProblemDetails CreateBadRequestModel(string message, string? paramName = null)
     {
