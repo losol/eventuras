@@ -20,7 +20,8 @@ export const isEconomyFilter = (value: unknown): value is EconomyFilter =>
   typeof value === 'string' && (ECONOMY_FILTERS as readonly string[]).includes(value);
 
 /** Things to fix before the order can be invoiced. Keys under admin.economy.problems. */
-export type EconomyProblem = 'noPayer' | 'ehfWithoutOrgNumber' | 'registrationCancelled' | 'draft';
+export type EconomyProblem =
+  'noOrderLines' | 'noPayer' | 'ehfWithoutOrgNumber' | 'registrationCancelled' | 'draft';
 
 export type EconomyPayer = {
   kind: 'private' | 'organization';
@@ -73,6 +74,10 @@ export function payerOf(registration: RegistrationDto, order: OrderDto): Economy
 
 const isActive = (status?: OrderStatus) => status === 'Draft' || status === 'Verified';
 
+/** Loaded lines, and none of them: nothing to invoice. Unloaded lines (undefined) don't count. */
+export const hasNoOrderLines = (order: Pick<OrderDto, 'items'>) =>
+  Array.isArray(order.items) && order.items.length === 0;
+
 /** Problems with an order, in the order to show them. Only open orders get payer problems. */
 export function problemsOf(
   registration: RegistrationDto,
@@ -82,6 +87,8 @@ export function problemsOf(
   if (!isActive(order.status)) return [];
 
   const problems: EconomyProblem[] = [];
+  // First, so it is the blocker: no override can invoice an order without lines.
+  if (hasNoOrderLines(order)) problems.push('noOrderLines');
   if (registration.status === 'Cancelled') problems.push('registrationCancelled');
 
   const email = firstFilled(
@@ -107,6 +114,7 @@ export function problemsOf(
 
 /** Problems that hold a draft for the admin to review: verifying would likely send a bad invoice on. */
 const BLOCKING: ReadonlySet<EconomyProblem> = new Set<EconomyProblem>([
+  'noOrderLines',
   'registrationCancelled',
   'noPayer',
   'ehfWithoutOrgNumber',
@@ -114,8 +122,12 @@ const BLOCKING: ReadonlySet<EconomyProblem> = new Set<EconomyProblem>([
 
 export const isBlockingProblem = (problem: EconomyProblem) => BLOCKING.has(problem);
 
-/** A draft the bulk action skips, for the admin to fix or verify anyway. */
-export const needsReview = (row: EconomyRow) => row.status === 'Draft' && !!row.verifyBlocker;
+/** Verifying anyway can't help: the order has to change first. */
+export const canVerifyAnyway = (row: EconomyRow) => !row.problems.includes('noOrderLines');
+
+/** Drafts the bulk action skips, and any open order without lines, for the admin to fix. */
+export const needsReview = (row: EconomyRow) =>
+  (row.status === 'Draft' && !!row.verifyBlocker) || row.problems.includes('noOrderLines');
 
 export function buildEconomyRows(registrations: RegistrationDto[]): EconomyRow[] {
   const rows: EconomyRow[] = [];
@@ -188,7 +200,7 @@ export function economyFilterCounts(
 export function partitionDrafts(rows: EconomyRow[]) {
   return {
     verifiable: rows.filter(row => row.status === 'Draft' && !row.verifyBlocker),
-    review: rows.filter(needsReview),
+    review: rows.filter(row => row.status === 'Draft' && needsReview(row)),
   };
 }
 

@@ -2,11 +2,10 @@
 
 import { revalidatePath } from 'next/cache';
 
-import { formatApiError } from '@eventuras/core/errors';
 import { actionError, actionSuccess, ServerActionResult } from '@eventuras/core-nextjs/actions';
 import { Logger } from '@eventuras/logger';
 
-import { readCorrelationIdFromResponse } from '@/lib/correlation-id';
+import { apiErrorFromResponse } from '@/lib/api-error-response';
 import { client } from '@/lib/eventuras-client';
 import {
   CustomerField,
@@ -121,12 +120,7 @@ export async function getOrderDetail(orderId: number): Promise<ServerActionResul
     if (!response.data) {
       logger.error({ orderId, error: response.error }, 'Failed to fetch order');
       return actionError(
-        formatApiError(
-          response.error,
-          'Failed to load order',
-          response.response?.status,
-          response.response ? readCorrelationIdFromResponse(response.response) : undefined
-        )
+        await apiErrorFromResponse(response.error, response.response, 'Failed to load order')
       );
     }
 
@@ -151,7 +145,9 @@ export async function cancelOrderAction(orderId: number): Promise<ServerActionRe
 
     if (!response.response?.ok) {
       logger.error({ orderId, error: response.error }, 'Failed to cancel order');
-      return actionError(formatApiError(response.error, 'Failed to cancel order'));
+      return actionError(
+        await apiErrorFromResponse(response.error, response.response, 'Failed to cancel order')
+      );
     }
 
     logger.info({ orderId }, 'Order cancelled');
@@ -185,7 +181,9 @@ export async function patchOrder(
 
     if (!response.data) {
       logger.error({ orderId, error: response.error }, 'Failed to patch order');
-      return actionError(formatApiError(response.error, 'Failed to update order'));
+      return actionError(
+        await apiErrorFromResponse(response.error, response.response, 'Failed to update order')
+      );
     }
 
     logger.info({ orderId }, 'Order patched successfully');
@@ -235,7 +233,9 @@ export async function invoiceOrderAction(
     }
 
     logger.error({ orderId, error: response.error }, 'Failed to create invoice');
-    return actionError(formatApiError(response.error, 'Failed to create invoice'));
+    return actionError(
+      await apiErrorFromResponse(response.error, response.response, 'Failed to create invoice')
+    );
   } catch (error) {
     logger.error({ error, orderId }, 'Error creating invoice');
     return actionError(error instanceof Error ? error.message : 'An unexpected error occurred');
@@ -257,11 +257,10 @@ export async function refreshPaymentStatus(
     if (!response.data) {
       logger.error({ invoiceId, error: response.error }, 'Failed to refresh payment status');
       return actionError(
-        formatApiError(
+        await apiErrorFromResponse(
           response.error,
-          'Failed to check payment status',
-          response.response?.status,
-          response.response ? readCorrelationIdFromResponse(response.response) : undefined
+          response.response,
+          'Failed to check payment status'
         )
       );
     }

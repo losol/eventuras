@@ -106,7 +106,9 @@
       "title": "Mange besøkende akkurat nå",
       "description": "Det er litt travelt her akkurat nå. Prøv igjen om noen sekunder.",
       "retry": "Prøv igjen"
-    }
+    },
+    "serverError": "Noe gikk galt hos oss. Prøv igjen litt senere.",
+    "serverErrorWithReference": "Noe gikk galt hos oss. Prøv igjen litt senere. Oppgi referanse {reference} hvis du kontakter support."
   },
   "event-not-found": "Arrangement ikke funnet",
   "events": {

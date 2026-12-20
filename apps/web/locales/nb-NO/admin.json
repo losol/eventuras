@@ -142,11 +142,14 @@
         "create": "Opprett og fortsett",
         "retry": "Prøv igjen",
         "cancel": "Avbryt",
-        "created": "Oppsett opprettet i {provider}",
         "stillMissing": "Noe kunne ikke opprettes. Se meldingene i listen.",
-        "createFailed": "Kunne ikke opprette oppsettet. Prøv igjen.",
         "accountingSystem": "regnskapssystemet"
-      }
+      },
+      "noOrderLines": "Ingen ordrelinjer. Legg til produkter eller avbestill ordren.",
+      "previewFailed": "Kunne ikke sjekke fakturaen",
+      "failedList": "{count, plural, one {# ordre ble ikke fakturert} other {# ordre ble ikke fakturert}}",
+      "failedNote": "Ordrene er ikke endret. Rett feilen og prøv igjen.",
+      "notesHeading": "Merknader fra regnskapssystemet"
     },
     "invoiceSync": {
       "button": "Synkroniser fakturaer",
@@ -226,7 +229,8 @@
       "noPayer": "Mangler betaler",
       "ehfWithoutOrgNumber": "EHF uten org.nr.",
       "registrationCancelled": "Registreringen er avbestilt. Ikke fakturer.",
-      "draft": "Ikke verifisert"
+      "draft": "Ikke verifisert",
+      "noOrderLines": "Ingen ordrelinjer"
     },
     "invoice": {
       "number": "Faktura {id}",
@@ -251,8 +255,10 @@
         "reasons": {
           "registrationCancelled": "Påmeldingen er avbestilt.",
           "noPayer": "Ordren mangler betaler.",
-          "ehfWithoutOrgNumber": "EHF-faktura krever organisasjonsnummer, og betaleren mangler det."
-        }
+          "ehfWithoutOrgNumber": "EHF-faktura krever organisasjonsnummer, og betaleren mangler det.",
+          "noOrderLines": "Ordren har ingen ordrelinjer, så det er ingenting å fakturere."
+        },
+        "noOrderLines": "Legg til produkter eller avbestill ordren"
       }
     }
   },

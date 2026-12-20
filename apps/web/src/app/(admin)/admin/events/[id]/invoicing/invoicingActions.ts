@@ -2,11 +2,10 @@
 
 import { revalidatePath } from 'next/cache';
 
-import { formatApiError } from '@eventuras/core/errors';
 import { actionError, actionSuccess, ServerActionResult } from '@eventuras/core-nextjs/actions';
 import { Logger } from '@eventuras/logger';
 
-import { readCorrelationIdFromResponse } from '@/lib/correlation-id';
+import { apiErrorFromResponse } from '@/lib/api-error-response';
 import {
   CustomerField,
   EventInvoicePaymentStatusDto,
@@ -69,7 +68,9 @@ async function getEventOrders(
 
       if (!response.data) {
         logger.error({ eventId, page, error: response.error }, 'Failed to load orders to invoice');
-        return actionError(formatApiError(response.error, 'Failed to load orders'));
+        return actionError(
+          await apiErrorFromResponse(response.error, response.response, 'Failed to load orders')
+        );
       }
 
       // The list endpoint's response is untyped in the SDK.
@@ -95,7 +96,13 @@ export async function previewInvoice(
 
     if (!response.data) {
       logger.error({ orderId, error: response.error }, 'Failed to preview invoice');
-      return actionError(formatApiError(response.error, 'Failed to look up the customer'));
+      return actionError(
+        await apiErrorFromResponse(
+          response.error,
+          response.response,
+          'Failed to look up the customer'
+        )
+      );
     }
 
     return actionSuccess(response.data);
@@ -119,7 +126,9 @@ export async function sendInvoice(
 
     if (!response.data) {
       logger.error({ orderId, error: response.error }, 'Failed to create invoice');
-      return actionError(formatApiError(response.error, 'Failed to create invoice'));
+      return actionError(
+        await apiErrorFromResponse(response.error, response.response, 'Failed to create invoice')
+      );
     }
 
     logger.info({ orderId, fields: customerFieldsToUpdate }, 'Invoice sent to accounting system');
@@ -145,12 +154,7 @@ export async function refreshEventPaymentStatus(
     if (!response.data) {
       logger.error({ eventId, error: response.error }, 'Failed to sync invoice payment status');
       return actionError(
-        formatApiError(
-          response.error,
-          'Failed to sync invoices',
-          response.response?.status,
-          response.response ? readCorrelationIdFromResponse(response.response) : undefined
-        )
+        await apiErrorFromResponse(response.error, response.response, 'Failed to sync invoices')
       );
     }
 
@@ -177,7 +181,13 @@ export async function getInvoicingSetup(
 
     if (!response.data) {
       logger.error({ eventId, error: response.error }, 'Failed to check invoicing setup');
-      return actionError(formatApiError(response.error, 'Failed to check the accounting setup'));
+      return actionError(
+        await apiErrorFromResponse(
+          response.error,
+          response.response,
+          'Failed to check the accounting setup'
+        )
+      );
     }
 
     return actionSuccess(response.data);
@@ -199,7 +209,13 @@ export async function createInvoicingSetup(
 
     if (!response.data) {
       logger.error({ eventId, error: response.error }, 'Failed to create invoicing setup');
-      return actionError(formatApiError(response.error, 'Failed to create the accounting setup'));
+      return actionError(
+        await apiErrorFromResponse(
+          response.error,
+          response.response,
+          'Failed to create the accounting setup'
+        )
+      );
     }
 
     const { ready, provider } = response.data;
