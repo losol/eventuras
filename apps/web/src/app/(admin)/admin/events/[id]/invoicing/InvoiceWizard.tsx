@@ -1,13 +1,12 @@
 'use client';
 
-import { useState } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
-import { formatPrice } from '@eventuras/core/currency';
 import { Logger } from '@eventuras/logger';
 import { Button } from '@eventuras/ratio-ui/core/Button';
+import { Heading } from '@eventuras/ratio-ui/core/Heading';
 import { Loading } from '@eventuras/ratio-ui/core/Loading';
-import { Panel } from '@eventuras/ratio-ui/core/Panel';
 import { Text } from '@eventuras/ratio-ui/core/Text';
 import { Checkbox, CheckBoxLabel } from '@eventuras/ratio-ui/forms';
 import { Drawer } from '@eventuras/ratio-ui/layout/Drawer';
@@ -20,7 +19,9 @@ import { getPaymentMethodLabel } from '@/lib/paymentMethod';
 
 import { defaultChoices, FieldChoices, fieldsToUpdate, needsReview } from './customerFieldChoices';
 import { CustomerFieldReview } from './CustomerFieldReview';
-import { directDelivery, directSummary, needsConfirmation } from './invoiceDelivery';
+import { isHandled, notApprovedOf, type SendResult, sendResultOf } from './invoiceApproval';
+import { InvoiceApprovalList } from './InvoiceApprovalList';
+import { directDelivery, invoicingMode } from './invoiceDelivery';
 import {
   getDraftOrders,
   getInvoiceableOrders,
@@ -34,7 +35,7 @@ const logger = Logger.create({
   context: { component: 'InvoiceWizard' },
 });
 
-type Outcome = 'sent' | 'skipped' | 'failed';
+type Outcome = 'sent' | 'skipped' | 'failed' | 'notApproved';
 
 /** Previewed orders: those that match go straight through, the rest wait for a choice. */
 type Prepared = {
@@ -43,12 +44,22 @@ type Prepared = {
   previews: Record<number, InvoicePreviewDto>;
 };
 
+/** Invoices sent to customers, each approved on its own card. */
+type Approval = {
+  orders: OrderDto[];
+  previews: Record<number, InvoicePreviewDto>;
+};
+
+type Progress = { done: number; total: number };
+
 const payerOf = (order: OrderDto) =>
   order.registration?.customerName ?? order.user?.name ?? `#${order.orderId}`;
 
+const choicesFor = (previews: Record<number, InvoicePreviewDto>, order: OrderDto) =>
+  defaultChoices(previews[order.orderId!]?.fields ?? []);
+
 export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
   const t = useTranslations('admin.economy.invoicing');
-  const locale = useLocale();
   const toast = useToast();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -58,15 +69,21 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
   const [index, setIndex] = useState(0);
   const [previews, setPreviews] = useState<Record<number, InvoicePreviewDto>>({});
   const [choices, setChoices] = useState<FieldChoices>({});
-  const [checking, setChecking] = useState<{ done: number; total: number } | null>(null);
+  const [checking, setChecking] = useState<Progress | null>(null);
   const [busy, setBusy] = useState(false);
   const [outcomes, setOutcomes] = useState<Record<number, Outcome>>({});
   const [drafts, setDrafts] = useState<OrderDto[]>([]);
   const [draftSelected, setDraftSelected] = useState<Set<number>>(new Set());
-  const [verifying, setVerifying] = useState<{ done: number; total: number } | null>(null);
-  const [pending, setPending] = useState<Prepared | null>(null);
-  const [sending, setSending] = useState<{ done: number; total: number } | null>(null);
+  const [verifying, setVerifying] = useState<Progress | null>(null);
+  const [sending, setSending] = useState<Progress | null>(null);
   const [direct, setDirect] = useState(false);
+  const [approval, setApproval] = useState<Approval | null>(null);
+  const [approvalChoices, setApprovalChoices] = useState<Record<number, FieldChoices>>({});
+  const [results, setResults] = useState<Record<number, SendResult>>({});
+  const [sendingId, setSendingId] = useState<number | null>(null);
+  const [notApproved, setNotApproved] = useState<OrderDto[]>([]);
+  // Guards against a second send starting before the disabled buttons have rendered.
+  const inFlight = useRef(false);
 
   const current = queue[index];
   const preview = current ? previews[current.orderId!] : undefined;
@@ -76,7 +93,7 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
     if (drafts.length > 0) return 'drafts';
     if (checking) return 'checking';
     if (sending) return 'sending';
-    if (pending) return 'confirm';
+    if (approval) return 'approve';
     if (queue.length === 0 && Object.keys(outcomes).length === 0) return 'select';
     return current ? 'review' : 'done';
   })();
@@ -88,7 +105,9 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
     setIndex(0);
     setOutcomes({});
     setPreviews({});
-    setPending(null);
+    setApproval(null);
+    setResults({});
+    setNotApproved([]);
     setDirect(false);
     const draftResult = await getDraftOrders(eventId);
     if (draftResult.success) {
@@ -140,14 +159,14 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
     if (!result.success) {
       logger.error({ orderId: order.orderId, error: result.error }, 'Failed to send invoice');
       toast.error(t('sendFailed'));
-      return 'failed' as const;
+      return result;
     }
     showInvoiceFeedback(toast, result.data, {
       sent: t('feedback.sent'),
       queued: t('feedback.queued'),
       sendFailed: t('feedback.sendFailed'),
     });
-    return 'sent' as const;
+    return result;
   };
 
   // Preview every order first; nothing is sent until the admin has seen where it goes.
@@ -168,23 +187,27 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
       setChecking({ done: i + 1, total: chosen.length });
     }
 
-    const summary = directSummary([...prepared.matching, ...prepared.toReview], prepared.previews);
-    setDirect(summary.count > 0);
+    const mode = invoicingMode(Object.values(prepared.previews));
+    setDirect(mode === 'approve');
     setChecking(null);
-    if (needsConfirmation(summary)) setPending(prepared);
-    else await proceed(prepared);
+    if (mode === 'approve') {
+      const previewed = chosen.filter(o => prepared.previews[o.orderId!]);
+      setApproval({ orders: previewed, previews: prepared.previews });
+      setApprovalChoices(
+        Object.fromEntries(previewed.map(o => [o.orderId!, choicesFor(prepared.previews, o)]))
+      );
+      setResults({});
+    } else {
+      await createDrafts(prepared);
+    }
   };
 
-  const back = () => {
-    setPending(null);
-    setOutcomes({});
-  };
-
-  const proceed = async ({ matching, toReview, previews: found }: Prepared) => {
-    setPending(null);
+  // Draft flow: matching orders go straight through, the rest are reviewed one by one.
+  const createDrafts = async ({ matching, toReview, previews: found }: Prepared) => {
     setSending({ done: 0, total: matching.length });
     for (const [i, order] of matching.entries()) {
-      record(order, await deliver(order, defaultChoices(found[order.orderId!]?.fields ?? [])));
+      const result = await deliver(order, choicesFor(found, order));
+      record(order, result.success ? 'sent' : 'failed');
       setSending({ done: i + 1, total: matching.length });
     }
 
@@ -192,32 +215,64 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
     setQueue(toReview);
     setIndex(0);
     const first = toReview[0];
-    if (first) setChoices(defaultChoices(found[first.orderId!]?.fields ?? []));
+    if (first) setChoices(choicesFor(found, first));
     setSending(null);
+  };
+
+  const approveAndSend = async (order: OrderDto) => {
+    if (inFlight.current || !approval) return;
+    inFlight.current = true;
+    const orderId = order.orderId!;
+    setSendingId(orderId);
+    try {
+      const result = await deliver(order, approvalChoices[orderId] ?? {});
+      const sendResult: SendResult = result.success
+        ? sendResultOf(result.data)
+        : { status: 'failed', message: result.error.message };
+      if (result.success) logger.info({ orderId, status: sendResult.status }, 'Invoice approved');
+      setResults(r => ({ ...r, [orderId]: sendResult }));
+    } finally {
+      inFlight.current = false;
+      setSendingId(null);
+    }
+  };
+
+  const finishApproval = () => {
+    if (!approval) return;
+    for (const order of approval.orders) {
+      const result = results[order.orderId!];
+      if (isHandled(result)) record(order, 'sent');
+      else record(order, result ? 'failed' : 'notApproved');
+    }
+    setNotApproved(notApprovedOf(approval.orders, results));
+    setApproval(null);
+  };
+
+  const backToSelect = () => {
+    setApproval(null);
+    setOutcomes({});
+    setResults({});
   };
 
   const next = (order: OrderDto, outcome: Outcome) => {
     record(order, outcome);
     const following = queue[index + 1];
     setIndex(index + 1);
-    if (following) setChoices(defaultChoices(previews[following.orderId!]?.fields ?? []));
+    if (following) setChoices(choicesFor(previews, following));
   };
 
   const send = async (order: OrderDto) => {
     setBusy(true);
     try {
-      next(order, await deliver(order, choices));
+      const result = await deliver(order, choices);
+      next(order, result.success ? 'sent' : 'failed');
     } finally {
       setBusy(false);
     }
   };
 
-  const fields = preview?.fields ?? [];
   const channel = directDelivery(preview);
-  const summary = pending
-    ? directSummary([...pending.matching, ...pending.toReview], pending.previews)
-    : null;
-  const count = (outcome: Outcome) => Object.values(outcomes).filter(o => o === outcome).length;
+  const anySent = Object.values(results).some(isHandled);
 
   return (
     <>
@@ -230,109 +285,49 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
           {step === 'loading' && <Loading showLabel labels={{ loading: t('loading') }} />}
 
           {step === 'drafts' && (
-            <Stack gap="sm">
-              <Text>{t('draftsIntro', { count: drafts.length })}</Text>
-              <Checkbox
-                id="invoice-draft-select-all"
-                checked={draftSelected.size === drafts.length}
-                onChange={e =>
-                  setDraftSelected(
-                    e.target.checked ? new Set(drafts.map(o => o.orderId!)) : new Set()
-                  )
-                }
-              >
-                <CheckBoxLabel>{t('selectAll', { count: drafts.length })}</CheckBoxLabel>
-              </Checkbox>
-              {drafts.map(order => (
-                <Checkbox
-                  key={order.orderId}
-                  id={`invoice-draft-${order.orderId}`}
-                  checked={draftSelected.has(order.orderId!)}
-                  onChange={e => {
-                    const nextSelected = new Set(draftSelected);
-                    if (e.target.checked) nextSelected.add(order.orderId!);
-                    else nextSelected.delete(order.orderId!);
-                    setDraftSelected(nextSelected);
-                  }}
-                >
-                  <CheckBoxLabel>
-                    {payerOf(order)} · #{order.orderId} ·{' '}
-                    {getPaymentMethodLabel(order.paymentMethod)}
-                  </CheckBoxLabel>
-                </Checkbox>
-              ))}
-            </Stack>
+            <OrderChecklist
+              idPrefix="invoice-draft"
+              intro={t('draftsIntro', { count: drafts.length })}
+              orders={drafts}
+              selected={draftSelected}
+              onChange={setDraftSelected}
+            />
           )}
 
           {step === 'verifying' && verifying && (
-            <Loading
-              showLabel
-              labels={{
-                loading: t('verifying', { done: verifying.done, total: verifying.total }),
-              }}
-            />
+            <ProgressLabel label={t('verifying', { ...verifying })} />
           )}
 
           {step === 'select' && orders?.length === 0 && <Text>{t('nothingToInvoice')}</Text>}
 
           {step === 'select' && orders && orders.length > 0 && (
-            <Stack gap="sm">
-              <Text>{t('selectIntro')}</Text>
-              <Checkbox
-                id="invoice-select-all"
-                checked={selected.size === orders.length}
-                onChange={e =>
-                  setSelected(e.target.checked ? new Set(orders.map(o => o.orderId!)) : new Set())
-                }
-              >
-                <CheckBoxLabel>{t('selectAll', { count: orders.length })}</CheckBoxLabel>
-              </Checkbox>
-              {orders.map(order => (
-                <Checkbox
-                  key={order.orderId}
-                  id={`invoice-order-${order.orderId}`}
-                  checked={selected.has(order.orderId!)}
-                  onChange={e => {
-                    const nextSelected = new Set(selected);
-                    if (e.target.checked) nextSelected.add(order.orderId!);
-                    else nextSelected.delete(order.orderId!);
-                    setSelected(nextSelected);
-                  }}
-                >
-                  <CheckBoxLabel>
-                    {payerOf(order)} · #{order.orderId} ·{' '}
-                    {getPaymentMethodLabel(order.paymentMethod)}
-                  </CheckBoxLabel>
-                </Checkbox>
-              ))}
-            </Stack>
+            <OrderChecklist
+              idPrefix="invoice-order"
+              intro={t('selectIntro')}
+              orders={orders}
+              selected={selected}
+              onChange={setSelected}
+            />
           )}
 
           {step === 'checking' && checking && (
-            <Loading
-              showLabel
-              labels={{ loading: t('checking', { done: checking.done, total: checking.total }) }}
-            />
+            <ProgressLabel label={t('checking', { ...checking })} />
           )}
 
-          {step === 'sending' && sending && (
-            <Loading
-              showLabel
-              labels={{ loading: t('sending', { done: sending.done, total: sending.total }) }}
-            />
-          )}
+          {step === 'sending' && sending && <ProgressLabel label={t('sending', { ...sending })} />}
 
-          {step === 'confirm' && summary && (
-            <Panel status="warning" accent="flush">
-              <p>
-                {summary.total === null
-                  ? t('confirmDirectNoSum', { count: summary.count })
-                  : t('confirmDirect', {
-                      count: summary.count,
-                      sum: formatPrice(summary.total, undefined, locale),
-                    })}
-              </p>
-            </Panel>
+          {step === 'approve' && approval && (
+            <InvoiceApprovalList
+              orders={approval.orders}
+              previews={approval.previews}
+              choices={approvalChoices}
+              results={results}
+              sendingId={sendingId}
+              onChoicesChange={(orderId, value) =>
+                setApprovalChoices(c => ({ ...c, [orderId]: value }))
+              }
+              onSend={order => void approveAndSend(order)}
+            />
           )}
 
           {step === 'review' && current && preview && (
@@ -342,22 +337,17 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
                 {current.orderId}
               </Text>
               <Text>{t('differs')}</Text>
-              <CustomerFieldReview fields={fields} choices={choices} onChange={setChoices} />
+              <CustomerFieldReview
+                fields={preview.fields ?? []}
+                choices={choices}
+                onChange={setChoices}
+              />
               <Text>{channel ? t('directNotice', { channel }) : t('draftNotice')}</Text>
             </Stack>
           )}
 
           {step === 'done' && (
-            <Stack gap="sm">
-              <Text>
-                {t('summary', {
-                  sent: count('sent'),
-                  skipped: count('skipped'),
-                  failed: count('failed'),
-                })}
-              </Text>
-              {!direct && count('sent') > 0 && <Text>{t('draftNotice')}</Text>}
-            </Stack>
+            <InvoicingResult outcomes={outcomes} direct={direct} notApproved={notApproved} />
           )}
         </Drawer.Body>
         <Drawer.Footer>
@@ -380,14 +370,16 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
               {t('start', { count: selected.size })}
             </Button>
           )}
-          {step === 'confirm' && pending && (
+          {step === 'approve' && (
             <>
-              <Button variant="primary" onClick={() => void proceed(pending)}>
-                {t('confirmSend')}
+              <Button variant="primary" disabled={sendingId !== null} onClick={finishApproval}>
+                {t('approve.finish')}
               </Button>
-              <Button variant="secondary" onClick={back}>
-                {t('back')}
-              </Button>
+              {!anySent && (
+                <Button variant="secondary" disabled={sendingId !== null} onClick={backToSelect}>
+                  {t('back')}
+                </Button>
+              )}
             </>
           )}
           {step === 'review' && current && (
@@ -408,5 +400,97 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
         </Drawer.Footer>
       </Drawer>
     </>
+  );
+}
+
+const ProgressLabel = ({ label }: { label: string }) => (
+  <Loading showLabel labels={{ loading: label }} />
+);
+
+type OrderChecklistProps = {
+  idPrefix: string;
+  intro: string;
+  orders: OrderDto[];
+  selected: Set<number>;
+  onChange: (selected: Set<number>) => void;
+};
+
+/** Orders with a checkbox each, and one to pick them all. */
+function OrderChecklist({
+  idPrefix,
+  intro,
+  orders,
+  selected,
+  onChange,
+}: Readonly<OrderChecklistProps>) {
+  const t = useTranslations('admin.economy.invoicing');
+  const toggle = (orderId: number, checked: boolean) => {
+    const nextSelected = new Set(selected);
+    if (checked) nextSelected.add(orderId);
+    else nextSelected.delete(orderId);
+    onChange(nextSelected);
+  };
+
+  return (
+    <Stack gap="sm">
+      <Text>{intro}</Text>
+      <Checkbox
+        id={`${idPrefix}-select-all`}
+        checked={selected.size === orders.length}
+        onChange={e =>
+          onChange(e.target.checked ? new Set(orders.map(o => o.orderId!)) : new Set())
+        }
+      >
+        <CheckBoxLabel>{t('selectAll', { count: orders.length })}</CheckBoxLabel>
+      </Checkbox>
+      {orders.map(order => (
+        <Checkbox
+          key={order.orderId}
+          id={`${idPrefix}-${order.orderId}`}
+          checked={selected.has(order.orderId!)}
+          onChange={e => toggle(order.orderId!, e.target.checked)}
+        >
+          <CheckBoxLabel>
+            {payerOf(order)} · #{order.orderId} · {getPaymentMethodLabel(order.paymentMethod)}
+          </CheckBoxLabel>
+        </Checkbox>
+      ))}
+    </Stack>
+  );
+}
+
+type InvoicingResultProps = {
+  outcomes: Record<number, Outcome>;
+  direct: boolean;
+  notApproved: OrderDto[];
+};
+
+/** What happened: counts, and the invoices left unsent because nobody approved them. */
+function InvoicingResult({ outcomes, direct, notApproved }: Readonly<InvoicingResultProps>) {
+  const t = useTranslations('admin.economy.invoicing');
+  const count = (outcome: Outcome) => Object.values(outcomes).filter(o => o === outcome).length;
+
+  return (
+    <Stack gap="sm">
+      <Text>
+        {t('summary', { sent: count('sent'), skipped: count('skipped'), failed: count('failed') })}
+      </Text>
+      {!direct && count('sent') > 0 && <Text>{t('draftNotice')}</Text>}
+      {notApproved.length > 0 && (
+        <section aria-labelledby="invoice-not-approved">
+          <Heading as="h3" size="sm" id="invoice-not-approved">
+            {t('approve.notApproved', { count: notApproved.length })}
+          </Heading>
+          <ul className="list-disc pl-5">
+            {notApproved.map(order => (
+              <li key={order.orderId}>
+                {payerOf(order)} · #{order.orderId}
+              </li>
+            ))}
+          </ul>
+          <Text>{t('approve.notApprovedNote')}</Text>
+        </section>
+      )}
+    </Stack>
   );
 }

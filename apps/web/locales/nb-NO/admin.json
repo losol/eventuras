@@ -97,14 +97,24 @@
       "createDraft": "Lag fakturautkast",
       "directNotice": "{channel, select, email {Fakturaen sendes direkte til kunden på e-post.} ehf {Fakturaen sendes direkte til kunden som EHF.} other {Fakturaen sendes direkte til kunden.}}",
       "draftNotice": "Det lages et utkast som må godkjennes i regnskapssystemet.",
-      "confirmDirect": "{count, plural, one {# faktura sendes} other {# fakturaer sendes}} direkte til kunden, totalt {sum}.",
-      "confirmDirectNoSum": "{count, plural, one {# faktura sendes} other {# fakturaer sendes}} direkte til kunden.",
-      "confirmSend": "Bekreft og send",
       "back": "Tilbake",
       "feedback": {
         "sent": "Faktura sendt til kunden",
         "queued": "Fakturaen står i kø for sending",
         "sendFailed": "Fakturaen ble ikke sendt"
+      },
+      "approve": {
+        "intro": "Fakturaene sendes direkte til kunden. Se over hver enkelt, og godkjenn og send dem én og én. Fakturaer du ikke sender, blir stående som verifiserte ordre.",
+        "remaining": "{count, plural, =0 {Alle fakturaene er behandlet.} one {# faktura venter på godkjenning.} other {# fakturaer venter på godkjenning.}}",
+        "unknownCustomer": "Ukjent kunde",
+        "delivery": "Levering",
+        "deliveryTo": "{channel, select, email {E-post til {to}} ehf {EHF til org.nr. {to}} other {Sendes direkte til kunden}}",
+        "contact": "Kontaktperson",
+        "send": "Godkjenn og send",
+        "result": "{status, select, sent {Sendt til kunden.} queued {Står i kø for sending.} sendFailed {Fakturaen er laget, men ble ikke sendt.} created {Fakturaen er laget.} other {Kunne ikke sende fakturaen. Prøv igjen.}}",
+        "finish": "Ferdig",
+        "notApproved": "Ikke sendt (ikke godkjent): {count, plural, one {# faktura} other {# fakturaer}}",
+        "notApprovedNote": "Ordrene er ikke endret og står fortsatt som verifisert."
       }
     },
     "invoiceSync": {
