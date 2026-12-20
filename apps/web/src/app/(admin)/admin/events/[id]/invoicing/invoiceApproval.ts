@@ -3,7 +3,7 @@ import type { InvoiceFeedbackDto, OrderDto } from '@/lib/eventuras-sdk';
 /** How sending one approved invoice went. `failed` means nothing was created and it can be retried. */
 export type SendStatus = 'sent' | 'queued' | 'sendFailed' | 'created' | 'failed';
 
-export type SendResult = { status: SendStatus; message?: string };
+export type SendResult = { status: SendStatus; message?: string; notes?: string[] };
 
 const STATUS_BY_CODE: Record<string, SendStatus> = {
   'invoice.sent': 'sent',
@@ -11,12 +11,18 @@ const STATUS_BY_CODE: Record<string, SendStatus> = {
   'invoice.send.failed': 'sendFailed',
 };
 
+/** What the accounting system said besides how sending went, e.g. a delivery fallback. */
+export const feedbackNotes = (feedback: InvoiceFeedbackDto[] | undefined): string[] =>
+  (feedback ?? []).filter(f => !(f.code in STATUS_BY_CODE) && f.message).map(f => f.message);
+
 /** The result of a created invoice, read from what the accounting system reported. */
 export function sendResultOf(feedback: InvoiceFeedbackDto[] | undefined): SendResult {
   const item = (feedback ?? []).find(f => f.code in STATUS_BY_CODE);
-  return item
+  const notes = feedbackNotes(feedback);
+  const result: SendResult = item
     ? { status: STATUS_BY_CODE[item.code]!, message: item.message }
     : { status: 'created' };
+  return notes.length > 0 ? { ...result, notes } : result;
 }
 
 /** Done with: the invoice was created, whether or not it reached the customer. */

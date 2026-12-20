@@ -30,6 +30,8 @@ export type InvoiceApprovalListProps = {
   previews: Record<number, InvoicePreviewDto>;
   choices: Record<number, FieldChoices>;
   results: Record<number, SendResult>;
+  /** Orders that could not be previewed, with the reason; they can't be sent. */
+  failures: Record<number, string>;
   sendingId: number | null;
   onChoicesChange: (orderId: number, choices: FieldChoices) => void;
   onSend: (order: OrderDto) => void;
@@ -41,30 +43,41 @@ export function InvoiceApprovalList({
   previews,
   choices,
   results,
+  failures,
   sendingId,
   onChoicesChange,
   onSend,
 }: Readonly<InvoiceApprovalListProps>) {
   const t = useTranslations('admin.economy.invoicing.approve');
-  const remaining = orders.filter(o => !isHandled(results[o.orderId!])).length;
+  const remaining = orders.filter(
+    o => !failures[o.orderId!] && !isHandled(results[o.orderId!])
+  ).length;
 
   return (
     <Stack gap="md">
       <Text>{t('intro')}</Text>
       <Text>{t('remaining', { count: remaining })}</Text>
-      {orders.map(order => (
-        <InvoiceApprovalCard
-          key={order.orderId}
-          order={order}
-          preview={previews[order.orderId!]}
-          choices={choices[order.orderId!] ?? {}}
-          result={results[order.orderId!]}
-          sending={sendingId === order.orderId}
-          canSendNow={canSend(results[order.orderId!], sendingId)}
-          onChoicesChange={value => onChoicesChange(order.orderId!, value)}
-          onSend={() => onSend(order)}
-        />
-      ))}
+      {orders.map(order =>
+        failures[order.orderId!] ? (
+          <PreviewFailedCard
+            key={order.orderId}
+            order={order}
+            message={failures[order.orderId!]!}
+          />
+        ) : (
+          <InvoiceApprovalCard
+            key={order.orderId}
+            order={order}
+            preview={previews[order.orderId!]}
+            choices={choices[order.orderId!] ?? {}}
+            result={results[order.orderId!]}
+            sending={sendingId === order.orderId}
+            canSendNow={canSend(results[order.orderId!], sendingId)}
+            onChoicesChange={value => onChoicesChange(order.orderId!, value)}
+            onSend={() => onSend(order)}
+          />
+        )
+      )}
     </Stack>
   );
 }
@@ -127,11 +140,40 @@ function InvoiceApprovalCard({
       <Card.Footer>
         <output className="min-w-0">{result && <ApprovalResult result={result} />}</output>
         {!handled && (
-          <Button variant="primary" loading={sending} disabled={!canSendNow} onClick={onSend}>
+          <Button
+            variant="primary"
+            loading={sending}
+            disabled={!canSendNow}
+            onClick={onSend}
+            testId={`invoice-approve-send-${order.orderId}`}
+          >
             {channel ? t('approve.send') : t('createDraft')}
           </Button>
         )}
       </Card.Footer>
+    </Card>
+  );
+}
+
+/** An order the accounting system could not check; the admin goes on with the others. */
+function PreviewFailedCard({ order, message }: Readonly<{ order: OrderDto; message: string }>) {
+  const t = useTranslations('admin.economy.invoicing');
+  const customer = invoiceCustomer(order);
+  const headingId = `invoice-approval-${order.orderId}`;
+
+  return (
+    <Card as="article" border padding="md" gap="sm" aria-labelledby={headingId}>
+      <Card.Header>
+        <Heading as="h3" size="sm" id={headingId}>
+          {customer.name ?? t('approve.unknownCustomer')} · #{order.orderId}
+        </Heading>
+      </Card.Header>
+      <Card.Body>
+        <Panel status="error" accent="flush">
+          <p>{t('previewFailed')}</p>
+          <p>{message}</p>
+        </Panel>
+      </Card.Body>
     </Card>
   );
 }
@@ -182,6 +224,9 @@ function ApprovalResult({ result }: Readonly<{ result: SendResult }>) {
     <Panel status={PANEL_STATUS[result.status]} accent="flush">
       <p>{t('result', { status: result.status })}</p>
       {result.message && <p>{result.message}</p>}
+      {result.notes?.map(note => (
+        <p key={note}>{note}</p>
+      ))}
     </Panel>
   );
 }

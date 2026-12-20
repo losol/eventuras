@@ -24,6 +24,7 @@ import { getPaymentMethodLabel } from '@/lib/paymentMethod';
 
 import {
   buildEconomyRows,
+  canVerifyAnyway,
   ECONOMY_FILTERS,
   type EconomyFilter,
   economyFilterCounts,
@@ -164,6 +165,7 @@ type ActionsCellProps = {
 
 const ActionsCell = ({ row, busy, onVerify, onReview }: Readonly<ActionsCellProps>) => {
   const t = useTranslations('admin.economy.verify');
+  if (!canVerifyAnyway(row)) return <NoOrderLinesHint row={row} />;
   if (row.status !== 'Draft') return null;
   if (needsReview(row)) {
     return (
@@ -199,6 +201,23 @@ const ActionsCell = ({ row, busy, onVerify, onReview }: Readonly<ActionsCellProp
     >
       {t('button')}
     </Button>
+  );
+};
+
+/** Nothing to invoice: the order needs products, or cancelling. Verifying anyway can't fix it. */
+const NoOrderLinesHint = ({ row }: Readonly<{ row: EconomyRow }>) => {
+  const t = useTranslations('admin.economy.verify.review');
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Text as="span" size="sm">
+        {t('noOrderLines')}
+      </Text>
+      {row.registrationId != null && (
+        <Link href={`/admin/registrations/${row.registrationId}`} className="text-sm">
+          {t('seeRegistration')}
+        </Link>
+      )}
+    </div>
   );
 };
 

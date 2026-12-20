@@ -4,6 +4,7 @@ import type { OrderDto, RegistrationDto } from '@/lib/eventuras-sdk';
 
 import {
   buildEconomyRows,
+  canVerifyAnyway,
   ECONOMY_FILTERS,
   economyFilterCounts,
   isEconomyFilter,
@@ -108,6 +109,32 @@ describe('buildEconomyRows', () => {
     expect(row.verifyBlocker).toBeUndefined();
   });
 
+  it('flags an open order without order lines and puts it up for review', () => {
+    const rows = buildEconomyRows([
+      registration([order(1, { items: [] }), order(2, { status: 'Draft', items: [] })]),
+    ]);
+    expect(rows[0]).toMatchObject({ problems: ['noOrderLines'], verifyBlocker: undefined });
+    expect(rows[1]).toMatchObject({
+      problems: ['noOrderLines', 'draft'],
+      verifyBlocker: 'noOrderLines',
+    });
+    expect(rows.every(needsReview)).toBe(true);
+    expect(rows.some(canVerifyAnyway)).toBe(false);
+  });
+
+  it('makes no order lines the blocker over other problems', () => {
+    const [row] = buildEconomyRows([
+      registration([order(1, { status: 'Draft', items: [] })], { status: 'Cancelled' }),
+    ]);
+    expect(row.problems).toEqual(['noOrderLines', 'registrationCancelled', 'draft']);
+    expect(row.verifyBlocker).toBe('noOrderLines');
+  });
+
+  it('does not flag an order whose lines were not loaded', () => {
+    const [row] = buildEconomyRows([registration([order(1, { items: undefined })])]);
+    expect(row.problems).toEqual([]);
+  });
+
   it('leaves invoiced and cancelled orders without problems', () => {
     const rows = buildEconomyRows([
       registration([order(1, { status: 'Invoiced' }), order(2, { status: 'Cancelled' })], {
@@ -170,12 +197,15 @@ describe('partitionDrafts', () => {
       user: { name: '', email: '' },
     }),
     registration([order(5, { status: 'Verified' })], { registrationId: 5, status: 'Cancelled' }),
+    registration([order(6, { status: 'Draft', items: [] })], { registrationId: 6 }),
+    registration([order(7, { items: [] })], { registrationId: 7 }),
+    registration([order(8, { status: 'Invoiced', items: [] })], { registrationId: 8 }),
   ]);
 
   it('separates drafts that can be verified from those to review', () => {
     const { verifiable, review } = partitionDrafts(rows);
     expect(verifiable.map(r => r.orderId)).toEqual([1]);
-    expect(review.map(r => r.orderId).sort()).toEqual([2, 4]);
+    expect(review.map(r => r.orderId).sort()).toEqual([2, 4, 6]);
   });
 
   it('only asks to review drafts, not verified orders with problems', () => {
@@ -184,10 +214,15 @@ describe('partitionDrafts', () => {
     expect(needsReview(verified)).toBe(false);
   });
 
+  it('puts verified orders without lines up for review, but not invoiced ones', () => {
+    expect(needsReview(rows.find(r => r.orderId === 7)!)).toBe(true);
+    expect(needsReview(rows.find(r => r.orderId === 8)!)).toBe(false);
+  });
+
   it('matches the review tab and its count', () => {
     const reviewIds = rows.filter(r => matchesEconomyFilter(r, 'review')).map(r => r.orderId);
-    expect(reviewIds.sort()).toEqual([2, 4]);
-    expect(economyFilterCounts(computeOrderStatistics([]), rows).review).toBe(2);
+    expect(reviewIds.sort()).toEqual([2, 4, 6, 7]);
+    expect(economyFilterCounts(computeOrderStatistics([]), rows).review).toBe(4);
   });
 });
 

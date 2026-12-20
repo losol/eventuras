@@ -106,7 +106,9 @@
       "title": "Lots of visitors right now",
       "description": "We're a bit busy at the moment. Please try again in a few seconds.",
       "retry": "Try again"
-    }
+    },
+    "serverError": "Something went wrong on our side. Please try again later.",
+    "serverErrorWithReference": "Something went wrong on our side. Please try again later. Quote reference {reference} if you contact support."
   },
   "event-not-found": "Event not found",
   "events": {

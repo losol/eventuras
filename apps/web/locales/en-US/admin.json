@@ -142,11 +142,14 @@
         "create": "Create and continue",
         "retry": "Try again",
         "cancel": "Cancel",
-        "created": "Setup created in {provider}",
         "stillMissing": "Some items could not be created. See the messages in the list.",
-        "createFailed": "Failed to create the setup. Please try again.",
         "accountingSystem": "the accounting system"
-      }
+      },
+      "noOrderLines": "No order lines. Add products or cancel the order.",
+      "previewFailed": "Could not check the invoice",
+      "failedList": "{count, plural, one {# order was not invoiced} other {# orders were not invoiced}}",
+      "failedNote": "The orders are unchanged. Fix the problem and try again.",
+      "notesHeading": "Notes from the accounting system"
     },
     "invoiceSync": {
       "button": "Sync invoices",
@@ -226,7 +229,8 @@
       "noPayer": "No payer",
       "ehfWithoutOrgNumber": "EHF without org. no.",
       "registrationCancelled": "Registration cancelled. Do not invoice.",
-      "draft": "Not verified"
+      "draft": "Not verified",
+      "noOrderLines": "No order lines"
     },
     "invoice": {
       "number": "Invoice {id}",
@@ -251,8 +255,10 @@
         "reasons": {
           "registrationCancelled": "The registration is cancelled.",
           "noPayer": "The order has no payer.",
-          "ehfWithoutOrgNumber": "An EHF invoice needs an organization number, and the payer has none."
-        }
+          "ehfWithoutOrgNumber": "An EHF invoice needs an organization number, and the payer has none.",
+          "noOrderLines": "The order has no order lines, so there is nothing to invoice."
+        },
+        "noOrderLines": "Add products or cancel the order"
       }
     }
   },

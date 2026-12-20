@@ -4,6 +4,7 @@ import type { OrderDto } from '@/lib/eventuras-sdk';
 
 import {
   canSend,
+  feedbackNotes,
   invoiceCustomer,
   isHandled,
   notApprovedOf,
@@ -18,7 +19,7 @@ describe('sendResultOf', () => {
         { code: 'customer.updated', message: 'Updated', severity: 'Info' },
         { code: 'invoice.sent', message: 'Sent by email', severity: 'Info' },
       ])
-    ).toEqual({ status: 'sent', message: 'Sent by email' });
+    ).toEqual({ status: 'sent', message: 'Sent by email', notes: ['Updated'] });
     expect(sendResultOf([{ code: 'invoice.send.queued', message: 'Queued' }]).status).toBe(
       'queued'
     );
@@ -32,7 +33,21 @@ describe('sendResultOf', () => {
     expect(sendResultOf(undefined)).toEqual({ status: 'created' });
     expect(sendResultOf([{ code: 'customer.created', message: 'New' }])).toEqual({
       status: 'created',
+      notes: ['New'],
     });
+  });
+});
+
+describe('feedbackNotes', () => {
+  it('keeps what the accounting system said besides the send outcome', () => {
+    expect(
+      feedbackNotes([
+        { code: 'customer.delivery.fallback', message: 'Sent by email', severity: 'Warning' },
+        { code: 'invoice.sent', message: 'Sent', severity: 'Info' },
+        { code: 'customer.updated', message: '', severity: 'Info' },
+      ])
+    ).toEqual(['Sent by email']);
+    expect(feedbackNotes(undefined)).toEqual([]);
   });
 });
 
