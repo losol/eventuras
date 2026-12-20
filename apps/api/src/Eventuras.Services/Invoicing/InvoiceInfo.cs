@@ -65,9 +65,8 @@ public class InvoiceInfo
                     o.OrderLines.Select(l => new InvoiceLine
                     {
                         Type = InvoiceLineType.Product,
-                        Description = l.ProductVariantId.HasValue
-                            ? $"{l.ProductName} ({l.ProductVariantName})"
-                            : l.ProductName,
+                        Description = InvoiceLine.FormatName(l.ProductName,
+                            l.ProductVariantId.HasValue ? l.ProductVariantName : null),
                         ProductCode = l.ItemCode,
                         ProductDescription = l.ProductVariantDescription ?? l.ProductDescription,
                         SalesAccount = l.Product?.SalesAccount,

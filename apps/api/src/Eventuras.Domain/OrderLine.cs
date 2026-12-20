@@ -68,8 +68,11 @@ public class OrderLine
     /// <summary>
     ///     A string that uniquely identifies a product-variant combination
     /// </summary>
-    public string ItemCode =>
-        ProductVariantId.HasValue ? $"K{ProductId}-{ProductVariantId}" : $"K{ProductId}";
+    public string ItemCode => FormatItemCode(ProductId, ProductVariantId);
+
+    /// <summary>The item code for a product, or one of its variants.</summary>
+    public static string FormatItemCode(int? productId, int? productVariantId) =>
+        productVariantId.HasValue ? $"K{productId}-{productVariantId}" : $"K{productId}";
 
     /// <summary>
     ///     A string which combines product and productvariant name
