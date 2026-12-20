@@ -1,5 +1,42 @@
 # @eventuras/web
 
+## 3.17.0
+
+### Minor Changes
+
+- 9224315: Filter and search the admin order and registration lists. Both lists show the newest first and get status tabs, a search field (name, email, event or number) and an event filter. The filters live in the URL, so they survive a reload and can be shared as a link. The registration list also shows the event, registration time and status, and the order list shows each order's status.
+- d08796a: The economy tab on the event admin page is now a working invoice view: a one-line summary
+  replaces the tiles, filter tabs narrow the table to drafts, orders ready to invoice, unpaid or
+  paid invoices and cancellations, and each order is a row with payer, payment method, amount and
+  invoice status that opens the order drawer. Rows flag a missing payer, EHF without an org number
+  and open orders on cancelled registrations. Drafts can be verified per row or all at once. The
+  event page now loads every registration, not only the first 100.
+- 52c7e63: Admins can sync payment status for every invoice on an event with the new "Synkroniser fakturaer" button in the event's economy tab. A toast sums up what was found, and a panel lists invoices that could not be checked, with their errors, and those whose status changed.
+- 5597777: Admin order view shows snapshot prices with VAT and totals, payer, invoice status and editable comments, can cancel orders, and opens in a drawer from order lists, the user drawer and registrations.
+- b13579d: Invoices that go straight to the customer are now reviewed one by one. Each invoice gets its
+  own card with the customer, delivery, order lines, VAT and total, and is sent only when the
+  admin clicks "Approve and send" on it. Invoices left unapproved are not sent and their orders
+  stay verified. When the organization only creates drafts in PowerOffice, the wizard works as
+  before.
+- a82bba2: The invoice wizard checks the event's setup in the accounting system (project and products) before invoicing. When something is missing, a first step "Oppsett i PowerOffice" lists it and creates it before the invoices can be sent.
+- d289813: Admins can check an invoice's payment status in the accounting system from the order view.
+- b899cee: Show admins when invoicing sends the invoice straight to the customer, confirm bulk sends with count and total, and report the send outcome.
+
+### Patch Changes
+
+- b924cf4: Sending an invoice to the accounting system now shows a spinner on the button and blocks a second click until the answer comes back, so a slow PowerOffice can no longer lead to a double invoice. The invoicing wizard and the order invoice drawer also show a spinner while they load orders and look up the customer.
+- c7ace05: Drafts on the event economy tab that can't be verified safely (cancelled registration, missing payer, EHF without org number) now get their own "Review" tab and a warning in the summary. Admins can fix the payer or verify them anyway after confirming, and the bulk verify reports how many were left for review.
+- fedcc52: The invoicing wizard offers to verify draft orders first, and an order marked invoiced without a linked invoice no longer reads as not invoiced.
+- 4ce4d79: Invoicing now says why an order can't be invoiced. A rejected order shows the API's reason (for example "Order 65 has no order lines."), and a server error shows a short "Something went wrong" with a reference to quote to support, instead of the generic ASP.NET text. In the invoicing wizard, an order whose check fails gets the reason on its own card while the admin carries on with the rest, and results are shown inline rather than as toasts that covered the drawer's buttons. After an invoice is sent, the next one waiting is scrolled into view. Orders without order lines are flagged "No order lines" in the economy tab's review list, skipped by "Verify all", and can't be picked in the wizard.
+- 311ba1f: The organization settings list is compact: short labels with the description behind an info button, and switches for on/off settings.
+- Updated dependencies [1651875]
+- Updated dependencies [88ea826]
+- Updated dependencies [76f4b99]
+- Updated dependencies [0aff828]
+- Updated dependencies [7900fd4]
+- Updated dependencies [bf46632]
+  - @eventuras/event-sdk@3.12.0
+
 ## 3.16.1
 
 ### Patch Changes

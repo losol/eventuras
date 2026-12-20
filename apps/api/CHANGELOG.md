@@ -1,5 +1,24 @@
 # @eventuras/api
 
+## 3.19.0
+
+### Minor Changes
+
+- 1651875: Sort and search the admin order and registration lists. `GET /v3/orders` and `GET /v3/registrations` take `Descending` (default `true`, newest first) and `Search` (order or registration id, names, emails and event title, case-insensitive, max 100 characters). Orders now default to newest first (they used to come oldest first) and also accept `Statuses[]` next to `Status`. Registrations without a registration time now come last.
+- ffa4367: The API image now ships the migration runner (`/app/migrations`), and the Helm chart can run it as an Argo CD PreSync Job (`migrations.enabled`, off by default). `apply` brings the schema up to date before the API rolls; `check` (`--check`) changes nothing and fails the deploy while migrations are pending, for databases migrated by hand.
+- 88ea826: Org admins can refresh the payment status of all of an event's invoices at once with `POST /v3/events/{id}/invoices/payment-status/refresh`. Each invoice sent to the accounting system is checked in turn; one that fails is reported with its error and does not stop the rest. The response counts the invoices per state, changed and failed, and lists each invoice's result.
+- 76f4b99: Admins can refresh an invoice's payment status from the accounting system with `POST /v3/invoices/{id}/payment-status/refresh`, which reports NotSent, Unpaid, Paid, Credited, WrittenOff or Reversed (PowerOffice for now) and updates the invoice's paid flag to match, so a credited invoice no longer shows as paid.
+- 0aff828: Admins can check what an event's invoices need in the accounting system before the first invoice, with `GET /v3/events/{id}/invoicing/setup`, and create what's missing with `POST` on the same path. The response gives the event's project and each product the invoice lines would use, each with its state. The POST creates the missing project (when the organization creates projects) and products, and saves the project code on the event. It is safe to repeat. If PowerOffice refuses access to projects, the project shows as unavailable and the products are still set up.
+- 7900fd4: Orders now return the price, VAT and names stored on each line, the order's customer snapshot and totals, and the invoice the order is on.
+- bf46632: Organizations can let Eventuras send PowerOffice invoices directly by email or EHF (`POWER_OFFICE_SEND_INVOICES`), and the invoice preview tells whether an invoice is sent directly or created as a draft.
+
+### Patch Changes
+
+- 382ee37: Keep PowerOffice's own error text out of the audit log when an invoice can't be sent. The log entry now gives a known reason and a correlation id for finding the details in the system logs.
+- 01e6380: Invoicing an order that can't be invoiced now returns 400 with the reason in `detail`, naming the order ("Order 65 has no order lines.", "... has no registration/event/user.", different payment methods, no orders), instead of a 500. Other `InvalidOperationServiceException` errors also carry their message in `detail` (no longer under `errors[""]`). Unhandled 500s include `correlationId` (as well as `traceId`) in the Problem Details body, and `GET /v3/invoices/{id}` for an unknown invoice returns 404 instead of 500.
+- 5b85fd3: Reactivating a cancelled registration while the user has another active one on the same event now returns 409 and names the active registration, instead of failing with a server error.
+- 06a4950: A user can no longer end up with two active registrations for the same event when two sign-up requests arrive at once; the second now gets 409 Conflict instead of creating a duplicate. The database enforces this with a unique index on active (non-cancelled) registrations. Before adding it, the migration cancels old duplicate registrations that are Draft or Verified and have no live order, keeping one per user and event. If duplicates remain that need a decision (for example two registrations that both have orders), the migration stops and lists the event and registration ids to fix by hand.
+
 ## 3.18.0
 
 ### Minor Changes
