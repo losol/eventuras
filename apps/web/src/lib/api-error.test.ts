@@ -69,6 +69,42 @@ describe('apiErrorMessage', () => {
   });
 });
 
+describe('apiErrorMessage with the API invoicing shapes', () => {
+  it('shows the detail of a 400 ProblemDetails, not "Bad Request"', () => {
+    const body = {
+      type: 'https://tools.ietf.org/html/rfc9110#section-15.5.1',
+      title: 'Bad Request',
+      status: 400,
+      detail: 'Order 65 has no order lines.',
+      correlationId: 'c-1',
+    };
+    expect(apiErrorMessage(body, 'Failed', { status: 400, serverError })).toBe(
+      'Order 65 has no order lines.'
+    );
+  });
+
+  it('shows the message of an InvoicingException body', () => {
+    expect(
+      apiErrorMessage({ message: 'PowerOffice refused the customer.' }, 'Failed', {
+        status: 400,
+        serverError,
+      })
+    ).toBe('PowerOffice refused the customer.');
+  });
+
+  it('shows the friendly text and reference for a 500, never the ASP.NET title', () => {
+    const body = {
+      title: 'An error occurred while processing your request.',
+      status: 500,
+      traceId: '00-abc-def-00',
+      correlationId: '38c806ad-7cae-4734-9b7d-09b5123b1255',
+    };
+    expect(apiErrorMessage(body, 'Failed', { status: 500, serverError })).toBe(
+      'Noe gikk galt. Referanse: 38c806ad-7cae-4734-9b7d-09b5123b1255'
+    );
+  });
+});
+
 describe('validationMessages', () => {
   it('drops empty and repeated messages', () => {
     expect(validationMessages({ a: ['Same.', ''], b: ['Same.'], c: null })).toEqual(['Same.']);
