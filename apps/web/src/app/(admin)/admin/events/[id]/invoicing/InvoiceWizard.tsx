@@ -13,7 +13,7 @@ import { Drawer } from '@eventuras/ratio-ui/layout/Drawer';
 import { Stack } from '@eventuras/ratio-ui/layout/Stack';
 import { useToast } from '@eventuras/ratio-ui/toast';
 
-import type { InvoicePreviewDto, OrderDto } from '@/lib/eventuras-sdk';
+import type { EventInvoicingSetupDto, InvoicePreviewDto, OrderDto } from '@/lib/eventuras-sdk';
 import { showInvoiceFeedback } from '@/lib/invoice-feedback';
 import { getPaymentMethodLabel } from '@/lib/paymentMethod';
 
@@ -23,11 +23,15 @@ import { isHandled, notApprovedOf, type SendResult, sendResultOf } from './invoi
 import { InvoiceApprovalList } from './InvoiceApprovalList';
 import { directDelivery, invoicingMode } from './invoiceDelivery';
 import {
+  createInvoicingSetup,
   getDraftOrders,
   getInvoiceableOrders,
+  getInvoicingSetup,
   previewInvoice,
   sendInvoice,
 } from './invoicingActions';
+import { canInvoice, setupGate } from './invoicingSetup';
+import { InvoicingSetupNote, InvoicingSetupStep } from './InvoicingSetupStep';
 import { verifyOrderAction } from '../../../orders/actions';
 
 const logger = Logger.create({
@@ -82,12 +86,18 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
   const [results, setResults] = useState<Record<number, SendResult>>({});
   const [sendingId, setSendingId] = useState<number | null>(null);
   const [notApproved, setNotApproved] = useState<OrderDto[]>([]);
+  // null while loading; the setup gates every other step.
+  const [setup, setSetup] = useState<EventInvoicingSetupDto | null>(null);
+  const [setupError, setSetupError] = useState<string | null>(null);
+  const [creatingSetup, setCreatingSetup] = useState(false);
   // Guards against a second send starting before the disabled buttons have rendered.
   const inFlight = useRef(false);
 
   const current = queue[index];
   const preview = current ? previews[current.orderId!] : undefined;
   const step = (() => {
+    if (setupError || (setup && !canInvoice(setup))) return 'setup';
+    if (setup === null) return 'setupLoading';
     if (orders === null) return 'loading';
     if (verifying) return 'verifying';
     if (drafts.length > 0) return 'drafts';
@@ -109,6 +119,22 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
     setResults({});
     setNotApproved([]);
     setDirect(false);
+    setSetup(null);
+    setSetupError(null);
+    await Promise.all([loadSetup(), loadDraftsAndOrders()]);
+  };
+
+  const loadSetup = async () => {
+    const result = await getInvoicingSetup(eventId);
+    if (result.success) {
+      setSetup(result.data);
+      setSetupError(null);
+    } else {
+      setSetupError(result.error.message);
+    }
+  };
+
+  const loadDraftsAndOrders = async () => {
     const draftResult = await getDraftOrders(eventId);
     if (draftResult.success) {
       setDrafts(draftResult.data);
@@ -149,6 +175,27 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
     setDrafts([]);
     setVerifying(null);
     await loadOrders();
+  };
+
+  const createSetup = async () => {
+    setCreatingSetup(true);
+    try {
+      const result = await createInvoicingSetup(eventId);
+      if (!result.success) {
+        setSetupError(result.error.message);
+        toast.error(t('setup.createFailed'));
+        return;
+      }
+      setSetup(result.data);
+      setSetupError(null);
+      if (canInvoice(result.data))
+        toast.success(
+          t('setup.created', { provider: result.data.provider || t('setup.accountingSystem') })
+        );
+      else toast.warning(t('setup.stillMissing'));
+    } finally {
+      setCreatingSetup(false);
+    }
   };
 
   const record = (order: OrderDto, outcome: Outcome) =>
@@ -282,6 +329,16 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
       <Drawer isOpen={isOpen} onClose={() => setIsOpen(false)} size="lg">
         <Drawer.Header as="h2">{t('title')}</Drawer.Header>
         <Drawer.Body>
+          {step === 'setupLoading' && (
+            <Loading showLabel labels={{ loading: t('setup.loading') }} />
+          )}
+
+          {step === 'setup' && <InvoicingSetupStep setup={setup} error={setupError} />}
+
+          {step !== 'setup' && setup && setupGate(setup) === 'ready' && (
+            <InvoicingSetupNote setup={setup} />
+          )}
+
           {step === 'loading' && <Loading showLabel labels={{ loading: t('loading') }} />}
 
           {step === 'drafts' && (
@@ -351,6 +408,32 @@ export function InvoiceWizard({ eventId }: Readonly<{ eventId: number }>) {
           )}
         </Drawer.Body>
         <Drawer.Footer>
+          {step === 'setup' && (
+            <>
+              {setup ? (
+                <Button
+                  variant="primary"
+                  loading={creatingSetup}
+                  onClick={() => void createSetup()}
+                >
+                  {t('setup.create')}
+                </Button>
+              ) : (
+                <Button
+                  variant="primary"
+                  onClick={() => {
+                    setSetupError(null);
+                    void loadSetup();
+                  }}
+                >
+                  {t('setup.retry')}
+                </Button>
+              )}
+              <Button variant="secondary" disabled={creatingSetup} onClick={() => setIsOpen(false)}>
+                {t('setup.cancel')}
+              </Button>
+            </>
+          )}
           {step === 'drafts' && (
             <>
               <Button

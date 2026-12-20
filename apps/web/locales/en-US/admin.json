@@ -115,6 +115,37 @@
         "finish": "Done",
         "notApproved": "Not sent (not approved): {count, plural, one {# invoice} other {# invoices}}",
         "notApprovedNote": "The orders are unchanged and still verified."
+      },
+      "setup": {
+        "loading": "Checking the setup in the accounting system …",
+        "title": "Setup in {provider}",
+        "intro": "This must exist in {provider} before the invoices can be sent. Whatever is missing is created when you continue.",
+        "ready": "The setup in {provider} is in order",
+        "projectCode": "Project: {code}",
+        "projectsDisabled": "Projects are turned off",
+        "projectUnavailable": "The project is not available",
+        "project": "Project",
+        "noProjectCode": "No project code",
+        "products": "Products",
+        "code": "Code",
+        "name": "Name",
+        "price": "Price excl. VAT",
+        "vat": "VAT",
+        "salesAccount": "Sales account",
+        "state": "Status",
+        "states": {
+          "exists": "Exists",
+          "missing": "To be created",
+          "disabled": "Turned off",
+          "unavailable": "Not available"
+        },
+        "create": "Create and continue",
+        "retry": "Try again",
+        "cancel": "Cancel",
+        "created": "Setup created in {provider}",
+        "stillMissing": "Some items could not be created. See the messages in the list.",
+        "createFailed": "Failed to create the setup. Please try again.",
+        "accountingSystem": "the accounting system"
       }
     },
     "invoiceSync": {

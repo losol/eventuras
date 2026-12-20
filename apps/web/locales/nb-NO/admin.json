@@ -115,6 +115,37 @@
         "finish": "Ferdig",
         "notApproved": "Ikke sendt (ikke godkjent): {count, plural, one {# faktura} other {# fakturaer}}",
         "notApprovedNote": "Ordrene er ikke endret og står fortsatt som verifisert."
+      },
+      "setup": {
+        "loading": "Sjekker oppsettet i regnskapssystemet …",
+        "title": "Oppsett i {provider}",
+        "intro": "Dette må finnes i {provider} før fakturaene kan sendes. Det som mangler, blir opprettet når du går videre.",
+        "ready": "Oppsettet i {provider} er i orden",
+        "projectCode": "Prosjekt: {code}",
+        "projectsDisabled": "Prosjekter er slått av",
+        "projectUnavailable": "Prosjektet er ikke tilgjengelig",
+        "project": "Prosjekt",
+        "noProjectCode": "Uten prosjektkode",
+        "products": "Produkter",
+        "code": "Kode",
+        "name": "Navn",
+        "price": "Pris eks. mva",
+        "vat": "Mva",
+        "salesAccount": "Salgskonto",
+        "state": "Status",
+        "states": {
+          "exists": "Finnes",
+          "missing": "Opprettes",
+          "disabled": "Slått av",
+          "unavailable": "Ikke tilgjengelig"
+        },
+        "create": "Opprett og fortsett",
+        "retry": "Prøv igjen",
+        "cancel": "Avbryt",
+        "created": "Oppsett opprettet i {provider}",
+        "stillMissing": "Noe kunne ikke opprettes. Se meldingene i listen.",
+        "createFailed": "Kunne ikke opprette oppsettet. Prøv igjen.",
+        "accountingSystem": "regnskapssystemet"
       }
     },
     "invoiceSync": {
