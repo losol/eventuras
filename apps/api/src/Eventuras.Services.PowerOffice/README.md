@@ -46,6 +46,7 @@ PowerOffice settings are configured per organization through the organization se
 | `POWER_OFFICE_CLIENT_KEY`            | String | PowerOffice Client Key                                                                                                 |
 | `POWER_OFFICE_SUBSCRIPTION_KEY`      | String | Product subscription key for the v2 API (sent as `Ocp-Apim-Subscription-Key`), from the PowerOffice developer portal   |
 | `POWER_OFFICE_DEFAULT_SALES_ACCOUNT` | Number | Fallback sales account (kontokode) assigned when a product is first created in PowerOffice and the product has no sales account of its own. Defaults to `3100` if unset or invalid. |
+| `POWER_OFFICE_READ_CUSTOMER_LEDGER` | Boolean | Read the customer ledger (`Customerledger/EntriesByMatchId`) to tell whether a settled invoice was paid, credited or written off. Needs customer ledger read access. Off (default): such invoices are reported as `Settled`, and the ledger is never called. |
 
 **Note**: These settings are stored securely in the database per organization, not in configuration files. The three keys are secrets: the admin pages show whether they are set and let you replace them, never their values.
 

@@ -147,6 +147,7 @@ public class EventInvoicePaymentStatusTests : IClassFixture<CustomWebApiApplicat
         var paid = await AddInvoiceAsync(scope, evt.Entity, product.Entity, Guid.NewGuid().ToString());
         var unpaid = await AddInvoiceAsync(scope, evt.Entity, product.Entity, Guid.NewGuid().ToString());
         var credited = await AddInvoiceAsync(scope, evt.Entity, product.Entity, Guid.NewGuid().ToString(), paid: true);
+        var settled = await AddInvoiceAsync(scope, evt.Entity, product.Entity, Guid.NewGuid().ToString(), paid: true);
         var notSent = await AddInvoiceAsync(scope, evt.Entity, product.Entity, null);
         var blank = await AddInvoiceAsync(scope, evt.Entity, product.Entity, " ");
         var otherEvent = await AddInvoiceAsync(scope, otherEvt.Entity, otherProduct.Entity,
@@ -159,21 +160,24 @@ public class EventInvoicePaymentStatusTests : IClassFixture<CustomWebApiApplicat
             new InvoicePaymentStatus(InvoicePaymentState.Unpaid, "10002", 150m);
         _provider.Statuses[credited.ExternalInvoiceId] =
             new InvoicePaymentStatus(InvoicePaymentState.Credited, "10003", 0m);
+        _provider.Statuses[settled.ExternalInvoiceId] =
+            new InvoicePaymentStatus(InvoicePaymentState.Settled, "10004", 0m);
         _provider.Statuses[otherEvent.ExternalInvoiceId] = new InvoicePaymentStatus(InvoicePaymentState.Paid);
 
         var response = await client.PostAsync(Url(evt.Entity.EventInfoId, org.Entity.OrganizationId), null);
 
         response.CheckOk();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal(4, body.GetProperty("checked").GetInt32());
-        Assert.Equal(2, body.GetProperty("changed").GetInt32());
+        Assert.Equal(5, body.GetProperty("checked").GetInt32());
+        Assert.Equal(3, body.GetProperty("changed").GetInt32());
         Assert.Equal(1, body.GetProperty("paid").GetInt32());
         Assert.Equal(1, body.GetProperty("unpaid").GetInt32());
         Assert.Equal(1, body.GetProperty("credited").GetInt32());
         Assert.Equal(0, body.GetProperty("writtenOff").GetInt32());
+        Assert.Equal(1, body.GetProperty("settled").GetInt32());
         Assert.Equal(1, body.GetProperty("failed").GetInt32());
         Assert.True(body.TryGetProperty("checkedAt", out _));
-        Assert.Equal(4, body.GetProperty("invoices").GetArrayLength());
+        Assert.Equal(5, body.GetProperty("invoices").GetArrayLength());
 
         var failed = Item(body, failing.InvoiceId);
         Assert.Equal(JsonValueKind.Null, failed.GetProperty("status").ValueKind);
@@ -189,15 +193,18 @@ public class EventInvoicePaymentStatusTests : IClassFixture<CustomWebApiApplicat
 
         Assert.False(Item(body, unpaid.InvoiceId).GetProperty("changed").GetBoolean());
         Assert.False(Item(body, credited.InvoiceId).GetProperty("paid").GetBoolean());
+        Assert.Equal("Settled", Item(body, settled.InvoiceId).GetProperty("status").GetString());
+        Assert.True(Item(body, settled.InvoiceId).GetProperty("paid").GetBoolean());
 
         Assert.True(await PaidAsync(paid.InvoiceId));
         Assert.False(await PaidAsync(unpaid.InvoiceId));
         Assert.False(await PaidAsync(credited.InvoiceId));
+        Assert.True(await PaidAsync(settled.InvoiceId));
         Assert.False(await PaidAsync(otherEvent.InvoiceId));
         Assert.DoesNotContain(notSent.InvoiceId, _provider.InvoiceIds);
         Assert.DoesNotContain(blank.InvoiceId, _provider.InvoiceIds);
         Assert.DoesNotContain(otherEvent.InvoiceId, _provider.InvoiceIds);
-        Assert.Equal(4, _provider.Calls);
+        Assert.Equal(5, _provider.Calls);
     }
 
     [Fact]

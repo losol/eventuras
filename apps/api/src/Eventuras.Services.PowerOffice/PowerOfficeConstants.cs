@@ -23,6 +23,9 @@ internal static class PowerOfficeConstants
     internal const string SendInvoicesKey = "POWER_OFFICE_SEND_INVOICES";
     internal const string SendInvoicesDescription =
         "Send invoices to the customer directly when invoicing from Eventuras, by email or EHF as the payment method says. Needs the invoice sending privilege in PowerOffice. Off creates drafts to approve and send in PowerOffice.";
+    internal const string ReadCustomerLedgerKey = "POWER_OFFICE_READ_CUSTOMER_LEDGER";
+    internal const string ReadCustomerLedgerDescription =
+        "Read the customer ledger to tell whether a settled invoice was paid, credited or written off. Needs customer ledger read access in PowerOffice. Off reports such invoices as settled.";
     internal const string ProjectCodePrefixKey = "POWER_OFFICE_PROJECT_CODE_PREFIX";
     internal const string ProjectCodePrefixDescription =
         "Prefix for project codes created from events, followed by the event id. Defaults to EV-.";

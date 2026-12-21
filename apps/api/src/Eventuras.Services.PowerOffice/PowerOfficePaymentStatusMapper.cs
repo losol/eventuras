@@ -15,12 +15,13 @@ public static class PowerOfficePaymentStatusMapper
     /// <param name="invoice">The outgoing invoice with the sales order's id, if one is sent.</param>
     /// <param name="sentState">The sales order's sent state, null if PowerOffice has no sales order with the id.</param>
     /// <param name="matchedEntries">The ledger entries in the invoice's match, when <see cref="NeedsMatch" />.</param>
+    /// <param name="matchUnreadable">The match was needed but the customer ledger could not be read.</param>
     public static InvoicePaymentStatus Map(PowerOfficeOutgoingInvoice? invoice, PowerOfficeSentState? sentState,
-        IReadOnlyCollection<PowerOfficeLedgerEntry>? matchedEntries = null)
+        IReadOnlyCollection<PowerOfficeLedgerEntry>? matchedEntries = null, bool matchUnreadable = false)
     {
         if (invoice != null)
         {
-            return FromInvoice(invoice, matchedEntries);
+            return FromInvoice(invoice, matchedEntries, matchUnreadable);
         }
 
         if (sentState == null)
@@ -52,7 +53,7 @@ public static class PowerOfficePaymentStatusMapper
         string.Equals(invoice.VoucherType, "OutgoingInvoice", StringComparison.OrdinalIgnoreCase);
 
     private static InvoicePaymentStatus FromInvoice(PowerOfficeOutgoingInvoice invoice,
-        IReadOnlyCollection<PowerOfficeLedgerEntry>? matchedEntries)
+        IReadOnlyCollection<PowerOfficeLedgerEntry>? matchedEntries, bool matchUnreadable)
     {
         var number = InvoiceNo(invoice.InvoiceNo);
         var dueDate = ParseDate(invoice.DueDate);
@@ -75,6 +76,11 @@ public static class PowerOfficePaymentStatusMapper
                     Message: "PowerOffice reports no balance for the invoice.");
             case > 0:
                 return new InvoicePaymentStatus(InvoicePaymentState.Unpaid, number, invoice.Balance, dueDate);
+        }
+
+        if (invoice.MatchId != null && matchedEntries == null && matchUnreadable)
+        {
+            return new InvoicePaymentStatus(InvoicePaymentState.Settled, number, invoice.Balance, dueDate);
         }
 
         // Settled without a match can't be told apart from a payment, so it counts as paid.

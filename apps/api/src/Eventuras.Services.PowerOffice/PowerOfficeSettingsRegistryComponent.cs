@@ -56,6 +56,13 @@ public class PowerOfficeSettingsRegistryComponent : IOrganizationSettingsRegistr
                 allowedValues: ["true", "false"]);
 
         registry
+            .RegisterSetting(PowerOfficeConstants.ReadCustomerLedgerKey,
+                PowerOfficeConstants.SectionName,
+                PowerOfficeConstants.ReadCustomerLedgerDescription,
+                OrganizationSettingType.Boolean,
+                allowedValues: ["true", "false"]);
+
+        registry
             .RegisterSetting(PowerOfficeConstants.ProjectCodePrefixKey,
                 PowerOfficeConstants.SectionName,
                 PowerOfficeConstants.ProjectCodePrefixDescription,

@@ -272,6 +272,10 @@ export type EventInvoicePaymentStatusDto = {
     unpaid?: number;
     credited?: number;
     writtenOff?: number;
+    /**
+     * Invoices with nothing outstanding where it is not known whether they were paid, credited or written off.
+     */
+    settled?: number;
     reversed?: number;
     notSent?: number;
     unknown?: number;
@@ -457,6 +461,7 @@ export const InvoicePaymentState = {
     PAID: 'Paid',
     CREDITED: 'Credited',
     WRITTEN_OFF: 'WrittenOff',
+    SETTLED: 'Settled',
     REVERSED: 'Reversed',
     UNKNOWN: 'Unknown'
 } as const;

@@ -9,6 +9,7 @@ describe('paymentStateBadge', () => {
     ['NotSent', 'info', 'notSentFromAccounting'],
     ['Credited', 'info', 'credited'],
     ['WrittenOff', 'neutral', 'writtenOff'],
+    ['Settled', 'success', 'settled'],
     ['Reversed', 'neutral', 'reversed'],
     ['Unknown', 'neutral', 'paymentUnknown'],
   ] as const)('maps %s to a %s badge', (state, status, labelKey) => {

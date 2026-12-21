@@ -206,15 +206,35 @@ public class PowerOfficePaymentStatusTests
     }
 
     [Fact]
+    public void Should_Be_Settled_When_The_Match_Is_Unreadable()
+    {
+        var status = PowerOfficePaymentStatusMapper.Map(Matched(), null, matchUnreadable: true);
+
+        Assert.Equal(InvoicePaymentState.Settled, status.State);
+        Assert.Equal("10003", status.InvoiceNo);
+        Assert.Equal(0m, status.OutstandingAmount);
+        Assert.Null(status.Message);
+    }
+
+    [Fact]
     public void Should_Only_Need_The_Match_For_A_Settled_Invoice()
     {
         Assert.True(PowerOfficePaymentStatusMapper.NeedsMatch(Matched()));
         Assert.False(PowerOfficePaymentStatusMapper.NeedsMatch(Matched(balance: 250m)));
     }
 
-    private static PowerOfficeService Service(FakePowerOfficeHandler handler)
+    private const string SettledWithMatch =
+        $$"""[{"Id":"{{SalesOrderId}}","InvoiceNo":10003,"Balance":0.0,"MatchId":12898131,"IsReversed":false,"VoucherType":"OutgoingInvoice"}]""";
+
+    private static PowerOfficeService Service(FakePowerOfficeHandler handler, bool readCustomerLedger = true)
     {
         var settings = new Mock<IOrganizationSettingsAccessorService>();
+        if (readCustomerLedger)
+        {
+            settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_READ_CUSTOMER_LEDGER"))
+                .ReturnsAsync("true");
+        }
+
         settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_APP_KEY")).ReturnsAsync("app");
         settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_CLIENT_KEY")).ReturnsAsync("client");
         settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_SUBSCRIPTION_KEY")).ReturnsAsync("sub");
@@ -242,8 +262,7 @@ public class PowerOfficePaymentStatusTests
     public async Task Should_Read_The_Match_For_A_Settled_Invoice()
     {
         var handler = new FakePowerOfficeHandler()
-            .Respond(HttpStatusCode.OK,
-                $$"""[{"Id":"{{SalesOrderId}}","InvoiceNo":10003,"Balance":0.0,"MatchId":12898131,"IsReversed":false,"VoucherType":"OutgoingInvoice"}]""")
+            .Respond(HttpStatusCode.OK, SettledWithMatch)
             .Respond(HttpStatusCode.OK,
                 $$"""[{"Id":1,"Amount":1.0,"VoucherId":"{{SalesOrderId}}","VoucherType":"OutgoingInvoice","IsWriteOff":false},{"Id":2,"Amount":-1.0,"VoucherId":"6684e62d-19ac-4adb-b66f-b50bbd4733f6","VoucherType":"OutgoingCreditNote","IsWriteOff":false}]""");
 
@@ -252,6 +271,66 @@ public class PowerOfficePaymentStatusTests
         Assert.Equal(InvoicePaymentState.Credited, status.State);
         Assert.Equal("/Demo/v2/Customerledger/EntriesByMatchId?matchId=12898131",
             handler.ApiRequests.Last().PathAndQuery);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.Forbidden)]
+    [InlineData(HttpStatusCode.Unauthorized)]
+    public async Task Should_Be_Settled_When_PowerOffice_Denies_The_Customer_Ledger(HttpStatusCode denied)
+    {
+        var handler = new FakePowerOfficeHandler()
+            .Respond(HttpStatusCode.OK, SettledWithMatch)
+            .Respond(denied, """{"title":"Forbidden","status":403}""");
+        if (denied == HttpStatusCode.Unauthorized)
+        {
+            // The client renews the token once on 401 before giving up.
+            handler.Respond(denied, "{}");
+        }
+
+        var status = await Service(handler).GetPaymentStatusAsync(new Invoice { ExternalInvoiceId = SalesOrderId });
+
+        Assert.Equal(InvoicePaymentState.Settled, status.State);
+        Assert.Equal("10003", status.InvoiceNo);
+        Assert.Null(status.Message);
+        Assert.Equal("/Demo/v2/Customerledger/EntriesByMatchId?matchId=12898131",
+            handler.ApiRequests.Last().PathAndQuery);
+    }
+
+    [Fact]
+    public async Task Should_Be_Settled_Without_Calling_The_Customer_Ledger_When_Reading_It_Is_Off()
+    {
+        var handler = new FakePowerOfficeHandler().Respond(HttpStatusCode.OK, SettledWithMatch);
+
+        var status = await Service(handler, readCustomerLedger: false)
+            .GetPaymentStatusAsync(new Invoice { ExternalInvoiceId = SalesOrderId });
+
+        Assert.Equal(InvoicePaymentState.Settled, status.State);
+        Assert.Equal([$"/Demo/v2/OutgoingInvoices?invoiceIds={SalesOrderId}"],
+            handler.ApiRequests.Select(r => r.PathAndQuery));
+    }
+
+    [Fact]
+    public async Task Should_Be_Paid_When_The_Customer_Ledger_Shows_A_Payment()
+    {
+        var handler = new FakePowerOfficeHandler()
+            .Respond(HttpStatusCode.OK, SettledWithMatch)
+            .Respond(HttpStatusCode.OK,
+                $$"""[{"Id":1,"Amount":1.0,"VoucherId":"{{SalesOrderId}}","VoucherType":"OutgoingInvoice","IsWriteOff":false},{"Id":2,"Amount":-1.0,"VoucherId":"6684e62d-19ac-4adb-b66f-b50bbd4733f6","VoucherType":"IncomingOcrGiro","IsWriteOff":false}]""");
+
+        var status = await Service(handler).GetPaymentStatusAsync(new Invoice { ExternalInvoiceId = SalesOrderId });
+
+        Assert.Equal(InvoicePaymentState.Paid, status.State);
+    }
+
+    [Fact]
+    public async Task Should_Throw_When_The_Customer_Ledger_Fails_Otherwise()
+    {
+        var handler = new FakePowerOfficeHandler()
+            .Respond(HttpStatusCode.OK, SettledWithMatch)
+            .Respond(HttpStatusCode.BadRequest, """{"title":"Bad request","status":400}""");
+
+        await Assert.ThrowsAsync<PowerOfficeApiException>(() =>
+            Service(handler).GetPaymentStatusAsync(new Invoice { ExternalInvoiceId = SalesOrderId }));
     }
 
     [Fact]
