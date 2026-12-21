@@ -80,7 +80,8 @@ export function itemLinks(item: SearchResultItemDto, inAdmin: boolean): SearchIt
   const publicUrl = safePath(item.publicUrl);
   const adminUrl = safePath(item.adminUrl);
   const primary = inAdmin ? (adminUrl ?? publicUrl) : (publicUrl ?? adminUrl);
-  const secondary = publicUrl && adminUrl ? (primary === adminUrl ? publicUrl : adminUrl) : null;
+  let secondary: string | null = null;
+  if (publicUrl && adminUrl) secondary = primary === adminUrl ? publicUrl : adminUrl;
   return { publicUrl, adminUrl, primary, secondary };
 }
 

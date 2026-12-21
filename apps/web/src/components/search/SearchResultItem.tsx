@@ -15,9 +15,9 @@ export interface SearchResultItemProps {
   labels: SearchResultItemLabels;
   /** Keep the links out of the tab order, for the dialog where focus stays in the search field. */
   skipTabStop?: boolean;
+  /** Called when one of the links is followed, e.g. to close the dialog. */
+  onNavigate?: () => void;
 }
-
-const SKIP_TAB_STOP = { tabIndex: -1 };
 
 /** One search hit: the title opens the default page; events with both pages get "Open" and "Admin". */
 export function SearchResultItem({
@@ -25,10 +25,14 @@ export function SearchResultItem({
   inAdmin,
   labels,
   skipTabStop,
+  onNavigate,
 }: Readonly<SearchResultItemProps>) {
   const { title, subtitle } = itemText(item);
   const links = itemLinks(item, inAdmin);
-  const linkProps = skipTabStop ? SKIP_TAB_STOP : undefined;
+  const linkProps =
+    skipTabStop || onNavigate
+      ? { tabIndex: skipTabStop ? -1 : undefined, onClick: onNavigate }
+      : undefined;
 
   return (
     <div className="relative flex items-center gap-3">

@@ -2,7 +2,6 @@
 
 import {
   type KeyboardEvent,
-  type MouseEvent,
   useCallback,
   useEffect,
   useId,
@@ -110,6 +109,12 @@ function SearchPanel({ onClose }: Readonly<{ onClose: () => void }>) {
   const [state, setState] = useState<SearchState>(IDLE);
   const [activeIndex, setActiveIndex] = useState(-1);
   const requestRef = useRef(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Focus the field when the dialog opens.
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
 
   const query = normalizeQuery(input);
   const groups = state.status === 'done' ? state.groups : [];
@@ -177,11 +182,6 @@ function SearchPanel({ onClose }: Readonly<{ onClose: () => void }>) {
     }
   };
 
-  // A click on any link in the list leaves the page, so the dialog goes with it.
-  const handleListClick = (event: MouseEvent<HTMLDivElement>) => {
-    if ((event.target as Element).closest('a')) onClose();
-  };
-
   let message: string | null = null;
   if (!isSearchable(query)) {
     message = query.length > 0 ? t('minLength', { min: SEARCH_MIN_LENGTH }) : null;
@@ -193,6 +193,8 @@ function SearchPanel({ onClose }: Readonly<{ onClose: () => void }>) {
     message = items.length === 0 ? t('empty', { query }) : t('count', { count: totalHits(groups) });
   }
   const hasResults = items.length > 0;
+  // Visible only when there is a message and no list to show it above.
+  const statusClass = !hasResults && message ? 'px-4 py-6 text-center' : 'sr-only';
   const indexedGroups = withItemOffsets(groups);
 
   return (
@@ -200,6 +202,7 @@ function SearchPanel({ onClose }: Readonly<{ onClose: () => void }>) {
       <div className="flex items-center gap-3 border-b border-border-1 px-4">
         <Search aria-hidden="true" className="h-5 w-5 shrink-0 text-(--text-subtle)" />
         <input
+          ref={inputRef}
           type="search"
           role="combobox"
           aria-label={t('label')}
@@ -207,7 +210,6 @@ function SearchPanel({ onClose }: Readonly<{ onClose: () => void }>) {
           aria-controls={listboxId}
           aria-expanded={hasResults}
           aria-activedescendant={activeIndex >= 0 ? optionId(activeIndex) : undefined}
-          autoFocus
           autoComplete="off"
           spellCheck={false}
           maxLength={SEARCH_MAX_LENGTH}
@@ -223,10 +225,7 @@ function SearchPanel({ onClose }: Readonly<{ onClose: () => void }>) {
 
       <output
         aria-live="polite"
-        className={cn(
-          'block text-sm text-(--text-subtle)',
-          hasResults ? 'sr-only' : message ? 'px-4 py-6 text-center' : 'sr-only'
-        )}
+        className={cn('block text-sm text-(--text-subtle)', statusClass)}
         data-testid="global-search-status"
       >
         {message}
@@ -236,8 +235,8 @@ function SearchPanel({ onClose }: Readonly<{ onClose: () => void }>) {
         id={listboxId}
         role="listbox"
         aria-label={t('results')}
+        tabIndex={-1}
         className={cn('overflow-y-auto p-2', hasResults ? 'max-h-80' : 'hidden')}
-        onClick={handleListClick}
       >
         {indexedGroups.map(({ group, offset }) => {
           const headingId = `${baseId}-group-${group.type}`;
@@ -245,7 +244,6 @@ function SearchPanel({ onClose }: Readonly<{ onClose: () => void }>) {
             <div key={group.type} role="group" aria-labelledby={headingId} className="pb-2">
               <div
                 id={headingId}
-                role="presentation"
                 className="px-3 pt-2 pb-1 text-xs font-semibold tracking-wide text-(--text-subtle) uppercase"
               >
                 {t('groupHeading', { label: t(`types.${group.type}`), total: group.total })}
@@ -258,6 +256,7 @@ function SearchPanel({ onClose }: Readonly<{ onClose: () => void }>) {
                     key={itemKey(item)}
                     id={optionId(index)}
                     role="option"
+                    tabIndex={-1}
                     aria-selected={active}
                     onMouseMove={() => setActiveIndex(index)}
                     className={cn(
@@ -265,7 +264,13 @@ function SearchPanel({ onClose }: Readonly<{ onClose: () => void }>) {
                       active ? 'bg-primary-50 dark:bg-primary-900/30' : 'hover:bg-card-hover/50'
                     )}
                   >
-                    <SearchResultItem item={item} inAdmin={inAdmin} labels={labels} skipTabStop />
+                    <SearchResultItem
+                      item={item}
+                      inAdmin={inAdmin}
+                      labels={labels}
+                      skipTabStop
+                      onNavigate={onClose}
+                    />
                   </div>
                 );
               })}
