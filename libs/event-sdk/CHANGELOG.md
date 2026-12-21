@@ -1,5 +1,31 @@
 # @eventuras/event-sdk
 
+## 3.12.0
+
+### Minor Changes
+
+- 1651875: Sort and search the admin order and registration lists. `GET /v3/orders` and `GET /v3/registrations` take `Descending` (default `true`, newest first) and `Search` (order or registration id, names, emails and event title, case-insensitive, max 100 characters). Orders now default to newest first (they used to come oldest first) and also accept `Statuses[]` next to `Status`. Registrations without a registration time now come last.
+- 88ea826: Org admins can refresh the payment status of all of an event's invoices at once with `POST /v3/events/{id}/invoices/payment-status/refresh`. Each invoice sent to the accounting system is checked in turn; one that fails is reported with its error and does not stop the rest. The response counts the invoices per state, changed and failed, and lists each invoice's result.
+- 76f4b99: Admins can refresh an invoice's payment status from the accounting system with `POST /v3/invoices/{id}/payment-status/refresh`, which reports NotSent, Unpaid, Paid, Credited, WrittenOff or Reversed (PowerOffice for now) and updates the invoice's paid flag to match, so a credited invoice no longer shows as paid.
+- 0aff828: Admins can check what an event's invoices need in the accounting system before the first invoice, with `GET /v3/events/{id}/invoicing/setup`, and create what's missing with `POST` on the same path. The response gives the event's project and each product the invoice lines would use, each with its state. The POST creates the missing project (when the organization creates projects) and products, and saves the project code on the event. It is safe to repeat. If PowerOffice refuses access to projects, the project shows as unavailable and the products are still set up.
+- 7900fd4: Orders now return the price, VAT and names stored on each line, the order's customer snapshot and totals, and the invoice the order is on.
+- bf46632: Organizations can let Eventuras send PowerOffice invoices directly by email or EHF (`POWER_OFFICE_SEND_INVOICES`), and the invoice preview tells whether an invoice is sent directly or created as a draft.
+
+### Patch Changes
+
+- Updated dependencies [1651875]
+- Updated dependencies [ffa4367]
+- Updated dependencies [382ee37]
+- Updated dependencies [88ea826]
+- Updated dependencies [76f4b99]
+- Updated dependencies [01e6380]
+- Updated dependencies [0aff828]
+- Updated dependencies [7900fd4]
+- Updated dependencies [bf46632]
+- Updated dependencies [5b85fd3]
+- Updated dependencies [06a4950]
+  - @eventuras/api@3.19.0
+
 ## 3.11.1
 
 ### Patch Changes
