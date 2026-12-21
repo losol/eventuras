@@ -358,5 +358,35 @@
       "featuredCollectionCta": "Se {name}",
       "onDemandCta": "Se nettkurs"
     }
+  },
+  "search": {
+    "label": "Søk",
+    "openSearch": "Åpne søk",
+    "placeholder": "Søk etter arrangementer, personer, ordre …",
+    "results": "Søkeresultater",
+    "minLength": "Skriv minst {min} tegn for å søke.",
+    "loading": "Søker …",
+    "empty": "Ingen treff for «{query}»",
+    "error": "Søket feilet. Prøv igjen.",
+    "count": "{count, plural, one {# treff} other {# treff}}",
+    "groupHeading": "{label} ({total})",
+    "shownOf": "Viser {shown} av {total}",
+    "showAll": "Vis alle treff",
+    "open": "Åpne",
+    "admin": "Admin",
+    "hintNavigate": "flytt",
+    "hintOpen": "åpne",
+    "hintAlternate": "åpne den andre lenken",
+    "pageTitle": "Søk",
+    "pageIntro": "Søk etter arrangementer, samlinger og påmeldinger.",
+    "submit": "Søk",
+    "types": {
+      "Event": "Arrangementer",
+      "Collection": "Samlinger",
+      "MyRegistration": "Mine påmeldinger",
+      "User": "Brukere",
+      "Registration": "Påmeldinger",
+      "Order": "Ordre"
+    }
   }
 }

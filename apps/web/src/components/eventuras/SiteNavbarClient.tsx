@@ -4,6 +4,7 @@ import { Navbar } from '@eventuras/ratio-ui/core/Navbar';
 import { Link } from '@eventuras/ratio-ui-next/Link';
 
 import UserMenu, { type UserMenuTranslations } from '@/components/eventuras/UserMenu';
+import GlobalSearch from '@/components/search/GlobalSearch';
 
 import type { SiteNavbarVariant } from './SiteNavbar';
 
@@ -60,7 +61,8 @@ export default function SiteNavbarClient({
           {brand}
         </Link>
       </Navbar.Brand>
-      <Navbar.Content className="justify-end">
+      <Navbar.Content className="justify-end gap-2">
+        <GlobalSearch />
         <UserMenu translations={translations} />
       </Navbar.Content>
     </Navbar>

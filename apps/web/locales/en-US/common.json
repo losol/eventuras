@@ -362,5 +362,35 @@
       "featuredCollectionCta": "View {name}",
       "onDemandCta": "View online courses"
     }
+  },
+  "search": {
+    "label": "Search",
+    "openSearch": "Open search",
+    "placeholder": "Search events, people, orders …",
+    "results": "Search results",
+    "minLength": "Type at least {min} characters to search.",
+    "loading": "Searching …",
+    "empty": "No results for “{query}”",
+    "error": "Search failed. Please try again.",
+    "count": "{count, plural, one {# result} other {# results}}",
+    "groupHeading": "{label} ({total})",
+    "shownOf": "Showing {shown} of {total}",
+    "showAll": "Show all results",
+    "open": "Open",
+    "admin": "Admin",
+    "hintNavigate": "move",
+    "hintOpen": "open",
+    "hintAlternate": "open the other link",
+    "pageTitle": "Search",
+    "pageIntro": "Search events, collections and registrations.",
+    "submit": "Search",
+    "types": {
+      "Event": "Events",
+      "Collection": "Collections",
+      "MyRegistration": "My registrations",
+      "User": "Users",
+      "Registration": "Registrations",
+      "Order": "Orders"
+    }
   }
 }
