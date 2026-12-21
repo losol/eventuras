@@ -442,6 +442,98 @@
         }
       }
     },
+    "/v3/search": {
+      "get": {
+        "tags": [
+          "Search"
+        ],
+        "summary": "Search events, collections, people, registrations and orders",
+        "description": "Matches q (trimmed, 2 to 100 characters, case-insensitive) and returns results grouped by type, up to limit items per group. A shorter query returns 400. Groups depend on the caller: anyone gets Event (titles of events that are not drafts or archived, upcoming first, then past) and Collection (names of collections that are not archived), limited to the site's organization when one is resolved. Signed-in users also get MyRegistration (their own registrations, by event title). Admins of the current organization (Eventuras-Org-Id header, else orgId query parameter, else hostname) and system admins with an organization selected get that organization's events including drafts, its members (User: name, email, phone), and its Registration and Order matches (id, names, emails, event title). Admin results never include other organizations. URLs are relative web paths. Types limits the groups; types the caller may not see are ignored.",
+        "parameters": [
+          {
+            "name": "Q",
+            "in": "query",
+            "description": "",
+            "schema": {
+              "maxLength": 100,
+              "minLength": 0,
+              "type": "string"
+            }
+          },
+          {
+            "name": "Limit",
+            "in": "query",
+            "description": "",
+            "schema": {
+              "maximum": 20,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Types",
+            "in": "query",
+            "description": "",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/SearchResultType"
+              }
+            }
+          },
+          {
+            "name": "Eventuras-Org-Id",
+            "in": "header",
+            "description": "Optional organization Id. Will be required in API version 4.",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many concurrent anonymous requests.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v3/registrations/{id}/certificate/send": {
       "post": {
         "tags": [
@@ -9913,6 +10005,105 @@
           }
         }
       },
+      "SearchResultDto": {
+        "required": [
+          "groups"
+        ],
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchResultGroupDto"
+            }
+          }
+        }
+      },
+      "SearchResultGroupDto": {
+        "required": [
+          "type",
+          "total",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/SearchResultType"
+          },
+          "total": {
+            "type": "integer",
+            "description": "All matches in the group, which may be more than the items returned.",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchResultItemDto"
+            }
+          }
+        }
+      },
+      "SearchResultItemDto": {
+        "required": [
+          "type",
+          "id",
+          "uuid",
+          "title",
+          "subtitle",
+          "publicUrl",
+          "adminUrl"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/SearchResultType"
+          },
+          "id": {
+            "type": "string",
+            "description": "The id the web routes use: an int for most types, the user id for users."
+          },
+          "uuid": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "publicUrl": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Relative path to the public or personal page, if there is one."
+          },
+          "adminUrl": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Relative path to the admin page, for admins only."
+          }
+        }
+      },
+      "SearchResultType": {
+        "enum": [
+          "Event",
+          "Collection",
+          "MyRegistration",
+          "User",
+          "Registration",
+          "Order"
+        ]
+      },
       "SmsNotificationDto": {
         "required": [
           "message"
@@ -10283,6 +10474,9 @@
     },
     {
       "name": "Database"
+    },
+    {
+      "name": "Search"
     },
     {
       "name": "RegistrationCertificate"

@@ -1359,6 +1359,49 @@ export type RoleRequestDto = {
     role: null | string;
 };
 
+export type SearchResultDto = {
+    groups: Array<SearchResultGroupDto>;
+};
+
+export type SearchResultGroupDto = {
+    type: SearchResultType;
+    /**
+     * All matches in the group, which may be more than the items returned.
+     */
+    total: number;
+    items: Array<SearchResultItemDto>;
+};
+
+export type SearchResultItemDto = {
+    type: SearchResultType;
+    /**
+     * The id the web routes use: an int for most types, the user id for users.
+     */
+    id: string;
+    uuid: null | string;
+    title: string;
+    subtitle: null | string;
+    /**
+     * Relative path to the public or personal page, if there is one.
+     */
+    publicUrl: null | string;
+    /**
+     * Relative path to the admin page, for admins only.
+     */
+    adminUrl: null | string;
+};
+
+export const SearchResultType = {
+    EVENT: 'Event',
+    COLLECTION: 'Collection',
+    MY_REGISTRATION: 'MyRegistration',
+    USER: 'User',
+    REGISTRATION: 'Registration',
+    ORDER: 'Order'
+} as const;
+
+export type SearchResultType = typeof SearchResultType[keyof typeof SearchResultType];
+
 export type SmsNotificationDto = {
     message: null | string;
     recipients?: null | Array<string>;
@@ -1601,6 +1644,45 @@ export type GetV3SystemDatabaseResponses = {
      */
     200: unknown;
 };
+
+export type GetV3SearchData = {
+    body?: never;
+    headers?: {
+        /**
+         * Optional organization Id. Will be required in API version 4.
+         */
+        'Eventuras-Org-Id'?: number;
+    };
+    path?: never;
+    query?: {
+        Q?: string;
+        Limit?: number;
+        Types?: Array<SearchResultType>;
+    };
+    url: '/v3/search';
+};
+
+export type GetV3SearchErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Too many concurrent anonymous requests.
+     */
+    429: ProblemDetails;
+};
+
+export type GetV3SearchError = GetV3SearchErrors[keyof GetV3SearchErrors];
+
+export type GetV3SearchResponses = {
+    /**
+     * OK
+     */
+    200: SearchResultDto;
+};
+
+export type GetV3SearchResponse = GetV3SearchResponses[keyof GetV3SearchResponses];
 
 export type PostV3RegistrationsByIdCertificateSendData = {
     body?: never;
