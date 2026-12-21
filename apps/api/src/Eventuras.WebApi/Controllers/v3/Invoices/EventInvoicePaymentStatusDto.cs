@@ -19,6 +19,7 @@ public class EventInvoicePaymentStatusDto
         Unpaid = Count(InvoicePaymentState.Unpaid);
         Credited = Count(InvoicePaymentState.Credited);
         WrittenOff = Count(InvoicePaymentState.WrittenOff);
+        Settled = Count(InvoicePaymentState.Settled);
         Reversed = Count(InvoicePaymentState.Reversed);
         NotSent = Count(InvoicePaymentState.NotSent);
         Unknown = Count(InvoicePaymentState.Unknown);
@@ -37,6 +38,10 @@ public class EventInvoicePaymentStatusDto
     public int Unpaid { get; set; }
     public int Credited { get; set; }
     public int WrittenOff { get; set; }
+
+    /// <summary>Invoices with nothing outstanding where it is not known whether they were paid, credited or written off.</summary>
+    public int Settled { get; set; }
+
     public int Reversed { get; set; }
     public int NotSent { get; set; }
     public int Unknown { get; set; }

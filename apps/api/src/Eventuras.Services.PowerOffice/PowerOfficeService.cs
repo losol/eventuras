@@ -288,9 +288,10 @@ public class PowerOfficeService : IInvoicingProvider
             var outgoing = await client.FindOutgoingInvoiceAsync(salesOrderId);
             var sentState = outgoing == null ? await client.GetSentStateAsync(salesOrderId) : null;
             var matched = outgoing != null && PowerOfficePaymentStatusMapper.NeedsMatch(outgoing)
-                ? await client.GetLedgerEntriesByMatchIdAsync(outgoing.MatchId!.Value)
+                ? await ReadMatchAsync(client, salesOrderId, outgoing.MatchId!.Value)
                 : null;
-            var status = PowerOfficePaymentStatusMapper.Map(outgoing, sentState, matched);
+            var status = PowerOfficePaymentStatusMapper.Map(outgoing, sentState, matched?.Entries,
+                matched is { Entries: null });
             _logger.LogInformation("PowerOffice sales order {SalesOrderId} payment status: {State}",
                 salesOrderId, status.State);
             return status;
@@ -301,6 +302,30 @@ public class PowerOfficeService : IInvoicingProvider
             throw new InvoicingException($"Could not reach PowerOffice: {ex.Message}", ex);
         }
     }
+
+    // Without customer ledger access a settled invoice is reported as settled, not as paid, credited or written off.
+    private async Task<LedgerMatch> ReadMatchAsync(PowerOfficeClient client, Guid salesOrderId, long matchId)
+    {
+        if (!await IsOnAsync(PowerOfficeConstants.ReadCustomerLedgerKey))
+        {
+            return new LedgerMatch(null);
+        }
+
+        try
+        {
+            return new LedgerMatch(await client.GetLedgerEntriesByMatchIdAsync(matchId));
+        }
+        catch (PowerOfficeApiException ex) when (ex.StatusCode is HttpStatusCode.Unauthorized
+                                                     or HttpStatusCode.Forbidden)
+        {
+            _logger.LogInformation(
+                "PowerOffice denied the customer ledger ({StatusCode}) for sales order {SalesOrderId}; reporting it as settled",
+                (int)ex.StatusCode, salesOrderId);
+            return new LedgerMatch(null);
+        }
+    }
+
+    private sealed record LedgerMatch(List<PowerOfficeLedgerEntry>? Entries);
 
     public async Task<CustomerPreview> PreviewCustomerAsync(InvoiceInfo info) =>
         await CustomerSynchronizer.PreviewAsync(

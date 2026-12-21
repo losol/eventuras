@@ -165,6 +165,7 @@ internal class InvoicePaymentStatusService : IInvoicePaymentStatusService
         [InvoicePaymentState.Paid] = "paid",
         [InvoicePaymentState.Credited] = "credited",
         [InvoicePaymentState.WrittenOff] = "writtenoff",
+        [InvoicePaymentState.Settled] = "settled",
         [InvoicePaymentState.Reversed] = "reversed"
     };
 
@@ -178,7 +179,10 @@ internal class InvoicePaymentStatusService : IInvoicePaymentStatusService
             return false;
         }
 
-        var paid = status.State == InvoicePaymentState.Paid;
+        // Settled may be a credit note or write-off as well as a payment, so it leaves the flag as it is.
+        var paid = status.State == InvoicePaymentState.Settled
+            ? invoice.Paid
+            : status.State == InvoicePaymentState.Paid;
         var flagChanged = invoice.Paid != paid;
         var previous = await LastRecordedStateAsync(invoice.Orders[0], cancellationToken)
                        ?? SettledStates[invoice.Paid ? InvoicePaymentState.Paid : InvoicePaymentState.Unpaid];
@@ -196,6 +200,7 @@ internal class InvoicePaymentStatusService : IInvoicePaymentStatusService
             InvoicePaymentState.Credited => $"{number} is credited in the accounting system",
             InvoicePaymentState.WrittenOff => $"{number} is written off in the accounting system",
             InvoicePaymentState.Reversed => $"{number} is reversed in the accounting system",
+            InvoicePaymentState.Settled => $"{number} has nothing outstanding in the accounting system",
             _ => $"{number} has an outstanding balance in the accounting system"
         };
         foreach (var order in invoice.Orders)

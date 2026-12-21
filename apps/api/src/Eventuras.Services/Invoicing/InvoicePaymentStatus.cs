@@ -22,6 +22,9 @@ public enum InvoicePaymentState
     /// <summary>Settled by writing it off as a loss, not by a payment.</summary>
     WrittenOff,
 
+    /// <summary>Nothing outstanding, but how it was settled (payment, credit note or write-off) is not known.</summary>
+    Settled,
+
     /// <summary>The invoice voucher is reversed, so the invoice is void.</summary>
     Reversed,
 

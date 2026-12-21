@@ -226,6 +226,28 @@ public class InvoicePaymentStatusTests : IClassFixture<CustomWebApiApplicationFa
         Assert.Equal([eventType], events);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Should_Keep_The_Paid_Flag_And_Record_Settled_When_Nothing_Is_Outstanding(bool paid)
+    {
+        using var scope = _factory.Services.NewTestScope();
+        using var seeded = await SeedAsync(scope, paid: paid);
+        var client = await OrgAdminAsync(scope, seeded.Org.Entity);
+        _provider.Status = new InvoicePaymentStatus(InvoicePaymentState.Settled, "10003", 0m);
+
+        (await client.PostAsync(Url(seeded.Invoice.InvoiceId, seeded.Org.Entity.OrganizationId), null)).CheckOk();
+        var response = await client.PostAsync(Url(seeded.Invoice.InvoiceId, seeded.Org.Entity.OrganizationId), null);
+
+        response.CheckOk();
+        var body = await response.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+        Assert.Equal("Settled", body.GetProperty("status").GetString());
+        Assert.Equal(paid, body.GetProperty("paid").GetBoolean());
+        var (invoice, events) = await ReloadAsync(seeded);
+        Assert.Equal(paid, invoice.Paid);
+        Assert.Equal(["invoice.payment.settled"], events);
+    }
+
     [Fact]
     public async Task Should_Record_Credited_Once_For_An_Unpaid_Invoice()
     {

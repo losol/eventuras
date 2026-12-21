@@ -7348,6 +7348,11 @@
             "type": "integer",
             "format": "int32"
           },
+          "settled": {
+            "type": "integer",
+            "description": "Invoices with nothing outstanding where it is not known whether they were paid, credited or written off.",
+            "format": "int32"
+          },
           "reversed": {
             "type": "integer",
             "format": "int32"
@@ -7741,6 +7746,7 @@
           "Paid",
           "Credited",
           "WrittenOff",
+          "Settled",
           "Reversed",
           "Unknown"
         ]

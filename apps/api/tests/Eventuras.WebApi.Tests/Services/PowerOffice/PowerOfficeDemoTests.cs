@@ -67,6 +67,9 @@ public class PowerOfficeDemoTests
         settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_SUBSCRIPTION_KEY"))
             .ReturnsAsync(SubscriptionKey!);
         settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_ENVIRONMENT")).ReturnsAsync("Demo");
+        // The demo keys can read the customer ledger, so credits are told apart from payments.
+        settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_READ_CUSTOMER_LEDGER"))
+            .ReturnsAsync("true");
         if (projectCodePrefix != null)
         {
             settings.Setup(s => s.GetOrganizationSettingByNameAsync("POWER_OFFICE_CREATE_PROJECTS"))
