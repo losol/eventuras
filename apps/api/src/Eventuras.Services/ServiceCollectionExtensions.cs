@@ -8,6 +8,7 @@ using Eventuras.Services.Orders;
 using Eventuras.Services.Organizations;
 using Eventuras.Services.Privacy;
 using Eventuras.Services.Registrations;
+using Eventuras.Services.Search;
 using Eventuras.Services.Users;
 using Eventuras.Services.Views;
 using Microsoft.Extensions.DependencyInjection;
@@ -31,6 +32,7 @@ public static class ServiceCollectionExtensions
         services.AddInvoicingServices();
         services.AddBusinessEventServices();
         services.AddPrivacyServices();
+        services.AddSearchServices();
         services.AddViewServices();
         return services;
     }
