@@ -9,6 +9,7 @@ export const SYNC_COUNT_KEYS = [
   'unpaid',
   'credited',
   'writtenOff',
+  'settled',
   'reversed',
   'notSent',
   'unknown',

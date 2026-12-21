@@ -20,6 +20,7 @@ const result: EventInvoicePaymentStatusDto = {
   unpaid: 3,
   failed: 1,
   credited: 0,
+  settled: 2,
   invoices: [
     { invoiceId: 1, invoiceNo: '1001', status: 'Paid', paid: true, changed: true },
     { invoiceId: 2, invoiceNo: '1002', status: 'Unpaid', paid: false, changed: false },
@@ -33,6 +34,7 @@ describe('syncCounts', () => {
     expect(syncCounts(result)).toEqual([
       { key: 'paid', count: 8 },
       { key: 'unpaid', count: 3 },
+      { key: 'settled', count: 2 },
       { key: 'failed', count: 1 },
     ]);
   });
@@ -40,7 +42,7 @@ describe('syncCounts', () => {
 
 describe('syncSummary', () => {
   it('lists the checked total and each non-zero state', () => {
-    expect(syncSummary(result, t)).toBe('12 checked: 8 paid, 3 unpaid, 1 failed');
+    expect(syncSummary(result, t)).toBe('12 checked: 8 paid, 3 unpaid, 2 settled, 1 failed');
   });
 
   it('shows only the total when nothing was checked', () => {

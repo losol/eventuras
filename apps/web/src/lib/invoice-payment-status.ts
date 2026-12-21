@@ -7,6 +7,7 @@ export type PaymentBadge = {
     | 'notSentFromAccounting'
     | 'credited'
     | 'writtenOff'
+    | 'settled'
     | 'reversed'
     | 'paymentUnknown';
 };
@@ -27,6 +28,9 @@ export const paymentStateBadge = (state?: string | null): PaymentBadge => {
       return { status: 'info', labelKey: 'credited' };
     case 'WrittenOff':
       return { status: 'neutral', labelKey: 'writtenOff' };
+    // Nothing outstanding, but not known whether it was paid, credited or written off.
+    case 'Settled':
+      return { status: 'success', labelKey: 'settled' };
     case 'Reversed':
       return { status: 'neutral', labelKey: 'reversed' };
     default:
