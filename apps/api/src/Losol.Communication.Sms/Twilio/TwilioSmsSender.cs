@@ -44,13 +44,14 @@ public class TwilioSmsSender : ISmsSender
                 body: body
             );
 
-            _logger.LogDebug("Sent message to {to}; message Sid: {sid}",
-                to, messageResource.Sid);
+            _logger.LogDebug("Sent SMS for organization {OrgId}; message Sid: {Sid}",
+                orgId, messageResource.Sid);
         }
         catch (ApiException e)
         {
-            _logger.LogError(e, "Failed to send SMS to {to}, Twilio Error {code} - {info}", to, e.Code, e.MoreInfo);
-            throw new SmsSenderException($"Failed to send SMS to {to}", e);
+            _logger.LogError(e, "Failed to send SMS for organization {OrgId}, Twilio error {Code} - {Info}",
+                orgId, e.Code, e.MoreInfo);
+            throw new SmsSenderException($"Failed to send SMS, Twilio error {e.Code}", e);
         }
     }
 }

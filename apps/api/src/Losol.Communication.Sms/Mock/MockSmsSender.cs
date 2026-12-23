@@ -11,7 +11,8 @@ public class MockSmsSender : ISmsSender
 
     public Task SendSmsAsync(string to, string body, int orgId)
     {
-        _logger.LogInformation("Sending SMS with text \"{body}\" to {to}", body, to);
+        _logger.LogInformation("Mock-sending SMS of {Length} characters for organization {OrgId}",
+            body?.Length ?? 0, orgId);
         return Task.CompletedTask;
     }
 }

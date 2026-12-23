@@ -63,8 +63,8 @@ public class NotificationsQueueingController : ControllerBase
         EmailNotificationDto dto,
         CancellationToken cancellationToken)
     {
-        _logger.LogInformation(
-            $"Starting to process email notification. Subject: {dto.Subject}, Number of Recipients: {dto.Recipients?.Length ?? 0}");
+        _logger.LogInformation("Starting to process email notification with {RecipientCount} listed recipients",
+            dto.Recipients?.Length ?? 0);
 
         var orgId = Request.Headers.TryGetValue(Api.OrganizationHeader, out var headerOrgId)
                     && int.TryParse(headerOrgId, out var parsedOrgId)
@@ -164,8 +164,8 @@ public class NotificationsQueueingController : ControllerBase
         SmsNotificationDto dto,
         CancellationToken cancellationToken)
     {
-        _logger.LogInformation(
-            $"Starting to process SMS notification. Message: {dto.Message}, Number of Recipients: {dto.Recipients?.Length ?? 0}");
+        _logger.LogInformation("Starting to process SMS notification with {RecipientCount} listed recipients",
+            dto.Recipients?.Length ?? 0);
 
         SmsNotification smsNotification;
         var eventFilter = await GetEventParticipantFilterAsync(dto, cancellationToken);

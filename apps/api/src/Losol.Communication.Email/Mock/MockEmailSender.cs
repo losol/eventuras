@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 
@@ -12,8 +11,8 @@ public class MockEmailSender : AbstractEmailSender
 
     protected override Task SendEmailInternalAsync(EmailModel emailModel)
     {
-        _logger.LogInformation("Sending email from {from} with subject {subject} to {address}",
-            emailModel.From, emailModel.Subject, emailModel.Recipients.First());
+        _logger.LogInformation("Mock-sending email to {RecipientCount} recipients",
+            emailModel.Recipients?.Length ?? 0);
         return Task.CompletedTask;
     }
 }
