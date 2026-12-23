@@ -707,6 +707,62 @@
     },
     "drawer": {
       "archived": "Arkivert",
+      "communication": {
+        "compose": {
+          "back": "Tilbake",
+          "body": "Melding",
+          "cancel": "Avbryt",
+          "confirmBody": "Meldingen går til {phone} og kan ikke trekkes tilbake.",
+          "confirmSend": "Send SMS",
+          "confirmTitle": "Send SMS til {name}?",
+          "emailTitle": "Send e-post",
+          "emptyPreview": "Ingenting å forhåndsvise.",
+          "message": "Melding",
+          "preview": "Forhåndsvis",
+          "send": "Send",
+          "smsCount": "{characters} tegn · {segments} SMS",
+          "smsOverLimit": "Lengre enn {max} SMS",
+          "smsSegments": "{segments} SMS",
+          "smsTitle": "Send SMS",
+          "subject": "Emne",
+          "to": "Til",
+          "write": "Skriv"
+        },
+        "emailSent": "E-posten er sendt.",
+        "empty": "Ingen e-post eller SMS er sendt til brukeren.",
+        "errors": {
+          "bodyTooShort": "Meldingen må ha minst {min} tegn.",
+          "emailFailed": "Kunne ikke sende e-posten. Prøv igjen.",
+          "historyFailed": "Kunne ikke hente kommunikasjonen akkurat nå.",
+          "invalidDraft": "Fyll ut emne og melding før du sender.",
+          "messageTooShort": "Meldingen må ha minst {min} tegn.",
+          "smsFailed": "Kunne ikke sende SMS-en. Prøv igjen.",
+          "subjectTooShort": "Emnet må ha minst {min} tegn."
+        },
+        "sendEmail": "Send e-post",
+        "sendSms": "Send SMS",
+        "sentBy": "Sendt av {name}",
+        "showMore": "Vis flere",
+        "smsSent": "SMS-en er sendt.",
+        "status": {
+          "failed": "Feilet",
+          "queued": "I kø",
+          "sent": "Sendt",
+          "unknown": "Ukjent"
+        },
+        "title": "Kommunikasjon",
+        "type": {
+          "email": "E-post",
+          "sms": "SMS"
+        },
+        "unavailable": {
+          "capabilitiesUnknown": "Kunne ikke sjekke om organisasjonen kan sende akkurat nå.",
+          "noEmail": "Brukeren har ingen e-postadresse.",
+          "noEmailCapability": "Organisasjonen er ikke satt opp for e-post.",
+          "noPhone": "Brukeren har ikke telefonnummer.",
+          "noSmsCapability": "Organisasjonen er ikke satt opp for SMS."
+        }
+      },
       "edit": "Rediger bruker",
       "fields": {
         "birthDate": "Fødselsdato",

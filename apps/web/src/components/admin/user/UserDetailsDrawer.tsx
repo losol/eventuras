@@ -17,9 +17,16 @@ import { Link } from '@eventuras/ratio-ui-next/Link';
 import { OrderButton, OrderDrawer } from '@/app/(admin)/admin/orders/OrderDrawer';
 import type { RegistrationDto, UserDto } from '@/lib/eventuras-sdk';
 import { orderBadgeStatus, orderStatusLabelKey } from '@/lib/order-rules';
+import type { NotificationChannel } from '@/lib/user-notification-rules';
 import { registrationBadgeStatus } from '@/utils/registration-helpers';
 
 import { getUserOverview, type UserOverview } from './userActions';
+import {
+  CommunicationSection,
+  ComposeEmail,
+  ComposeSms,
+  type SendResult,
+} from './UserCommunication';
 import { useUserDetails } from './UserDetailsProvider';
 
 const logger = Logger.create({
@@ -41,6 +48,14 @@ export function UserDetailsDrawer() {
   // The order drawer opens on top of this one, so this one sits back a step.
   const [openOrder, setOpenOrder] = useState<{ userId: string; orderId: number } | null>(null);
   const openOrderId = openOrder?.userId === userId ? openOrder.orderId : null;
+  // Writing a message replaces the overview; both are tagged with the user like the order above.
+  const [composing, setComposing] = useState<{
+    userId: string;
+    channel: NotificationChannel;
+  } | null>(null);
+  const composeChannel = composing?.userId === userId ? composing.channel : null;
+  const [sendResult, setSendResult] = useState<{ userId: string; result: SendResult } | null>(null);
+  const lastResult = sendResult?.userId === userId ? sendResult.result : null;
   const [loaded, setLoaded] = useState<{
     userId: string;
     overview?: UserOverview;
@@ -81,6 +96,8 @@ export function UserDetailsDrawer() {
       isOpen={isOpen}
       onClose={() => {
         setOpenOrder(null);
+        setComposing(null);
+        setSendResult(null);
         details?.close();
       }}
       size="lg"
@@ -95,9 +112,35 @@ export function UserDetailsDrawer() {
       <Drawer.Body>
         {isLoading && <Loading />}
         {!isLoading && failed && <Text color="error">{t('admin.users.drawer.loadFailed')}</Text>}
-        {!isLoading && !failed && overview && user && (
+        {!isLoading &&
+          !failed &&
+          overview &&
+          user &&
+          userId !== null &&
+          composeChannel !== null && (
+            <ComposeView
+              channel={composeChannel}
+              user={user}
+              onCancel={() => setComposing(null)}
+              onSent={result => {
+                setComposing(null);
+                setSendResult({ userId, result });
+              }}
+            />
+          )}
+        {!isLoading && !failed && overview && user && composeChannel === null && (
           <div className="space-y-6">
             <PersonalDetails user={user} />
+            <CommunicationSection
+              user={user}
+              capabilities={overview.capabilities}
+              lastResult={lastResult}
+              onCompose={channel => {
+                if (userId === null) return;
+                setSendResult(null);
+                setComposing({ userId, channel });
+              }}
+            />
             <Registrations section={overview.registrations} />
             <Orders
               section={overview.orders}
@@ -108,7 +151,7 @@ export function UserDetailsDrawer() {
         <OrderDrawer orderId={openOrderId} onClose={() => setOpenOrder(null)} stacked />
       </Drawer.Body>
       <Drawer.Footer>
-        {userId !== null && (
+        {userId !== null && composeChannel === null && (
           <Link variant="button-outline" href={`/admin/users/${userId}`}>
             {t('admin.users.drawer.edit')}
           </Link>
@@ -116,6 +159,18 @@ export function UserDetailsDrawer() {
       </Drawer.Footer>
     </Drawer>
   );
+}
+
+function ComposeView({
+  channel,
+  ...props
+}: Readonly<{
+  channel: NotificationChannel;
+  user: UserDto;
+  onCancel: () => void;
+  onSent: (result: SendResult) => void;
+}>) {
+  return channel === 'email' ? <ComposeEmail {...props} /> : <ComposeSms {...props} />;
 }
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (

@@ -707,6 +707,62 @@
     },
     "drawer": {
       "archived": "Archived",
+      "communication": {
+        "compose": {
+          "back": "Back",
+          "body": "Message",
+          "cancel": "Cancel",
+          "confirmBody": "The message goes to {phone} and cannot be recalled.",
+          "confirmSend": "Send SMS",
+          "confirmTitle": "Send SMS to {name}?",
+          "emailTitle": "Send e-mail",
+          "emptyPreview": "Nothing to preview.",
+          "message": "Message",
+          "preview": "Preview",
+          "send": "Send",
+          "smsCount": "{characters} characters · {segments} SMS",
+          "smsOverLimit": "Longer than {max} SMS",
+          "smsSegments": "{segments} SMS",
+          "smsTitle": "Send SMS",
+          "subject": "Subject",
+          "to": "To",
+          "write": "Write"
+        },
+        "emailSent": "The e-mail has been sent.",
+        "empty": "No e-mail or SMS has been sent to this user.",
+        "errors": {
+          "bodyTooShort": "The message needs at least {min} characters.",
+          "emailFailed": "Could not send the e-mail. Please try again.",
+          "historyFailed": "Could not load communication right now.",
+          "invalidDraft": "Fill in subject and message before sending.",
+          "messageTooShort": "The message needs at least {min} characters.",
+          "smsFailed": "Could not send the SMS. Please try again.",
+          "subjectTooShort": "The subject needs at least {min} characters."
+        },
+        "sendEmail": "Send e-mail",
+        "sendSms": "Send SMS",
+        "sentBy": "Sent by {name}",
+        "showMore": "Show more",
+        "smsSent": "The SMS has been sent.",
+        "status": {
+          "failed": "Failed",
+          "queued": "Queued",
+          "sent": "Sent",
+          "unknown": "Unknown"
+        },
+        "title": "Communication",
+        "type": {
+          "email": "E-mail",
+          "sms": "SMS"
+        },
+        "unavailable": {
+          "capabilitiesUnknown": "Could not check what the organization can send right now.",
+          "noEmail": "The user has no e-mail address.",
+          "noEmailCapability": "The organization is not set up for e-mail.",
+          "noPhone": "The user has no phone number.",
+          "noSmsCapability": "The organization is not set up for SMS."
+        }
+      },
       "edit": "Edit user",
       "fields": {
         "birthDate": "Date of birth",

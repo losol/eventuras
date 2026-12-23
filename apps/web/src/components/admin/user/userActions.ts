@@ -1,17 +1,32 @@
 'use server';
 
+import { getTranslations } from 'next-intl/server';
+
 import { actionError, actionSuccess, ServerActionResult } from '@eventuras/core-nextjs/actions';
 import { Logger } from '@eventuras/logger';
 
+import { apiErrorFromResponse } from '@/lib/api-error-response';
 import { client } from '@/lib/eventuras-client';
 import {
+  getV3NotificationsCapabilities,
   getV3Orders,
   getV3Registrations,
   getV3UsersById,
+  getV3UsersByIdNotifications,
+  NotificationCapabilitiesDto,
   OrderDto,
+  postV3NotificationsEmail,
+  postV3NotificationsSms,
   RegistrationDto,
   UserDto,
+  UserNotificationDto,
 } from '@/lib/eventuras-sdk';
+import {
+  hasErrors,
+  NOTIFICATION_PAGE_SIZE,
+  validateEmailDraft,
+  validateSmsDraft,
+} from '@/lib/user-notification-rules';
 import { getOrganizationId } from '@/utils/organization';
 
 const logger = Logger.create({
@@ -24,6 +39,8 @@ export interface UserOverview {
   user: UserDto;
   registrations: { items: RegistrationDto[]; total: number } | null;
   orders: { items: OrderDto[]; total: number } | null;
+  /** What the organization can send; null when it could not be checked. */
+  capabilities: NotificationCapabilitiesDto | null;
 }
 
 /** Newest first; the drawer is a summary, and the full lists are a click away. */
@@ -38,7 +55,7 @@ export async function getUserOverview(userId: string): Promise<ServerActionResul
   const orgHeader = { 'Eventuras-Org-Id': organizationId };
 
   try {
-    const [user, registrations, orders] = await Promise.all([
+    const [user, registrations, orders, capabilities] = await Promise.all([
       getV3UsersById({ client, path: { id: userId } }),
       getV3Registrations({
         client,
@@ -60,6 +77,7 @@ export async function getUserOverview(userId: string): Promise<ServerActionResul
           Ordering: ['time:desc'],
         },
       }),
+      getV3NotificationsCapabilities({ client, headers: orgHeader }),
     ]);
 
     if (!user.data) {
@@ -75,6 +93,9 @@ export async function getUserOverview(userId: string): Promise<ServerActionResul
     if (orders.error) {
       logger.warn({ userId, error: orders.error }, 'Failed to load orders for overview');
     }
+    if (capabilities.error) {
+      logger.warn({ error: capabilities.error }, 'Failed to load notification capabilities');
+    }
 
     // The orders endpoint returns a PageResponseDto<OrderDto> but declares no response
     // type, so the SDK types it `unknown`; the registrations endpoint is typed.
@@ -87,9 +108,112 @@ export async function getUserOverview(userId: string): Promise<ServerActionResul
         ? { items: registrations.data.data ?? [], total: registrations.data.total ?? 0 }
         : null,
       orders: orderPage ? { items: orderPage.data ?? [], total: orderPage.total ?? 0 } : null,
+      capabilities: capabilities.data ?? null,
     });
   } catch (error) {
     logger.error({ userId, error }, 'Unexpected error loading user overview');
     return actionError('An unexpected error occurred');
+  }
+}
+
+export interface UserNotificationsPage {
+  items: UserNotificationDto[];
+  page: number;
+  total: number;
+}
+
+/** One page of the e-mails and SMS sent to a user from the current organization, newest first. */
+export async function getUserNotifications(
+  userId: string,
+  page = 1
+): Promise<ServerActionResult<UserNotificationsPage>> {
+  const t = await getTranslations('admin.users.drawer.communication.errors');
+  try {
+    const response = await getV3UsersByIdNotifications({
+      client,
+      headers: { 'Eventuras-Org-Id': getOrganizationId() },
+      path: { id: userId },
+      query: { Page: page, Count: NOTIFICATION_PAGE_SIZE },
+    });
+    if (!response.data) {
+      logger.error({ userId, page, error: response.error }, 'Failed to load user notifications');
+      return actionError(
+        await apiErrorFromResponse(response.error, response.response, t('historyFailed'))
+      );
+    }
+    return actionSuccess({
+      items: response.data.data ?? [],
+      page: response.data.page ?? page,
+      total: response.data.total ?? 0,
+    });
+  } catch (error) {
+    logger.error({ userId, page, error }, 'Unexpected error loading user notifications');
+    return actionError(t('historyFailed'));
+  }
+}
+
+/** Sends one e-mail to the user. The text stays out of the logs. */
+export async function sendEmailToUser(
+  userId: string,
+  draft: { subject: string; bodyMarkdown: string }
+): Promise<ServerActionResult<void>> {
+  const t = await getTranslations('admin.users.drawer.communication');
+  if (hasErrors(validateEmailDraft({ subject: draft.subject, body: draft.bodyMarkdown }))) {
+    return actionError(t('errors.invalidDraft'), 'VALIDATION');
+  }
+
+  try {
+    const response = await postV3NotificationsEmail({
+      client,
+      headers: { 'Eventuras-Org-Id': getOrganizationId() },
+      body: { subject: draft.subject.trim(), bodyMarkdown: draft.bodyMarkdown.trim(), userId },
+    });
+    if (!response.data) {
+      logger.error(
+        { userId, status: response.response?.status, error: response.error },
+        'Failed to send e-mail to user'
+      );
+      return actionError(
+        await apiErrorFromResponse(response.error, response.response, t('errors.emailFailed'))
+      );
+    }
+    logger.info({ userId, notificationId: response.data.notificationId }, 'E-mail sent to user');
+    return actionSuccess(undefined, t('emailSent'));
+  } catch (error) {
+    logger.error({ userId, error }, 'Unexpected error sending e-mail to user');
+    return actionError(t('errors.emailFailed'));
+  }
+}
+
+/** Sends one SMS to the user. The text stays out of the logs. */
+export async function sendSmsToUser(
+  userId: string,
+  message: string
+): Promise<ServerActionResult<void>> {
+  const t = await getTranslations('admin.users.drawer.communication');
+  if (hasErrors(validateSmsDraft(message))) {
+    return actionError(t('errors.invalidDraft'), 'VALIDATION');
+  }
+
+  try {
+    const response = await postV3NotificationsSms({
+      client,
+      headers: { 'Eventuras-Org-Id': getOrganizationId() },
+      body: { message: message.trim(), userId },
+    });
+    if (!response.data) {
+      logger.error(
+        { userId, status: response.response?.status, error: response.error },
+        'Failed to send SMS to user'
+      );
+      return actionError(
+        await apiErrorFromResponse(response.error, response.response, t('errors.smsFailed'))
+      );
+    }
+    logger.info({ userId, notificationId: response.data.notificationId }, 'SMS sent to user');
+    return actionSuccess(undefined, t('smsSent'));
+  } catch (error) {
+    logger.error({ userId, error }, 'Unexpected error sending SMS to user');
+    return actionError(t('errors.smsFailed'));
   }
 }
