@@ -11,6 +11,7 @@ using Eventuras.Services.Exceptions;
 using Eventuras.Services.Notifications;
 using Eventuras.Services.Registrations;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
@@ -27,12 +28,14 @@ public class NotificationsQueueingController : ControllerBase
     private readonly INotificationManagementService _notificationManagementService;
     private readonly IProductRetrievalService _productRetrievalService;
     private readonly IRegistrationRetrievalService _registrationsRetrivalService;
+    private readonly IUserNotificationService _userNotificationService;
 
     public NotificationsQueueingController(
         INotificationManagementService notificationManagementService,
         INotificationDeliveryService notificationDeliveryService,
         IProductRetrievalService productRetrievalService,
         IRegistrationRetrievalService registrationsRetrivalService,
+        IUserNotificationService userNotificationService,
         ILogger<NotificationsQueueingController> logger)
     {
         _notificationDeliveryService = notificationDeliveryService ??
@@ -43,10 +46,19 @@ public class NotificationsQueueingController : ControllerBase
             productRetrievalService ?? throw new ArgumentNullException(nameof(productRetrievalService));
         _registrationsRetrivalService = registrationsRetrivalService ??
                                         throw new ArgumentNullException(nameof(registrationsRetrivalService));
+        _userNotificationService = userNotificationService ??
+                                   throw new ArgumentNullException(nameof(userNotificationService));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
     [HttpPost("email")]
+    [EndpointSummary("Send an e-mail notification")]
+    [EndpointDescription(
+        "Sends an e-mail to exactly one of: a recipient list, event participants, a registration or a user. " +
+        "For userId the address is taken from the user, who must belong to the selected organization.")]
+    [ProducesResponseType(typeof(NotificationDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<ActionResult<NotificationDto>> SendEmail(
         EmailNotificationDto dto,
         CancellationToken cancellationToken)
@@ -67,6 +79,16 @@ public class NotificationsQueueingController : ControllerBase
 
         EmailNotification emailNotification;
         var eventFilter = await GetEventParticipantFilterAsync(dto, cancellationToken);
+        if (dto.UserId.HasValue)
+        {
+            emailNotification = await _userNotificationService
+                .CreateEmailNotificationForUserAsync(dto.UserId.Value, dto.Subject, dto.BodyMarkdown,
+                    cancellationToken);
+            await _notificationDeliveryService
+                .SendNotificationAsync(emailNotification, cancellationToken: cancellationToken);
+            return Ok(new NotificationDto(emailNotification));
+        }
+
         if (eventFilter != null)
         {
             emailNotification = await _notificationManagementService
@@ -131,6 +153,13 @@ public class NotificationsQueueingController : ControllerBase
     }
 
     [HttpPost("sms")]
+    [EndpointSummary("Send an SMS notification")]
+    [EndpointDescription(
+        "Sends an SMS to exactly one of: a recipient list, event participants, a registration or a user. " +
+        "For userId the phone number is taken from the user, who must belong to the selected organization.")]
+    [ProducesResponseType(typeof(NotificationDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<ActionResult<NotificationDto>> SendSms(
         SmsNotificationDto dto,
         CancellationToken cancellationToken)
@@ -140,6 +169,15 @@ public class NotificationsQueueingController : ControllerBase
 
         SmsNotification smsNotification;
         var eventFilter = await GetEventParticipantFilterAsync(dto, cancellationToken);
+        if (dto.UserId.HasValue)
+        {
+            smsNotification = await _userNotificationService
+                .CreateSmsNotificationForUserAsync(dto.UserId.Value, dto.Message, cancellationToken);
+            await _notificationDeliveryService
+                .SendNotificationAsync(smsNotification, cancellationToken: cancellationToken);
+            return Ok(new NotificationDto(smsNotification));
+        }
+
         if (eventFilter != null)
         {
             smsNotification = await _notificationManagementService
@@ -161,7 +199,7 @@ public class NotificationsQueueingController : ControllerBase
         await _notificationDeliveryService
             .SendNotificationAsync(smsNotification, cancellationToken: cancellationToken);
 
-        return Ok();
+        return Ok(new NotificationDto(smsNotification));
     }
 
     private async Task<EventParticipantsFilterDto> GetEventParticipantFilterAsync(
@@ -171,16 +209,14 @@ public class NotificationsQueueingController : ControllerBase
         var eventFilter = dto.EventParticipants;
         var eventFilterSet = eventFilter?.IsDefined == true;
 
-        if (dto.Recipients?.Any() != true && !eventFilterSet && dto.RegistrationId == null)
-        {
-            _logger.LogWarning("Either registrationId, recipient list of event participant filter must be specified");
-            throw new InputException("Either registrationId, eventId or recipient list  must be specified");
-        }
+        var targets = new[] { dto.Recipients?.Any() == true, eventFilterSet, dto.RegistrationId != null, dto.UserId != null }
+            .Count(set => set);
 
-        if (dto.Recipients?.Any() == true && eventFilterSet)
+        if (targets != 1)
         {
-            _logger.LogWarning("Please provider either of recipient list or event participants.");
-            throw new InputException("Please provider either of recipient list or event participants.");
+            _logger.LogWarning("Got {Count} notification targets, expected exactly one", targets);
+            throw new InputException(
+                "Exactly one of recipients, eventParticipants, registrationId or userId must be specified.");
         }
 
         if (eventFilterSet)
@@ -221,6 +257,8 @@ public interface INotificationDto
     public EventParticipantsFilterDto EventParticipants { get; set; }
 
     public int? RegistrationId { get; set; }
+
+    public Guid? UserId { get; set; }
 }
 
 public class EmailNotificationDto : INotificationDto
@@ -232,6 +270,9 @@ public class EmailNotificationDto : INotificationDto
 
     public EventParticipantsFilterDto EventParticipants { get; set; }
     public int? RegistrationId { get; set; }
+
+    /// <summary>Send to this user's e-mail address.</summary>
+    public Guid? UserId { get; set; }
 }
 
 public class SmsNotificationDto : INotificationDto
@@ -242,4 +283,7 @@ public class SmsNotificationDto : INotificationDto
     public EventParticipantsFilterDto EventParticipants { get; set; }
 
     public int? RegistrationId { get; set; }
+
+    /// <summary>Send to this user's phone number.</summary>
+    public Guid? UserId { get; set; }
 }

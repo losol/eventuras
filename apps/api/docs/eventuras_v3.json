@@ -3295,6 +3295,68 @@
         }
       }
     },
+    "/v3/notifications/capabilities": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Get notification channels for the selected organization",
+        "description": "Whether e-mail and SMS senders are enabled in the selected organization's settings.",
+        "parameters": [
+          {
+            "name": "Eventuras-Org-Id",
+            "in": "header",
+            "description": "Optional organization Id. Will be required in API version 4.",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationCapabilitiesDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationCapabilitiesDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationCapabilitiesDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v3/notifications/{id}": {
       "get": {
         "tags": [
@@ -3489,7 +3551,8 @@
         "tags": [
           "NotificationsQueueing"
         ],
-        "summary": "",
+        "summary": "Send an e-mail notification",
+        "description": "Sends an e-mail to exactly one of: a recipient list, event participants, a registration or a user. For userId the address is taken from the user, who must belong to the selected organization.",
         "parameters": [
           {
             "name": "Eventuras-Org-Id",
@@ -3538,6 +3601,46 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NotificationDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -3550,7 +3653,8 @@
         "tags": [
           "NotificationsQueueing"
         ],
-        "summary": "",
+        "summary": "Send an SMS notification",
+        "description": "Sends an SMS to exactly one of: a recipient list, event participants, a registration or a user. For userId the phone number is taken from the user, who must belong to the selected organization.",
         "parameters": [
           {
             "name": "Eventuras-Org-Id",
@@ -3599,6 +3703,159 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NotificationDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v3/users/{id}/notifications": {
+      "get": {
+        "tags": [
+          "UserNotifications"
+        ],
+        "summary": "List notifications sent to a user",
+        "description": "Lists e-mails and SMS sent to the user in the selected organization, newest first. The user must be a member of the organization or have a registration on one of its events.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Count",
+            "in": "query",
+            "description": "",
+            "schema": {
+              "maximum": 250,
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Limit",
+            "in": "query",
+            "description": "",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Offset",
+            "in": "query",
+            "description": "",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Ordering",
+            "in": "query",
+            "description": "",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "Eventuras-Org-Id",
+            "in": "header",
+            "description": "Optional organization Id. Will be required in API version 4.",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponseDtoOfUserNotificationDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -6738,6 +6995,14 @@
               "integer"
             ],
             "format": "int32"
+          },
+          "userId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Send to this user's e-mail address.",
+            "format": "uuid"
           }
         }
       },
@@ -8179,6 +8444,21 @@
           }
         }
       },
+      "NotificationCapabilitiesDto": {
+        "required": [
+          "email",
+          "sms"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "boolean"
+          },
+          "sms": {
+            "type": "boolean"
+          }
+        }
+      },
       "NotificationDto": {
         "type": "object",
         "properties": {
@@ -9073,6 +9353,36 @@
             ],
             "items": {
               "$ref": "#/components/schemas/UserDto"
+            }
+          }
+        }
+      },
+      "PageResponseDtoOfUserNotificationDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/UserNotificationDto"
             }
           }
         }
@@ -10141,6 +10451,14 @@
               "integer"
             ],
             "format": "int32"
+          },
+          "userId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Send to this user's phone number.",
+            "format": "uuid"
           }
         }
       },
@@ -10432,6 +10750,56 @@
           "Phone"
         ]
       },
+      "UserNotificationDto": {
+        "type": "object",
+        "properties": {
+          "notificationId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notificationUuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "$ref": "#/components/schemas/NotificationType"
+          },
+          "summary": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "E-mail subject, or the first 80 characters of an SMS."
+          },
+          "created": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "sent": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "status": {
+            "$ref": "#/components/schemas/UserNotificationStatus"
+          },
+          "sentByUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sentByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "A notification as received by one user. Holds no message body beyond a short summary."
+      },
+      "UserNotificationStatus": {
+        "enum": [
+          "Queued",
+          "Sent",
+          "Failed"
+        ]
+      },
       "UserSummaryDto": {
         "type": "object",
         "properties": {
@@ -10528,6 +10896,9 @@
     },
     {
       "name": "NotificationsQueueing"
+    },
+    {
+      "name": "UserNotifications"
     },
     {
       "name": "Invoices"

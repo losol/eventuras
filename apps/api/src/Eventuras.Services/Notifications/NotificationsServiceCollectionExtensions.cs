@@ -14,6 +14,7 @@ internal static class NotificationsServiceCollectionExtensions
         services.AddTransient<INotificationRecipientRetrievalService, NotificationRecipientRetrievalService>();
         services.AddTransient<INotificationRecipientAccessControlService,
             NotificationRecipientAccessControlService>();
+        services.AddTransient<IUserNotificationService, UserNotificationService>();
         return services;
     }
 }

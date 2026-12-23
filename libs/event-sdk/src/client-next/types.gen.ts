@@ -119,6 +119,10 @@ export type EmailNotificationDto = {
     recipients?: null | Array<string>;
     eventParticipants?: EventParticipantsFilterDto;
     registrationId?: null | number;
+    /**
+     * Send to this user's e-mail address.
+     */
+    userId?: null | string;
 };
 
 export type EventCollectionCreateDto = {
@@ -651,6 +655,11 @@ export type NewRegistrationOrderDto = {
     items: Array<OrderLineModel>;
 };
 
+export type NotificationCapabilitiesDto = {
+    email: boolean;
+    sms: boolean;
+};
+
 export type NotificationDto = {
     notificationId?: number;
     organizationId?: null | number;
@@ -979,6 +988,14 @@ export type PageResponseDtoOfUserDto = {
     total?: number;
     pages?: number;
     data?: null | Array<UserDto>;
+};
+
+export type PageResponseDtoOfUserNotificationDto = {
+    page?: number;
+    count?: number;
+    total?: number;
+    pages?: number;
+    data?: null | Array<UserNotificationDto>;
 };
 
 export type PaymentMethodOptionDto = {
@@ -1412,6 +1429,10 @@ export type SmsNotificationDto = {
     recipients?: null | Array<string>;
     eventParticipants?: EventParticipantsFilterDto;
     registrationId?: null | number;
+    /**
+     * Send to this user's phone number.
+     */
+    userId?: null | string;
 };
 
 export type UserDto = {
@@ -1475,6 +1496,32 @@ export const UserListOrder = {
 } as const;
 
 export type UserListOrder = typeof UserListOrder[keyof typeof UserListOrder];
+
+/**
+ * A notification as received by one user. Holds no message body beyond a short summary.
+ */
+export type UserNotificationDto = {
+    notificationId?: number;
+    notificationUuid?: string;
+    type?: NotificationType;
+    /**
+     * E-mail subject, or the first 80 characters of an SMS.
+     */
+    summary?: null | string;
+    created?: Instant;
+    sent?: Instant;
+    status?: UserNotificationStatus;
+    sentByUserId?: string;
+    sentByName?: null | string;
+};
+
+export const UserNotificationStatus = {
+    QUEUED: 'Queued',
+    SENT: 'Sent',
+    FAILED: 'Failed'
+} as const;
+
+export type UserNotificationStatus = typeof UserNotificationStatus[keyof typeof UserNotificationStatus];
 
 export type UserSummaryDto = {
     userId?: string;
@@ -2751,6 +2798,37 @@ export type GetV3NotificationsByIdRecipientsResponses = {
     200: unknown;
 };
 
+export type GetV3NotificationsCapabilitiesData = {
+    body?: never;
+    headers?: {
+        /**
+         * Optional organization Id. Will be required in API version 4.
+         */
+        'Eventuras-Org-Id'?: number;
+    };
+    path?: never;
+    query?: never;
+    url: '/v3/notifications/capabilities';
+};
+
+export type GetV3NotificationsCapabilitiesErrors = {
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetV3NotificationsCapabilitiesError = GetV3NotificationsCapabilitiesErrors[keyof GetV3NotificationsCapabilitiesErrors];
+
+export type GetV3NotificationsCapabilitiesResponses = {
+    /**
+     * OK
+     */
+    200: NotificationCapabilitiesDto;
+};
+
+export type GetV3NotificationsCapabilitiesResponse = GetV3NotificationsCapabilitiesResponses[keyof GetV3NotificationsCapabilitiesResponses];
+
 export type GetV3NotificationsByIdData = {
     body?: never;
     headers?: {
@@ -2822,6 +2900,19 @@ export type PostV3NotificationsEmailData = {
     url: '/v3/notifications/email';
 };
 
+export type PostV3NotificationsEmailErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type PostV3NotificationsEmailError = PostV3NotificationsEmailErrors[keyof PostV3NotificationsEmailErrors];
+
 export type PostV3NotificationsEmailResponses = {
     /**
      * OK
@@ -2844,6 +2935,19 @@ export type PostV3NotificationsSmsData = {
     url: '/v3/notifications/sms';
 };
 
+export type PostV3NotificationsSmsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type PostV3NotificationsSmsError = PostV3NotificationsSmsErrors[keyof PostV3NotificationsSmsErrors];
+
 export type PostV3NotificationsSmsResponses = {
     /**
      * OK
@@ -2852,6 +2956,49 @@ export type PostV3NotificationsSmsResponses = {
 };
 
 export type PostV3NotificationsSmsResponse = PostV3NotificationsSmsResponses[keyof PostV3NotificationsSmsResponses];
+
+export type GetV3UsersByIdNotificationsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Optional organization Id. Will be required in API version 4.
+         */
+        'Eventuras-Org-Id'?: number;
+    };
+    path: {
+        id: string;
+    };
+    query?: {
+        Page?: number;
+        Count?: number;
+        Limit?: number;
+        Offset?: number;
+        Ordering?: Array<string>;
+    };
+    url: '/v3/users/{id}/notifications';
+};
+
+export type GetV3UsersByIdNotificationsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetV3UsersByIdNotificationsError = GetV3UsersByIdNotificationsErrors[keyof GetV3UsersByIdNotificationsErrors];
+
+export type GetV3UsersByIdNotificationsResponses = {
+    /**
+     * OK
+     */
+    200: PageResponseDtoOfUserNotificationDto;
+};
+
+export type GetV3UsersByIdNotificationsResponse = GetV3UsersByIdNotificationsResponses[keyof GetV3UsersByIdNotificationsResponses];
 
 export type GetV3InvoicesByIdData = {
     body?: never;
