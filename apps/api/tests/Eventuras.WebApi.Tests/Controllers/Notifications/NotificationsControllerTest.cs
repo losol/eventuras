@@ -92,6 +92,85 @@ public class NotificationsControllerTest : IClassFixture<CustomWebApiApplication
     }
 
     [Fact]
+    public async Task Should_Not_Allow_Org_Admin_To_Get_Other_Org_Notification_By_Id()
+    {
+        using var scope = _factory.Services.NewTestScope();
+        using var admin = await scope.CreateUserAsync();
+        using var orgA = await scope.CreateOrganizationAsync();
+        using var orgB = await scope.CreateOrganizationAsync();
+        using var member = await scope.CreateOrganizationMemberAsync(admin.Entity, orgA.Entity);
+        using var own = await scope.CreateEmailNotificationAsync(organization: orgA.Entity);
+        using var other = await scope.CreateEmailNotificationAsync(organization: orgB.Entity);
+
+        var client = _factory.CreateClient().AuthenticatedAs(admin.Entity, Roles.Admin);
+
+        var otherResponse = await client.GetAsync($"/v3/notifications/{other.Entity.NotificationId}",
+            new { orgId = orgA.Entity.OrganizationId });
+        otherResponse.CheckForbidden();
+
+        var ownResponse = await client.GetAsync($"/v3/notifications/{own.Entity.NotificationId}",
+            new { orgId = orgA.Entity.OrganizationId });
+        var json = await ownResponse.CheckOk().AsTokenAsync();
+        json.CheckNotification(own.Entity);
+    }
+
+    [Fact]
+    public async Task Should_Not_Allow_Org_Admin_To_Get_Other_Org_Event_Notification_By_Id()
+    {
+        using var scope = _factory.Services.NewTestScope();
+        using var admin = await scope.CreateUserAsync();
+        using var orgA = await scope.CreateOrganizationAsync();
+        using var orgB = await scope.CreateOrganizationAsync();
+        using var member = await scope.CreateOrganizationMemberAsync(admin.Entity, orgA.Entity);
+        using var evtA = await scope.CreateEventAsync(organization: orgA.Entity);
+        using var evtB = await scope.CreateEventAsync(organization: orgB.Entity);
+        using var own = await scope.CreateEmailNotificationAsync(eventInfo: evtA.Entity);
+        using var other = await scope.CreateEmailNotificationAsync(eventInfo: evtB.Entity);
+
+        var client = _factory.CreateClient().AuthenticatedAs(admin.Entity, Roles.Admin);
+        var response = await client.GetAsync($"/v3/notifications/{other.Entity.NotificationId}",
+            new { orgId = orgA.Entity.OrganizationId });
+        response.CheckForbidden();
+    }
+
+    [Fact]
+    public async Task Should_Not_Allow_Org_Admin_To_Get_Own_Org_Notification_With_Other_Org_Selected()
+    {
+        using var scope = _factory.Services.NewTestScope();
+        using var admin = await scope.CreateUserAsync();
+        using var orgA = await scope.CreateOrganizationAsync();
+        using var orgB = await scope.CreateOrganizationAsync();
+        using var memberA = await scope.CreateOrganizationMemberAsync(admin.Entity, orgA.Entity);
+        using var memberB = await scope.CreateOrganizationMemberAsync(admin.Entity, orgB.Entity);
+        using var inA = await scope.CreateEmailNotificationAsync(organization: orgA.Entity);
+        using var inB = await scope.CreateEmailNotificationAsync(organization: orgB.Entity);
+
+        var client = _factory.CreateClient().AuthenticatedAs(admin.Entity, Roles.Admin);
+        var response = await client.GetAsync($"/v3/notifications/{inA.Entity.NotificationId}",
+            new { orgId = orgB.Entity.OrganizationId });
+        response.CheckForbidden();
+    }
+
+    [Fact]
+    public async Task Should_Not_Allow_Regular_User_To_Get_Notification_They_Did_Not_Receive()
+    {
+        using var scope = _factory.Services.NewTestScope();
+        using var user = await scope.CreateUserAsync();
+        using var other = await scope.CreateUserAsync();
+        using var own = await scope.CreateEmailNotificationAsync(recipientUsers: new[] { user.Entity });
+        using var notOwn = await scope.CreateEmailNotificationAsync(recipientUsers: new[] { other.Entity });
+
+        var client = _factory.CreateClient().AuthenticatedAs(user.Entity);
+
+        var notOwnResponse = await client.GetAsync($"/v3/notifications/{notOwn.Entity.NotificationId}");
+        notOwnResponse.CheckForbidden();
+
+        var ownResponse = await client.GetAsync($"/v3/notifications/{own.Entity.NotificationId}");
+        var json = await ownResponse.CheckOk().AsTokenAsync();
+        json.CheckNotification(own.Entity);
+    }
+
+    [Fact]
     public async Task Should_Allow_To_Get_Accessible_Notification_For_Org_Admin()
     {
         using var scope = _factory.Services.NewTestScope();

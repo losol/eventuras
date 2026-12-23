@@ -100,6 +100,33 @@ public class NotificationRecipientsControllerTest : IClassFixture<CustomWebApiAp
     }
 
     [Fact]
+    public async Task Should_Not_List_Other_Org_Recipients_For_Org_Admin()
+    {
+        using var scope = _factory.Services.NewTestScope();
+        using var orgA = await scope.CreateOrganizationAsync();
+        using var orgB = await scope.CreateOrganizationAsync();
+        using var admin = await scope.CreateUserAsync();
+        using var member = await scope
+            .CreateOrganizationMemberAsync(admin.Entity, orgA.Entity);
+        using var user = await scope.CreateUserAsync();
+        using var own = await scope
+            .CreateEmailNotificationAsync(organization: orgA.Entity,
+                recipientUsers: new[] { user.Entity });
+        using var other = await scope
+            .CreateEmailNotificationAsync(organization: orgB.Entity,
+                recipientUsers: new[] { user.Entity });
+
+        var client = _factory.CreateClient()
+            .AuthenticatedAs(admin.Entity, Roles.Admin);
+
+        var response = await client.GetAsync(
+            $"/v3/notifications/{other.Entity.NotificationId}/recipients",
+            new { orgId = orgA.Entity.OrganizationId });
+
+        response.CheckForbidden();
+    }
+
+    [Fact]
     public async Task Should_List_Recipients_For_Org_Admin()
     {
         using var scope = _factory.Services.NewTestScope();

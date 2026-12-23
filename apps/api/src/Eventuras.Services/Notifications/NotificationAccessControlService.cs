@@ -83,7 +83,8 @@ internal class NotificationAccessControlService(
     {
         var query = await AddAccessFilterAsync(_context
                 .Notifications
-                .AsNoTracking(),
+                .AsNoTracking()
+                .Where(n => n.NotificationId == notification.NotificationId),
             cancellationToken);
 
         if (!await query.AnyAsync(cancellationToken))
