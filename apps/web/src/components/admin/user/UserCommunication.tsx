@@ -120,6 +120,8 @@ function SendButton({
   );
 }
 
+const notCancelled = () => false;
+
 function NotificationHistory({ userId }: Readonly<{ userId: string }>) {
   const t = useTranslations(NAMESPACE);
   const [items, setItems] = useState<UserNotificationDto[]>([]);
@@ -128,42 +130,44 @@ function NotificationHistory({ userId }: Readonly<{ userId: string }>) {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
 
-  const load = async (nextPage: number) => {
-    setLoading(true);
-    const result = await getUserNotifications(userId, nextPage);
-    if (result.success) {
-      setItems(previous =>
-        nextPage === 1 ? result.data.items : [...previous, ...result.data.items]
-      );
-      setTotal(result.data.total);
-      setPage(nextPage);
-      setFailed(false);
-    } else {
-      logger.warn({ userId, page: nextPage, error: result.error }, 'Failed to load notifications');
-      setFailed(true);
+  // Callers set loading first; the first load starts with loading already true.
+  const load = async (nextPage: number, isCancelled: () => boolean = notCancelled) => {
+    try {
+      const result = await getUserNotifications(userId, nextPage);
+      if (isCancelled()) return;
+      if (result.success) {
+        setItems(previous =>
+          nextPage === 1 ? result.data.items : [...previous, ...result.data.items]
+        );
+        setTotal(result.data.total);
+        setPage(nextPage);
+        setFailed(false);
+      } else {
+        logger.warn(
+          { userId, page: nextPage, error: result.error },
+          'Failed to load notifications'
+        );
+        setFailed(true);
+      }
+    } catch (error) {
+      logger.error({ userId, page: nextPage, error }, 'Unexpected error loading notifications');
+      if (!isCancelled()) setFailed(true);
+    } finally {
+      if (!isCancelled()) setLoading(false);
     }
-    setLoading(false);
   };
 
   // Mounted fresh for each user and after each send, so this is the refresh.
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      const result = await getUserNotifications(userId, 1);
-      if (cancelled) return;
-      if (result.success) {
-        setItems(result.data.items);
-        setTotal(result.data.total);
-        setPage(1);
-      } else {
-        logger.warn({ userId, error: result.error }, 'Failed to load notifications');
-        setFailed(true);
-      }
-      setLoading(false);
+    void (async () => {
+      await load(1, () => cancelled);
     })();
     return () => {
       cancelled = true;
     };
+    // load is recreated each render; userId is what matters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
 
   if (failed && items.length === 0) {
@@ -181,7 +185,15 @@ function NotificationHistory({ userId }: Readonly<{ userId: string }>) {
       </ul>
       {failed && <Text color="error">{t('errors.historyFailed')}</Text>}
       {items.length < total && (
-        <Button variant="text" size="sm" loading={loading} onPress={() => load(page + 1)}>
+        <Button
+          variant="text"
+          size="sm"
+          loading={loading}
+          onPress={() => {
+            setLoading(true);
+            void load(page + 1);
+          }}
+        >
           {t('showMore')}
         </Button>
       )}

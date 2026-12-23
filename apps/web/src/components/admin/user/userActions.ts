@@ -152,68 +152,79 @@ export async function getUserNotifications(
   }
 }
 
-/** Sends one e-mail to the user. The text stays out of the logs. */
+type NotificationChannel = 'email' | 'sms';
+
+type NotificationResponse = {
+  data?: { notificationId?: number } | null;
+  error?: unknown;
+  response?: Response;
+};
+
+const CHANNEL_KEYS = {
+  email: { sent: 'emailSent', failed: 'errors.emailFailed', label: 'e-mail' },
+  sms: { sent: 'smsSent', failed: 'errors.smsFailed', label: 'SMS' },
+} as const;
+
+// Shared by e-mail and SMS; the message text never reaches the logs.
+async function sendToUser(
+  channel: NotificationChannel,
+  userId: string,
+  isValid: boolean,
+  send: (orgId: number) => Promise<NotificationResponse>
+): Promise<ServerActionResult<void>> {
+  const t = await getTranslations('admin.users.drawer.communication');
+  const keys = CHANNEL_KEYS[channel];
+  if (!isValid) return actionError(t('errors.invalidDraft'), 'VALIDATION');
+
+  try {
+    const response = await send(getOrganizationId());
+    if (!response.data) {
+      logger.error(
+        { userId, channel, status: response.response?.status, error: response.error },
+        `Failed to send ${keys.label} to user`
+      );
+      return actionError(
+        await apiErrorFromResponse(response.error, response.response, t(keys.failed))
+      );
+    }
+    logger.info(
+      { userId, channel, notificationId: response.data.notificationId },
+      `${keys.label} sent to user`
+    );
+    return actionSuccess(undefined, t(keys.sent));
+  } catch (error) {
+    logger.error({ userId, channel, error }, `Unexpected error sending ${keys.label} to user`);
+    return actionError(t(keys.failed));
+  }
+}
+
+/** Sends one e-mail to the user. */
 export async function sendEmailToUser(
   userId: string,
   draft: { subject: string; bodyMarkdown: string }
 ): Promise<ServerActionResult<void>> {
-  const t = await getTranslations('admin.users.drawer.communication');
-  if (hasErrors(validateEmailDraft({ subject: draft.subject, body: draft.bodyMarkdown }))) {
-    return actionError(t('errors.invalidDraft'), 'VALIDATION');
-  }
-
-  try {
-    const response = await postV3NotificationsEmail({
+  const valid = !hasErrors(
+    validateEmailDraft({ subject: draft.subject, body: draft.bodyMarkdown })
+  );
+  return sendToUser('email', userId, valid, orgId =>
+    postV3NotificationsEmail({
       client,
-      headers: { 'Eventuras-Org-Id': getOrganizationId() },
+      headers: { 'Eventuras-Org-Id': orgId },
       body: { subject: draft.subject.trim(), bodyMarkdown: draft.bodyMarkdown.trim(), userId },
-    });
-    if (!response.data) {
-      logger.error(
-        { userId, status: response.response?.status, error: response.error },
-        'Failed to send e-mail to user'
-      );
-      return actionError(
-        await apiErrorFromResponse(response.error, response.response, t('errors.emailFailed'))
-      );
-    }
-    logger.info({ userId, notificationId: response.data.notificationId }, 'E-mail sent to user');
-    return actionSuccess(undefined, t('emailSent'));
-  } catch (error) {
-    logger.error({ userId, error }, 'Unexpected error sending e-mail to user');
-    return actionError(t('errors.emailFailed'));
-  }
+    })
+  );
 }
 
-/** Sends one SMS to the user. The text stays out of the logs. */
+/** Sends one SMS to the user. */
 export async function sendSmsToUser(
   userId: string,
   message: string
 ): Promise<ServerActionResult<void>> {
-  const t = await getTranslations('admin.users.drawer.communication');
-  if (hasErrors(validateSmsDraft(message))) {
-    return actionError(t('errors.invalidDraft'), 'VALIDATION');
-  }
-
-  try {
-    const response = await postV3NotificationsSms({
+  return sendToUser('sms', userId, !hasErrors(validateSmsDraft(message)), orgId =>
+    postV3NotificationsSms({
       client,
-      headers: { 'Eventuras-Org-Id': getOrganizationId() },
+      headers: { 'Eventuras-Org-Id': orgId },
       body: { message: message.trim(), userId },
-    });
-    if (!response.data) {
-      logger.error(
-        { userId, status: response.response?.status, error: response.error },
-        'Failed to send SMS to user'
-      );
-      return actionError(
-        await apiErrorFromResponse(response.error, response.response, t('errors.smsFailed'))
-      );
-    }
-    logger.info({ userId, notificationId: response.data.notificationId }, 'SMS sent to user');
-    return actionSuccess(undefined, t('smsSent'));
-  } catch (error) {
-    logger.error({ userId, error }, 'Unexpected error sending SMS to user');
-    return actionError(t('errors.smsFailed'));
-  }
+    })
+  );
 }
