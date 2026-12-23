@@ -24,7 +24,7 @@
     "@eventuras/logger": "^0.10.0",
     "@playwright/test": "1.66.1",
     "allure-playwright": "^3.16.0",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.16"
   },
   "devDependencies": {
     "@eventuras/eslint-config": "^1.0.6",

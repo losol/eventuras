@@ -34,7 +34,7 @@
     "@eventuras/typescript-config": "^1.1.1",
     "@eventuras/vite-config": "^0.5.1",
     "@vitest/ui": "^5.1.2",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.2",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
