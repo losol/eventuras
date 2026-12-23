@@ -104,7 +104,7 @@ importers:
         version: 0.1.4(next@16.5.1(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react@19.3.1)
       '@eventuras/datatable':
         specifier: ^0.8.3
-        version: 0.8.3(@eventuras/ratio-ui@2.45.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 0.8.3(@eventuras/ratio-ui@2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@eventuras/event-sdk':
         specifier: workspace:^
         version: link:../../libs/event-sdk
@@ -121,17 +121,17 @@ importers:
         specifier: ^0.10.0
         version: 0.10.0(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-logs@0.220.0(@opentelemetry/api@1.10.0))
       '@eventuras/markdown':
-        specifier: 0.17.0
-        version: 0.17.0(@eventuras/ratio-ui@2.45.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.18.0
+        version: 0.18.0(@eventuras/ratio-ui@2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@eventuras/markdown-plugin-happening':
         specifier: workspace:*
         version: link:../../libs/markdown-plugin-happening
       '@eventuras/ratio-ui':
-        specifier: ^2.45.0
-        version: 2.45.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^2.46.0
+        version: 2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@eventuras/ratio-ui-next':
         specifier: ^1.0.2
-        version: 1.0.2(@eventuras/ratio-ui@2.45.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(next@16.5.1(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))
+        version: 1.0.2(@eventuras/ratio-ui@2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(next@16.5.1(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))
       '@eventuras/scribo':
         specifier: workspace:*
         version: link:../../libs/scribo
@@ -267,8 +267,8 @@ importers:
         version: 5.2.0
     devDependencies:
       '@eventuras/ratio-ui':
-        specifier: ^2.45.0
-        version: 2.45.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^2.46.0
+        version: 2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@eventuras/typescript-config':
         specifier: ^1.1.1
         version: 1.1.1
@@ -407,8 +407,8 @@ importers:
   libs/smartform:
     dependencies:
       '@eventuras/ratio-ui':
-        specifier: ^2.45.0
-        version: 2.45.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^2.46.0
+        version: 2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.0.0
         version: 19.3.1
@@ -1270,16 +1270,16 @@ packages:
       react: '>=18 <20'
       react-dom: '>=18 <20'
 
-  '@eventuras/markdown@0.17.0':
-    resolution: {integrity: sha512-PgIv9SZuY8zbGJIKf0uWb6yqvTbufCegxIzUELDOq+37AHUhluLgPY8ePbSNAlZa8xgOdYJjUqwtWuISV6bjSQ==}
+  '@eventuras/markdown@0.18.0':
+    resolution: {integrity: sha512-jNxv9tGQTNgjz9T7hbhHOeskCsH7uEX6JMgr772qdYhd7wTeMDYNgCbE8SvRDM4spatBcd8Ec3E8RtJ4qV7/Jg==}
     engines: {node: '>=22'}
     peerDependencies:
       '@eventuras/ratio-ui': ^2.44.0
       react: '>=18 <20'
       react-dom: '>=18 <20'
 
-  '@eventuras/ratio-ui-core@0.11.0':
-    resolution: {integrity: sha512-yyWJwHmyos8p4rtQ5qweqdhC+HEnqwH0MQ6J0Bc7Ihfgjp6TX1vu584DD+mMXUDkxA/X5G9/JRfi5Liw4F3HSw==}
+  '@eventuras/ratio-ui-core@0.12.0':
+    resolution: {integrity: sha512-kcYI0xt0Fc21ptTjzWxJ5uMwhSqcDntP1QRDEXZW/yr8ETJKCkYmz3ISKCTzrWF4oD+/8lvuzQ9aeMsdPSc4cQ==}
     engines: {node: '>=22'}
 
   '@eventuras/ratio-ui-next@1.0.2':
@@ -1295,8 +1295,8 @@ packages:
       react: ^19.0.0
       react-dom: ^19.0.0
 
-  '@eventuras/ratio-ui@2.45.0':
-    resolution: {integrity: sha512-qT6wKBSyVS/Q2eOWJ2hdZ2xvBxd5hnFN3oJWVJtD3DvewAYp9UmK6qbFCzQwzJtn2ubX9XyMBrg1N/6qb4DnXg==}
+  '@eventuras/ratio-ui@2.46.0':
+    resolution: {integrity: sha512-RtySgaADBxXIsGWUEA+kzIE8d7daU+sOjUiZCSNdMxgOyldSFVufdz8g9m85r1H98KiNQTQ/FfeFqKSnb8Vqqg==}
     engines: {node: '>=22'}
     peerDependencies:
       react: ^19.0.0
@@ -6657,9 +6657,9 @@ snapshots:
 
   '@eventuras/core@0.4.1': {}
 
-  '@eventuras/datatable@0.8.3(@eventuras/ratio-ui@2.45.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@eventuras/datatable@0.8.3(@eventuras/ratio-ui@2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@eventuras/ratio-ui': 2.45.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@eventuras/ratio-ui': 2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/match-sorter-utils': 9.2.6
       '@tanstack/react-table': 9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
@@ -6762,21 +6762,21 @@ snapshots:
       - '@types/react'
       - supports-color
 
-  '@eventuras/markdown@0.17.0(@eventuras/ratio-ui@2.45.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@eventuras/markdown@0.18.0(@eventuras/ratio-ui@2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@eventuras/markdown-react': 0.2.3(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@eventuras/ratio-ui': 2.45.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@eventuras/ratio-ui': 2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
       - '@types/react'
       - supports-color
 
-  '@eventuras/ratio-ui-core@0.11.0': {}
+  '@eventuras/ratio-ui-core@0.12.0': {}
 
-  '@eventuras/ratio-ui-next@1.0.2(@eventuras/ratio-ui@2.45.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(next@16.5.1(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))':
+  '@eventuras/ratio-ui-next@1.0.2(@eventuras/ratio-ui@2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(next@16.5.1(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))':
     dependencies:
-      '@eventuras/ratio-ui': 2.45.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@eventuras/ratio-ui': 2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next: 16.5.1(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
 
   '@eventuras/ratio-ui@2.23.0(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
@@ -6791,9 +6791,9 @@ snapshots:
     transitivePeerDependencies:
       - '@types/react'
 
-  '@eventuras/ratio-ui@2.45.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@eventuras/ratio-ui@2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@eventuras/ratio-ui-core': 0.11.0
+      '@eventuras/ratio-ui-core': 0.12.0
       lucide-react: 1.87.0(@types/react@19.3.3)(react@19.3.1)
       react: 19.3.1
       react-aria-components: 1.23.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
