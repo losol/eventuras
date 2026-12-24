@@ -1,5 +1,20 @@
 # @eventuras/web
 
+## 3.18.0
+
+### Minor Changes
+
+- b518e5a: Show invoices that PowerOffice reports as `Settled` as "Nothing outstanding" ("Ikke utestående") in the order's payment status and the event's invoice sync, and count them in the sync summary. Eventuras can't tell whether such an invoice was paid, credited or written off without access to the customer ledger.
+- c052645: Add a global search. A search button in the top navigation, or Ctrl/⌘+K, opens a quick-search dialog with results grouped by type: events and collections for everyone, your own registrations when signed in, and for admins the organization's events, users, registrations and orders. Admins can open an event hit on its public page or in admin. "Show all results" leads to a new /search page.
+- 05b7a46: Admins can send an e-mail or SMS to a user from the user drawer, and see the latest messages sent to them with status and sender. The buttons say why they are unavailable when the user has no e-mail or phone number, or the organization can't send that channel.
+
+### Patch Changes
+
+- Updated dependencies [f80d7cb]
+- Updated dependencies [b518e5a]
+- Updated dependencies [ff72e7b]
+  - @eventuras/event-sdk@3.13.0
+
 ## 3.17.0
 
 ### Minor Changes

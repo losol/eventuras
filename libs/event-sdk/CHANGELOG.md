@@ -1,5 +1,22 @@
 # @eventuras/event-sdk
 
+## 3.13.0
+
+### Minor Changes
+
+- f80d7cb: Add `GET /v3/search` (`getV3Search`): one search over event titles and collection names for everyone, the caller's own registrations when signed in, and the selected organization's events (including drafts), members, registrations and orders for its admins. Results come grouped by type with relative public and admin links.
+- b518e5a: Report PowerOffice invoices with nothing outstanding as `Settled` when the customer ledger can't be read. Payment status now needs only PowerOffice's read access to outgoing invoices. The new organization setting `POWER_OFFICE_READ_CUSTOMER_LEDGER` (off by default) reads the ledger to tell paid, credited and written-off invoices apart; if PowerOffice denies it, the invoice is reported as `Settled`. `Settled` leaves `Invoice.Paid` as it is and records `invoice.payment.settled`. The event refresh (`EventInvoicePaymentStatusDto`) gets a `settled` count.
+- ff72e7b: Admins can send an e-mail or SMS to one user with `userId` on `POST /v3/notifications/email` and `/sms`. The API looks up the user's address, checks that the user belongs to the selected organization, and records a business event on the user. `GET /v3/users/{id}/notifications` lists what was sent to the user in the organization, and `GET /v3/notifications/capabilities` tells whether e-mail and SMS are set up.
+
+### Patch Changes
+
+- Updated dependencies [f80d7cb]
+- Updated dependencies [a7615b1]
+- Updated dependencies [a7615b1]
+- Updated dependencies [b518e5a]
+- Updated dependencies [ff72e7b]
+  - @eventuras/api@3.20.0
+
 ## 3.12.0
 
 ### Minor Changes
