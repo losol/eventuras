@@ -40,8 +40,8 @@ importers:
         specifier: ^17.7.0
         version: 17.7.0
       prettier:
-        specifier: ^3.10.2
-        version: 3.10.2
+        specifier: ^3.10.3
+        version: 3.10.3
       simple-git-hooks:
         specifier: ^2.14.0
         version: 2.14.0
@@ -130,8 +130,8 @@ importers:
         specifier: ^2.46.0
         version: 2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@eventuras/ratio-ui-next':
-        specifier: ^1.0.2
-        version: 1.0.2(@eventuras/ratio-ui@2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(next@16.5.1(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))
+        specifier: ^1.0.3
+        version: 1.0.3(@eventuras/ratio-ui@2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(next@16.5.1(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))
       '@eventuras/scribo':
         specifier: workspace:*
         version: link:../../libs/scribo
@@ -182,8 +182,8 @@ importers:
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.3)
       prettier:
-        specifier: ^3.10.2
-        version: 3.10.2
+        specifier: ^3.10.3
+        version: 3.10.3
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -192,8 +192,8 @@ importers:
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.13.3)(@vitest/ui@5.1.2)(happy-dom@20.10.6)(jsdom@30.0.1)(vite@8.4.2(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
     optionalDependencies:
       '@rollup/rollup-linux-x64-gnu':
-        specifier: 4.70.2
-        version: 4.70.2
+        specifier: 4.71.0
+        version: 4.71.0
 
   docs: {}
 
@@ -235,8 +235,8 @@ importers:
   libs/mailer:
     dependencies:
       nodemailer:
-        specifier: ^10.6.6
-        version: 10.6.6
+        specifier: ^10.6.7
+        version: 10.6.7
     devDependencies:
       '@eventuras/vite-config':
         specifier: ^0.5.1
@@ -1288,8 +1288,8 @@ packages:
     resolution: {integrity: sha512-kcYI0xt0Fc21ptTjzWxJ5uMwhSqcDntP1QRDEXZW/yr8ETJKCkYmz3ISKCTzrWF4oD+/8lvuzQ9aeMsdPSc4cQ==}
     engines: {node: '>=22'}
 
-  '@eventuras/ratio-ui-next@1.0.2':
-    resolution: {integrity: sha512-r68Dm6jEScTKk0oTIGhtJuHszXN5UEePxHrkaCK31PMOFrDdTlKgMscAABkdT5lPlzQ45F7IQHvzwRoA8RO1dw==}
+  '@eventuras/ratio-ui-next@1.0.3':
+    resolution: {integrity: sha512-QOo6qoawxSk6E+FVseZ/n/A6l4fMJkeLfMEe3Tasjehq3QJrdXaGzDh5fAjgEIsOr7PYpF5fKWqDtHj9EA5+Mg==}
     engines: {node: '>=22'}
     peerDependencies:
       '@eventuras/ratio-ui': ^2.8.0
@@ -2497,6 +2497,12 @@ packages:
 
   '@rollup/rollup-linux-x64-gnu@4.70.2':
     resolution: {integrity: sha512-CSinGpzV571qR8QVGzfWCcI2HTuy6iIA/xyJslHbaG10Cv4nD7aGklxLwJNozEmE6kxe2zPsKp1MC2HTW73meA==}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@rollup/rollup-linux-x64-gnu@4.71.0':
+    resolution: {integrity: sha512-Y3yEqIAo53y1Qgg/r94kBSVxIfbBwS/sGbnJ+sOS0yk75td9nLxASu0b78zUnhCrB3QlnjWOci+DqtMj/MbGYQ==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
@@ -4678,8 +4684,8 @@ packages:
     resolution: {integrity: sha512-d5F42lBs2joQkGNrIMVwWvM9wfSqvU/a3Lg+1GJMbNhflgOE6riYjwjkfCyNzNpvblWPeLIUn5Z78Rx6mAGXBg==}
     engines: {node: '>=18'}
 
-  nodemailer@10.6.6:
-    resolution: {integrity: sha512-ExGtgSByaI7csV6iLLlyFGMRo8c9xvVR+p8zvnguI4/ndjIHpAiSlA3mK7G6GGzl6IkCUvdt2ibUnf4SBDOHoA==}
+  nodemailer@10.6.7:
+    resolution: {integrity: sha512-oM3qCUHeOdWD7Y88IymeI/zl33dbg585hKl49e1inGhb5Z9fSOGSdrXXTCkbw6389t6Dhwf369nyF1z2tGnvLQ==}
     engines: {node: '>=20.0.0'}
 
   normalize-path@3.0.0:
@@ -4844,8 +4850,8 @@ packages:
     resolution: {integrity: sha512-vkcDPrRZo1QZLbn5RLGPpg/WmIQ65qoWWhcGKf/b5eplkkarX0m9z8ppCat4mlOqUsWpyNuYgO3VRyrYHSzX5g==}
     engines: {node: '>= 0.8.0'}
 
-  prettier@3.10.2:
-    resolution: {integrity: sha512-VQGIFOC0JNYLvfT57+Tre9wvgpc1Njx0JcnTDwRD6IFQGPTfPMghvi2A7gSwa/I0emKTK4KpBIN4mWYHyCDNDQ==}
+  prettier@3.10.3:
+    resolution: {integrity: sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA==}
     engines: {node: '>=14'}
     hasBin: true
 
@@ -6780,7 +6786,7 @@ snapshots:
 
   '@eventuras/ratio-ui-core@0.12.0': {}
 
-  '@eventuras/ratio-ui-next@1.0.2(@eventuras/ratio-ui@2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(next@16.5.1(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))':
+  '@eventuras/ratio-ui-next@1.0.3(@eventuras/ratio-ui@2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(next@16.5.1(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))':
     dependencies:
       '@eventuras/ratio-ui': 2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next: 16.5.1(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
@@ -7557,7 +7563,7 @@ snapshots:
       pathe: 2.0.3
       picocolors: 1.1.1
       pkg-types: 2.3.3
-      prettier: 3.10.2
+      prettier: 3.10.3
       react-refresh: 0.18.0
       react-router: 8.3.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       semver: 7.8.6
@@ -7774,6 +7780,9 @@ snapshots:
     optional: true
 
   '@rollup/rollup-linux-x64-gnu@4.70.2':
+    optional: true
+
+  '@rollup/rollup-linux-x64-gnu@4.71.0':
     optional: true
 
   '@rollup/rollup-linux-x64-musl@4.70.2':
@@ -10353,7 +10362,7 @@ snapshots:
 
   node-releases@2.0.69: {}
 
-  nodemailer@10.6.6: {}
+  nodemailer@10.6.7: {}
 
   normalize-path@3.0.0:
     optional: true
@@ -10549,7 +10558,7 @@ snapshots:
 
   prelude-ls@1.2.1: {}
 
-  prettier@3.10.2: {}
+  prettier@3.10.3: {}
 
   prismjs@1.30.0: {}
 
