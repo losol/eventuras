@@ -1,7 +1,7 @@
 #
 # Stage 0
 # Build the project
-FROM mcr.microsoft.com/dotnet/sdk:10.0.403 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0.101 AS build
 WORKDIR /app
 
 # Copy solution file and common props
@@ -69,7 +69,7 @@ RUN dotnet publish -c Release -o /app/migrations \
 #
 # Stage 1
 # Copy the built files over
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS publish
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS publish
 
 ARG BUILD_VERSION="0.0.0"
 ARG BUILD_SHA="unknown"
