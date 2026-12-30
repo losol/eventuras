@@ -51,7 +51,7 @@ one is not set.
 
 ## A trap worth knowing about
 
-`Microsoft.AspNetCore.OpenApi` 10.0.11 does not turn XML `<summary>` comments on the
+`Microsoft.AspNetCore.OpenApi` 10.0.16 does not turn XML `<summary>` comments on the
 properties of `[FromQuery]` types into parameter descriptions; 10.0.9 did. Those
 descriptions are therefore missing from the document even though they are in the source.
 `<param>` comments on the action itself are unaffected. Worth re-checking on the next
