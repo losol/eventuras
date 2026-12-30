@@ -51,6 +51,14 @@ updateConfig:
     - lexical
     - '@lexical/*'
 
+# Security floors for transitive packages whose parent pins a vulnerable exact
+# version. Remove an entry once the parent depends on a patched release itself.
+overrides:
+  # lectio-docs 0.3.0 pins 8.3.0; the three packages must move together
+  lectio-docs>react-router: ^8.5.1
+  lectio-docs>@react-router/dev: ^8.5.1
+  lectio-docs>@react-router/node: ^8.5.1
+
 # Skips pnpm's own version-management against `packageManager`, which avoids
 # the multi-document pnpm-lock.yaml format that pnpm >= 10.17 writes when
 # packageManager is set. turbo <= 2.9.6 (currently latest stable) cannot parse
