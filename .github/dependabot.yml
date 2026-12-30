@@ -173,12 +173,10 @@ updates:
 
   # ---------------------------------------------------------------------------
   # NuGet (.NET)
-  # apps/api has no solution file, so target each project directory directly.
+  # One job for Eventuras.slnx; per-project directories hit the 55 min job limit.
   # ---------------------------------------------------------------------------
   - package-ecosystem: "nuget"
-    directories:
-      - "/apps/api/src/*"
-      - "/apps/api/tests/*"
+    directory: "/apps/api"
     schedule:
       interval: "daily"
       time: "06:00"
