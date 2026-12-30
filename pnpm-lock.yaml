@@ -35,7 +35,7 @@ importers:
         version: 10.17.0(jiti@2.7.0)
       lectio-docs:
         specifier: ^0.3.0
-        version: 0.3.0(@types/node@24.13.3)(@types/react@19.3.3)(babel-plugin-macros@3.1.0)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.51.2)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1)
+        version: 0.3.0(@types/node@24.13.3)(@types/react@19.3.4)(babel-plugin-macros@3.1.0)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.51.2)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1)
       lint-staged:
         specifier: ^17.7.0
         version: 17.7.0
@@ -104,7 +104,7 @@ importers:
         version: 0.1.4(next@16.5.3(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react@19.3.1)
       '@eventuras/datatable':
         specifier: ^0.8.3
-        version: 0.8.3(@eventuras/ratio-ui@2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 0.8.3(@eventuras/ratio-ui@2.46.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@eventuras/event-sdk':
         specifier: workspace:^
         version: link:../../libs/event-sdk
@@ -122,16 +122,16 @@ importers:
         version: 0.10.0(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-logs@0.220.0(@opentelemetry/api@1.10.0))
       '@eventuras/markdown':
         specifier: 0.18.0
-        version: 0.18.0(@eventuras/ratio-ui@2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 0.18.0(@eventuras/ratio-ui@2.46.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@eventuras/markdown-plugin-happening':
         specifier: workspace:*
         version: link:../../libs/markdown-plugin-happening
       '@eventuras/ratio-ui':
         specifier: ^2.46.0
-        version: 2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 2.46.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@eventuras/ratio-ui-next':
         specifier: ^1.0.3
-        version: 1.0.3(@eventuras/ratio-ui@2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(next@16.5.3(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))
+        version: 1.0.3(@eventuras/ratio-ui@2.46.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(next@16.5.3(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))
       '@eventuras/scribo':
         specifier: workspace:*
         version: link:../../libs/scribo
@@ -143,7 +143,7 @@ importers:
         version: 11.28.0(next@16.5.3(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react-router@8.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(vite@8.4.2(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))(webpack@5.104.1(esbuild@0.28.2))
       '@xstate/react':
         specifier: ^6.1.0
-        version: 6.1.0(@types/react@19.3.3)(react@19.3.1)(xstate@5.33.5)
+        version: 6.1.0(@types/react@19.3.4)(react@19.3.1)(xstate@5.33.5)
       '@xstate/store':
         specifier: 4.3.0
         version: 4.3.0(xstate@5.33.5)
@@ -152,19 +152,19 @@ importers:
         version: 16.5.3(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       next-intl:
         specifier: ^4.17.4
-        version: 4.17.4(@swc/helpers@0.5.24)(@types/react@19.3.3)(next@16.5.3(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react@19.3.1)
+        version: 4.17.4(@swc/helpers@0.5.24)(@types/react@19.3.4)(next@16.5.3(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
       react-aria-components:
         specifier: ^1.23.0
-        version: 1.23.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 1.23.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react-dom:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
       react-hook-form:
         specifier: ^7.94.0
-        version: 7.94.0(@types/react@19.3.3)(react@19.3.1)
+        version: 7.94.0(@types/react@19.3.4)(react@19.3.1)
       xstate:
         specifier: ^5.33.5
         version: 5.33.5
@@ -176,11 +176,11 @@ importers:
         specifier: ^24.12.0
         version: 24.13.3
       '@types/react':
-        specifier: ^19.3.3
-        version: 19.3.3
+        specifier: ^19.3.4
+        version: 19.3.4
       '@types/react-dom':
         specifier: ^19.3.0
-        version: 19.3.0(@types/react@19.3.3)
+        version: 19.3.0(@types/react@19.3.4)
       prettier:
         specifier: ^3.10.3
         version: 3.10.3
@@ -268,7 +268,7 @@ importers:
     devDependencies:
       '@eventuras/ratio-ui':
         specifier: ^2.46.0
-        version: 2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 2.46.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@eventuras/typescript-config':
         specifier: ^1.1.1
         version: 1.1.1
@@ -279,11 +279,11 @@ importers:
         specifier: ^4.0.4
         version: 4.0.4
       '@types/react':
-        specifier: ^19.3.3
-        version: 19.3.3
+        specifier: ^19.3.4
+        version: 19.3.4
       '@types/react-dom':
         specifier: ^19.3.0
-        version: 19.3.0(@types/react@19.3.3)
+        version: 19.3.0(@types/react@19.3.4)
       remark-parse:
         specifier: ^11.0.0
         version: 11.0.0
@@ -361,11 +361,11 @@ importers:
         specifier: ^0.5.1
         version: 0.5.1(@swc/helpers@0.5.24)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
       '@types/react':
-        specifier: ^19.3.3
-        version: 19.3.3
+        specifier: ^19.3.4
+        version: 19.3.4
       '@types/react-dom':
         specifier: ^19.3.0
-        version: 19.3.0(@types/react@19.3.3)
+        version: 19.3.0(@types/react@19.3.4)
       '@vitejs/plugin-react':
         specifier: ^6.3.1
         version: 6.3.1(vite@8.4.2(@types/node@26.6.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
@@ -408,13 +408,13 @@ importers:
     dependencies:
       '@eventuras/ratio-ui':
         specifier: ^2.46.0
-        version: 2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 2.46.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.0.0
         version: 19.3.1
       react-aria-components:
         specifier: ^1.13.0
-        version: 1.19.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 1.19.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react-dom:
         specifier: ^19.0.0
         version: 19.3.1(react@19.3.1)
@@ -432,11 +432,11 @@ importers:
         specifier: ^0.5.1
         version: 0.5.1(@swc/helpers@0.5.24)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
       '@types/react':
-        specifier: ^19.3.3
-        version: 19.3.3
+        specifier: ^19.3.4
+        version: 19.3.4
       '@types/react-dom':
         specifier: ^19.3.0
-        version: 19.3.0(@types/react@19.3.3)
+        version: 19.3.0(@types/react@19.3.4)
       vite:
         specifier: ^8.4.2
         version: 8.4.2(@types/node@26.6.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)
@@ -3003,8 +3003,8 @@ packages:
     peerDependencies:
       '@types/react': ^19.3.0
 
-  '@types/react@19.3.3':
-    resolution: {integrity: sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog==}
+  '@types/react@19.3.4':
+    resolution: {integrity: sha512-T+yZThgNTZ3fbdj82vUZZMO8JtHd6YiHXHhd65LkIyi8wrWmc3rMXgQsFM0M7AqNqkr+A0Yvvg9+Do6MlK5GbA==}
 
   '@types/send@1.2.1':
     resolution: {integrity: sha512-arsCikDvlU99zl1g69TcAB3mzZPpxgw0UQnaHeC1Nwb015xp8bknZv5rIfri9xTOcMuaVgvabfIRA7PSZVuZIQ==}
@@ -6687,11 +6687,11 @@ snapshots:
 
   '@eventuras/core@0.4.1': {}
 
-  '@eventuras/datatable@0.8.3(@eventuras/ratio-ui@2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@eventuras/datatable@0.8.3(@eventuras/ratio-ui@2.46.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@eventuras/ratio-ui': 2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@eventuras/ratio-ui': 2.46.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/match-sorter-utils': 9.2.6
-      '@tanstack/react-table': 9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@tanstack/react-table': 9.3.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
@@ -6730,12 +6730,12 @@ snapshots:
       jose: 6.3.0
       openid-client: 6.9.1
 
-  '@eventuras/lectio-docs-react@0.1.5(@eventuras/ratio-ui@2.23.0(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)':
+  '@eventuras/lectio-docs-react@0.1.5(@eventuras/ratio-ui@2.23.0(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)':
     dependencies:
       '@eventuras/lectio-docs': 0.6.0
       react: 19.3.0
     optionalDependencies:
-      '@eventuras/ratio-ui': 2.23.0(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@eventuras/ratio-ui': 2.23.0(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
 
   '@eventuras/lectio-docs@0.6.0':
     dependencies:
@@ -6758,44 +6758,44 @@ snapshots:
     dependencies:
       unist-util-visit: 5.2.0
 
-  '@eventuras/markdown-react@0.1.0(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+  '@eventuras/markdown-react@0.1.0(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
       '@eventuras/markdown-core': 0.1.0
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
-      react-markdown: 10.1.0(@types/react@19.3.3)(react@19.3.0)
+      react-markdown: 10.1.0(@types/react@19.3.4)(react@19.3.0)
       rehype-sanitize: 6.0.0
       remark-gfm: 4.0.1
     transitivePeerDependencies:
       - '@types/react'
       - supports-color
 
-  '@eventuras/markdown-react@0.2.3(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@eventuras/markdown-react@0.2.3(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@eventuras/markdown-core': 0.1.2
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      react-markdown: 10.1.0(@types/react@19.3.3)(react@19.3.1)
+      react-markdown: 10.1.0(@types/react@19.3.4)(react@19.3.1)
       rehype-sanitize: 6.0.0
       remark-gfm: 4.0.1
     transitivePeerDependencies:
       - '@types/react'
       - supports-color
 
-  '@eventuras/markdown@0.15.1(@eventuras/ratio-ui@2.23.0(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+  '@eventuras/markdown@0.15.1(@eventuras/ratio-ui@2.23.0(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
-      '@eventuras/markdown-react': 0.1.0(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@eventuras/ratio-ui': 2.23.0(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@eventuras/markdown-react': 0.1.0(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@eventuras/ratio-ui': 2.23.0(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
     transitivePeerDependencies:
       - '@types/react'
       - supports-color
 
-  '@eventuras/markdown@0.18.0(@eventuras/ratio-ui@2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@eventuras/markdown@0.18.0(@eventuras/ratio-ui@2.46.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@eventuras/markdown-react': 0.2.3(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@eventuras/ratio-ui': 2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@eventuras/markdown-react': 0.2.3(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@eventuras/ratio-ui': 2.46.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
@@ -6804,29 +6804,29 @@ snapshots:
 
   '@eventuras/ratio-ui-core@0.12.0': {}
 
-  '@eventuras/ratio-ui-next@1.0.3(@eventuras/ratio-ui@2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(next@16.5.3(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))':
+  '@eventuras/ratio-ui-next@1.0.3(@eventuras/ratio-ui@2.46.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(next@16.5.3(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))':
     dependencies:
-      '@eventuras/ratio-ui': 2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@eventuras/ratio-ui': 2.46.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next: 16.5.3(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
 
-  '@eventuras/ratio-ui@2.23.0(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+  '@eventuras/ratio-ui@2.23.0(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
       clsx: 2.1.1
-      lucide-react: 1.87.0(@types/react@19.3.3)(react@19.3.0)
+      lucide-react: 1.87.0(@types/react@19.3.4)(react@19.3.0)
       react: 19.3.0
-      react-aria-components: 1.23.0(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      react-aria-components: 1.23.0(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       react-dom: 19.3.0(react@19.3.0)
-      react-stately: 3.52.0(@types/react@19.3.3)(react@19.3.0)
+      react-stately: 3.52.0(@types/react@19.3.4)(react@19.3.0)
       tailwind-merge: 3.7.3
     transitivePeerDependencies:
       - '@types/react'
 
-  '@eventuras/ratio-ui@2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@eventuras/ratio-ui@2.46.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@eventuras/ratio-ui-core': 0.12.0
-      lucide-react: 1.87.0(@types/react@19.3.3)(react@19.3.1)
+      lucide-react: 1.87.0(@types/react@19.3.4)(react@19.3.1)
       react: 19.3.1
-      react-aria-components: 1.23.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react-aria-components: 1.23.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react-dom: 19.3.1(react@19.3.1)
       tailwind-merge: 3.7.3
     transitivePeerDependencies:
@@ -7607,17 +7607,17 @@ snapshots:
     dependencies:
       react: 19.3.1
 
-  '@react-types/shared@3.37.1(@types/react@19.3.3)(react@19.3.0)':
+  '@react-types/shared@3.37.1(@types/react@19.3.4)(react@19.3.0)':
     dependencies:
       react: 19.3.0
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
-  '@react-types/shared@3.37.1(@types/react@19.3.3)(react@19.3.1)':
+  '@react-types/shared@3.37.1(@types/react@19.3.4)(react@19.3.1)':
     dependencies:
       react: 19.3.1
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
   '@remix-run/node-fetch-server@0.13.3': {}
 
@@ -8117,18 +8117,18 @@ snapshots:
     dependencies:
       remove-accents: 0.5.0
 
-  '@tanstack/react-store@0.11.4(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tanstack/react-store@0.11.4(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@tanstack/store': 0.11.3
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       use-sync-external-store: 1.7.0(react@19.3.1)
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
-  '@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tanstack/react-table@9.3.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@tanstack/react-store': 0.11.4(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@tanstack/react-store': 0.11.4(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/table-core': 9.3.1
       react: 19.3.1
     transitivePeerDependencies:
@@ -8252,11 +8252,11 @@ snapshots:
 
   '@types/range-parser@1.2.7': {}
 
-  '@types/react-dom@19.3.0(@types/react@19.3.3)':
+  '@types/react-dom@19.3.0(@types/react@19.3.4)':
     dependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
-  '@types/react@19.3.3':
+  '@types/react@19.3.4':
     dependencies:
       csstype: 3.2.4
 
@@ -8528,10 +8528,10 @@ snapshots:
       '@xtuc/long': 4.2.2
     optional: true
 
-  '@xstate/react@6.1.0(@types/react@19.3.3)(react@19.3.1)(xstate@5.33.5)':
+  '@xstate/react@6.1.0(@types/react@19.3.4)(react@19.3.1)(xstate@5.33.5)':
     dependencies:
       react: 19.3.1
-      use-isomorphic-layout-effect: 1.2.1(@types/react@19.3.3)(react@19.3.1)
+      use-isomorphic-layout-effect: 1.2.1(@types/react@19.3.4)(react@19.3.1)
       use-sync-external-store: 1.6.0(react@19.3.1)
     optionalDependencies:
       xstate: 5.33.5
@@ -9677,12 +9677,12 @@ snapshots:
       picocolors: 1.1.1
       shell-quote: 1.12.0
 
-  lectio-docs@0.3.0(@types/node@24.13.3)(@types/react@19.3.3)(babel-plugin-macros@3.1.0)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.51.2)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1):
+  lectio-docs@0.3.0(@types/node@24.13.3)(@types/react@19.3.4)(babel-plugin-macros@3.1.0)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.51.2)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1):
     dependencies:
       '@eventuras/lectio-docs': 0.6.0
-      '@eventuras/lectio-docs-react': 0.1.5(@eventuras/ratio-ui@2.23.0(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
-      '@eventuras/markdown': 0.15.1(@eventuras/ratio-ui@2.23.0(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@eventuras/ratio-ui': 2.23.0(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@eventuras/lectio-docs-react': 0.1.5(@eventuras/ratio-ui@2.23.0(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
+      '@eventuras/markdown': 0.15.1(@eventuras/ratio-ui@2.23.0(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@eventuras/ratio-ui': 2.23.0(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@react-router/dev': 8.3.0(babel-plugin-macros@3.1.0)(react-router@8.3.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@6.0.3)(vite@8.4.0(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
       '@react-router/node': 8.3.0(react-router@8.3.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@6.0.3)
       isbot: 5.2.2
@@ -9806,17 +9806,17 @@ snapshots:
     dependencies:
       yallist: 3.1.1
 
-  lucide-react@1.87.0(@types/react@19.3.3)(react@19.3.0):
+  lucide-react@1.87.0(@types/react@19.3.4)(react@19.3.0):
     dependencies:
       react: 19.3.0
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
-  lucide-react@1.87.0(@types/react@19.3.3)(react@19.3.1):
+  lucide-react@1.87.0(@types/react@19.3.4)(react@19.3.1):
     dependencies:
       react: 19.3.1
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
   magic-bytes.js@1.13.1: {}
 
@@ -10333,7 +10333,7 @@ snapshots:
   neo-async@2.6.2:
     optional: true
 
-  next-intl@4.17.4(@swc/helpers@0.5.24)(@types/react@19.3.3)(next@16.5.3(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react@19.3.1):
+  next-intl@4.17.4(@swc/helpers@0.5.24)(@types/react@19.3.4)(next@16.5.3(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react@19.3.1):
     dependencies:
       '@eloqnt/extractor': 0.1.2(@swc/helpers@0.5.24)
       '@eloqnt/icu-minify': 4.16.1
@@ -10345,9 +10345,9 @@ snapshots:
       negotiator: 1.1.0
       next: 16.5.3(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       react: 19.3.1
-      use-intl: 4.16.2(@types/react@19.3.3)(react@19.3.1)
+      use-intl: 4.16.2(@types/react@19.3.4)(react@19.3.1)
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
     transitivePeerDependencies:
       - '@swc/helpers'
 
@@ -10642,96 +10642,96 @@ snapshots:
       defu: 6.1.7
       destr: 2.0.5
 
-  react-aria-components@1.19.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  react-aria-components@1.19.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@internationalized/date': 3.12.2
       '@react-types/shared': 3.36.0(react@19.3.1)
       '@swc/helpers': 0.5.23
       client-only: 0.0.1
       react: 19.3.1
-      react-aria: 3.50.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react-aria: 3.50.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react-dom: 19.3.1(react@19.3.1)
-      react-stately: 3.48.0(@types/react@19.3.3)(react@19.3.1)
+      react-stately: 3.48.0(@types/react@19.3.4)(react@19.3.1)
     transitivePeerDependencies:
       - '@types/react'
 
-  react-aria-components@1.23.0(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0):
+  react-aria-components@1.23.0(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0):
     dependencies:
       '@internationalized/date': 3.12.4
       '@internationalized/string': 3.2.10
-      '@react-types/shared': 3.37.1(@types/react@19.3.3)(react@19.3.0)
+      '@react-types/shared': 3.37.1(@types/react@19.3.4)(react@19.3.0)
       '@swc/helpers': 0.5.24
       client-only: 0.0.1
       react: 19.3.0
-      react-aria: 3.54.0(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      react-aria: 3.54.0(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       react-dom: 19.3.0(react@19.3.0)
-      react-stately: 3.52.0(@types/react@19.3.3)(react@19.3.0)
+      react-stately: 3.52.0(@types/react@19.3.4)(react@19.3.0)
       use-sync-external-store: 1.7.0(react@19.3.0)
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
-  react-aria-components@1.23.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  react-aria-components@1.23.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@internationalized/date': 3.12.4
       '@internationalized/string': 3.2.10
-      '@react-types/shared': 3.37.1(@types/react@19.3.3)(react@19.3.1)
+      '@react-types/shared': 3.37.1(@types/react@19.3.4)(react@19.3.1)
       '@swc/helpers': 0.5.24
       client-only: 0.0.1
       react: 19.3.1
-      react-aria: 3.54.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react-aria: 3.54.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react-dom: 19.3.1(react@19.3.1)
-      react-stately: 3.52.0(@types/react@19.3.3)(react@19.3.1)
+      react-stately: 3.52.0(@types/react@19.3.4)(react@19.3.1)
       use-sync-external-store: 1.7.0(react@19.3.1)
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
-  react-aria@3.50.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  react-aria@3.50.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@internationalized/date': 3.12.4
       '@internationalized/number': 3.6.8
       '@internationalized/string': 3.2.10
-      '@react-types/shared': 3.37.1(@types/react@19.3.3)(react@19.3.1)
+      '@react-types/shared': 3.37.1(@types/react@19.3.4)(react@19.3.1)
       '@swc/helpers': 0.5.24
       aria-hidden: 1.2.6
       clsx: 2.1.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      react-stately: 3.48.0(@types/react@19.3.3)(react@19.3.1)
+      react-stately: 3.48.0(@types/react@19.3.4)(react@19.3.1)
       use-sync-external-store: 1.7.0(react@19.3.1)
     transitivePeerDependencies:
       - '@types/react'
 
-  react-aria@3.54.0(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0):
+  react-aria@3.54.0(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0):
     dependencies:
       '@internationalized/date': 3.12.4
       '@internationalized/number': 3.6.10
       '@internationalized/string': 3.2.10
-      '@react-types/shared': 3.37.1(@types/react@19.3.3)(react@19.3.0)
+      '@react-types/shared': 3.37.1(@types/react@19.3.4)(react@19.3.0)
       '@swc/helpers': 0.5.24
       aria-hidden: 1.2.6
       clsx: 2.1.1
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
-      react-stately: 3.52.0(@types/react@19.3.3)(react@19.3.0)
+      react-stately: 3.52.0(@types/react@19.3.4)(react@19.3.0)
       use-sync-external-store: 1.7.0(react@19.3.0)
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
-  react-aria@3.54.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  react-aria@3.54.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@internationalized/date': 3.12.4
       '@internationalized/number': 3.6.10
       '@internationalized/string': 3.2.10
-      '@react-types/shared': 3.37.1(@types/react@19.3.3)(react@19.3.1)
+      '@react-types/shared': 3.37.1(@types/react@19.3.4)(react@19.3.1)
       '@swc/helpers': 0.5.24
       aria-hidden: 1.2.6
       clsx: 2.1.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      react-stately: 3.52.0(@types/react@19.3.3)(react@19.3.1)
+      react-stately: 3.52.0(@types/react@19.3.4)(react@19.3.1)
       use-sync-external-store: 1.7.0(react@19.3.1)
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
   react-dom@19.3.0(react@19.3.0):
     dependencies:
@@ -10751,17 +10751,17 @@ snapshots:
     dependencies:
       react: 19.3.1
 
-  react-hook-form@7.94.0(@types/react@19.3.3)(react@19.3.1):
+  react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1):
     dependencies:
       react: 19.3.1
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
-  react-markdown@10.1.0(@types/react@19.3.3)(react@19.3.0):
+  react-markdown@10.1.0(@types/react@19.3.4)(react@19.3.0):
     dependencies:
       '@types/hast': 3.0.5
       '@types/mdast': 4.0.4
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
       devlop: 1.1.0
       hast-util-to-jsx-runtime: 2.3.7
       html-url-attributes: 3.0.1
@@ -10775,11 +10775,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  react-markdown@10.1.0(@types/react@19.3.3)(react@19.3.1):
+  react-markdown@10.1.0(@types/react@19.3.4)(react@19.3.1):
     dependencies:
       '@types/hast': 3.0.5
       '@types/mdast': 4.0.4
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
       devlop: 1.1.0
       hast-util-to-jsx-runtime: 2.3.7
       html-url-attributes: 3.0.1
@@ -10810,41 +10810,41 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
     optional: true
 
-  react-stately@3.48.0(@types/react@19.3.3)(react@19.3.1):
+  react-stately@3.48.0(@types/react@19.3.4)(react@19.3.1):
     dependencies:
       '@internationalized/date': 3.12.4
       '@internationalized/number': 3.6.8
       '@internationalized/string': 3.2.10
-      '@react-types/shared': 3.37.1(@types/react@19.3.3)(react@19.3.1)
+      '@react-types/shared': 3.37.1(@types/react@19.3.4)(react@19.3.1)
       '@swc/helpers': 0.5.24
       react: 19.3.1
       use-sync-external-store: 1.7.0(react@19.3.1)
     transitivePeerDependencies:
       - '@types/react'
 
-  react-stately@3.52.0(@types/react@19.3.3)(react@19.3.0):
+  react-stately@3.52.0(@types/react@19.3.4)(react@19.3.0):
     dependencies:
       '@internationalized/date': 3.12.4
       '@internationalized/number': 3.6.10
       '@internationalized/string': 3.2.10
-      '@react-types/shared': 3.37.1(@types/react@19.3.3)(react@19.3.0)
+      '@react-types/shared': 3.37.1(@types/react@19.3.4)(react@19.3.0)
       '@swc/helpers': 0.5.24
       react: 19.3.0
       use-sync-external-store: 1.7.0(react@19.3.0)
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
-  react-stately@3.52.0(@types/react@19.3.3)(react@19.3.1):
+  react-stately@3.52.0(@types/react@19.3.4)(react@19.3.1):
     dependencies:
       '@internationalized/date': 3.12.4
       '@internationalized/number': 3.6.10
       '@internationalized/string': 3.2.10
-      '@react-types/shared': 3.37.1(@types/react@19.3.3)(react@19.3.1)
+      '@react-types/shared': 3.37.1(@types/react@19.3.4)(react@19.3.1)
       '@swc/helpers': 0.5.24
       react: 19.3.1
       use-sync-external-store: 1.7.0(react@19.3.1)
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
   react@19.3.0: {}
 
@@ -11412,7 +11412,7 @@ snapshots:
 
   url-template@2.0.8: {}
 
-  use-intl@4.16.2(@types/react@19.3.3)(react@19.3.1):
+  use-intl@4.16.2(@types/react@19.3.4)(react@19.3.1):
     dependencies:
       '@eloqnt/icu-minify': 4.16.1
       '@formatjs/fast-memoize': 3.1.8
@@ -11420,13 +11420,13 @@ snapshots:
       intl-messageformat: 12.2.2
       react: 19.3.1
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
-  use-isomorphic-layout-effect@1.2.1(@types/react@19.3.3)(react@19.3.1):
+  use-isomorphic-layout-effect@1.2.1(@types/react@19.3.4)(react@19.3.1):
     dependencies:
       react: 19.3.1
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
   use-sync-external-store@1.6.0(react@19.3.1):
     dependencies:
