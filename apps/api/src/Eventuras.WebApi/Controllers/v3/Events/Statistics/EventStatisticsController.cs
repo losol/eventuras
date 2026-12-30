@@ -1,7 +1,6 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Asp.Versioning;
 using Eventuras.Services;
 using Eventuras.Services.Registrations;
 using Microsoft.AspNetCore.Authorization;
@@ -11,9 +10,8 @@ using Microsoft.Extensions.Logging;
 
 namespace Eventuras.WebApi.Controllers.v3.Events.Statistics;
 
-[ApiVersion("3")]
 [Authorize(Roles = Roles.Admin)]
-[Route("v{version:apiVersion}/events/{eventId}/")]
+[Route("v3/events/{eventId}/")]
 [ApiController]
 public class EventStatisticsController : ControllerBase
 {

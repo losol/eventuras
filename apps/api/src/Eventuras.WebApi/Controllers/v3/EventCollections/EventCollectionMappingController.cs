@@ -1,15 +1,13 @@
 using System;
 using System.Threading.Tasks;
-using Asp.Versioning;
 using Eventuras.Services.EventCollections;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Eventuras.WebApi.Controllers.v3.Events.Collections;
 
-[ApiVersion("3")]
 [Authorize(Policy = Constants.Auth.AdministratorRole)]
-[Route("v{version:apiVersion}/events/{eventId}/collections/{collectionId}")]
+[Route("v3/events/{eventId}/collections/{collectionId}")]
 [ApiController]
 public class EventCollectionMappingController : ControllerBase
 {

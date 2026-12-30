@@ -2,7 +2,6 @@ using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Asp.Versioning;
 using Eventuras.Services;
 using Eventuras.Services.Organizations;
 using Eventuras.Services.Privacy;
@@ -12,9 +11,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Eventuras.WebApi.Controllers.v3.Privacy;
 
-[ApiVersion("3")]
 [Authorize(Policy = Constants.Auth.AdministratorRole)]
-[Route("v{version:apiVersion}/processing-purposes")]
+[Route("v3/processing-purposes")]
 [ApiController]
 [Produces("application/json")]
 public class ProcessingPurposesController : ControllerBase

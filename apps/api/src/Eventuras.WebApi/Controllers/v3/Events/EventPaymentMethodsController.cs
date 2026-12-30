@@ -2,7 +2,6 @@ using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Asp.Versioning;
 using Eventuras.Services.Events;
 using Eventuras.Services.Registrations;
 using Eventuras.WebApi.Extensions;
@@ -14,8 +13,7 @@ using static Eventuras.Domain.PaymentMethod;
 
 namespace Eventuras.WebApi.Controllers.v3.Events;
 
-[ApiVersion("3")]
-[Route("v{version:apiVersion}/events/{eventId:int}/payment-methods")]
+[Route("v3/events/{eventId:int}/payment-methods")]
 [ApiController]
 [Produces("application/json")]
 public class EventPaymentMethodsController : ControllerBase

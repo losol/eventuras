@@ -1,6 +1,5 @@
 using System.Threading;
 using System.Threading.Tasks;
-using Asp.Versioning;
 using Eventuras.Services.Events.Products;
 using Eventuras.Services.Orders;
 using Microsoft.AspNetCore.Authorization;
@@ -8,9 +7,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Eventuras.WebApi.Controllers.v3.Products;
 
-[ApiVersion("3")]
 [Authorize(Policy = Constants.Auth.AdministratorRole)]
-[Route("v{version:apiVersion}/products")]
+[Route("v3/products")]
 [ApiController]
 public class ProductsController : ControllerBase
 {

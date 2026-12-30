@@ -1,7 +1,6 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Asp.Versioning;
 using Eventuras.Services;
 using Eventuras.Services.Notifications;
 using Eventuras.WebApi.Models;
@@ -12,9 +11,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace Eventuras.WebApi.Controllers.v3.Notifications;
 
 [ApiController]
-[ApiVersion("3")]
 [Authorize(Policy = Constants.Auth.AdministratorRole)]
-[Route("v{version:apiVersion}/users/{id:guid}/notifications")]
+[Route("v3/users/{id:guid}/notifications")]
 [Produces("application/json")]
 public class UserNotificationsController(IUserNotificationService userNotificationService) : ControllerBase
 {

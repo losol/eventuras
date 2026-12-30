@@ -1,7 +1,6 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Asp.Versioning;
 using Eventuras.Services.Certificates;
 using Eventuras.Services.Registrations;
 using Microsoft.AspNetCore.Authorization;
@@ -11,8 +10,7 @@ namespace Eventuras.WebApi.Controllers.v3.Registrations;
 
 [Authorize]
 [ApiController]
-[ApiVersion("3")]
-[Route("v{version:apiVersion}/registrations/{id}/certificate")]
+[Route("v3/registrations/{id}/certificate")]
 public class RegistrationCertificateController : ControllerBase
 {
     private readonly ICertificateDeliveryService _certificateDeliveryService;

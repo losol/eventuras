@@ -1,12 +1,10 @@
 using System;
-using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Eventuras.WebApi.Controllers.v3;
 
-[ApiVersion("3")]
-[Route("v{version:apiVersion}/diagnostics")]
+[Route("v3/diagnostics")]
 [ApiController]
 [ApiExplorerSettings(IgnoreApi = true)]
 public class DiagnosticsController : ControllerBase

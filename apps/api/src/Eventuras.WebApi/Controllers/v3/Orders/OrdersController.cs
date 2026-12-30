@@ -1,7 +1,6 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Asp.Versioning;
 using Eventuras.Services.Orders;
 using Eventuras.WebApi.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -10,9 +9,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Eventuras.WebApi.Controllers.v3.Orders;
 
-[ApiVersion("3")]
 [Authorize]
-[Route("v{version:apiVersion}/orders")]
+[Route("v3/orders")]
 [ApiController]
 public class OrdersController : ControllerBase
 {

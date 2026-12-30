@@ -1,7 +1,6 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Asp.Versioning;
 using Eventuras.Services.Search;
 using Eventuras.WebApi.Extensions;
 using Microsoft.AspNetCore.Authorization;
@@ -11,9 +10,8 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace Eventuras.WebApi.Controllers.v3.Search;
 
-[ApiVersion("3")]
 [AllowAnonymous]
-[Route("v{version:apiVersion}/search")]
+[Route("v3/search")]
 [ApiController]
 [Produces("application/json")]
 public class SearchController : ControllerBase
