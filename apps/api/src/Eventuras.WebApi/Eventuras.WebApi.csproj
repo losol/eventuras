@@ -55,7 +55,7 @@
     <OpenApiGenerateDocumentsOptions>--file-name eventuras</OpenApiGenerateDocumentsOptions>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" Version="10.0.16">
+    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" Version="11.0.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
