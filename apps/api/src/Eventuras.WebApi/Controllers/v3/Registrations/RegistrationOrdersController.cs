@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Asp.Versioning;
 using Eventuras.Services.Orders;
 using Eventuras.Services.Registrations;
 using Eventuras.WebApi.Controllers.v3.Orders;
@@ -13,9 +12,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Eventuras.WebApi.Controllers.v3.Registrations;
 
-[ApiVersion("3")]
 [Authorize]
-[Route("v{version:apiVersion}/registrations/{id:int}")]
+[Route("v3/registrations/{id:int}")]
 [ApiController]
 public class RegistrationOrdersController : ControllerBase
 {

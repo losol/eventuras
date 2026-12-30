@@ -25,10 +25,6 @@ export type BusinessEventDto = {
      */
     actorName?: null | string;
     message?: string;
-    /**
-     * Parsed metadata. Rendered as a JSON object/array/primitive rather than
-     * a JSON-encoded string. Null when the event has no metadata.
-     */
     metadata?: null | JsonElement;
 };
 
@@ -297,9 +293,6 @@ export type EventInvoicePaymentStatusItemDto = {
      * The invoice number in the accounting system, once sent.
      */
     invoiceNo?: null | string;
-    /**
-     * The status found; null when the check failed.
-     */
     status?: null | InvoicePaymentState;
     /**
      * The invoice's paid flag in Eventuras after the check.
@@ -350,13 +343,7 @@ export type EventParticipantsFilterDto = {
  * For comprehensive updates, use PUT endpoint with EventFormDto instead.
  */
 export type EventPatchDto = {
-    /**
-     * The event type (e.g., Course, Conference).
-     */
     type?: null | EventInfoType;
-    /**
-     * The event status (e.g., Draft, Published, Cancelled).
-     */
     status?: null | EventInfoStatus;
     /**
      * The event title.
@@ -382,21 +369,9 @@ export type EventPatchDto = {
      * Whether the event is published and visible to users.
      */
     published?: null | boolean;
-    /**
-     * Event start date.
-     */
     dateStart?: null | LocalDate;
-    /**
-     * Event end date.
-     */
     dateEnd?: null | LocalDate;
-    /**
-     * Last date for registration.
-     */
     lastRegistrationDate?: null | LocalDate;
-    /**
-     * Last date for cancellation.
-     */
     lastCancellationDate?: null | LocalDate;
     /**
      * Maximum number of participants (0 for unlimited).
@@ -473,7 +448,7 @@ export const InvoicePaymentState = {
 export type InvoicePaymentState = typeof InvoicePaymentState[keyof typeof InvoicePaymentState];
 
 /**
- * An invoice's payment status, as the accounting system reported it at .
+ * An invoice's payment status, as the accounting system reported it at Instant InvoicePaymentStatusDto.CheckedAt.
  */
 export type InvoicePaymentStatusDto = {
     status?: InvoicePaymentState;
@@ -517,9 +492,6 @@ export type InvoicePreviewDto = {
      * True when invoicing sends the invoice to the customer; false when it creates a draft to approve.
      */
     sendsDirectly?: boolean;
-    /**
-     * How the invoice is sent to the customer, Email or Ehf; null when it becomes a draft.
-     */
     delivery?: null | InvoiceDelivery;
 };
 
@@ -595,9 +567,6 @@ export type MyPurposeDto = {
      * Whether the user should be asked: an unanswered or expired consent.
      */
     mustAsk?: boolean;
-    /**
-     * The user's stored decision, if any. It may be on an earlier version of the purpose.
-     */
     decision?: null | DecisionValue;
     decidedAt?: null | Instant;
 };
@@ -760,9 +729,6 @@ export type OrderDto = {
      * Id of the invoice the order is on, if it has been invoiced.
      */
     invoiceId?: null | number;
-    /**
-     * The invoice the order is on. Only set on GET /v3/orders/{id}.
-     */
     invoice?: null | OrderInvoiceDto;
     registration?: null | RegistrationDto;
     user?: null | UserDto;
@@ -823,17 +789,11 @@ export type OrderLineModel = {
  * Only allows updating Status, Comments, and PaymentMethod fields.
  */
 export type OrderPatchDto = {
-    /**
-     * The order status.
-     */
     status?: null | OrderStatus;
     /**
      * Comments about the order.
      */
     comments?: null | string;
-    /**
-     * The payment method for the order.
-     */
     paymentMethod?: null | PaymentProvider;
 };
 
@@ -1059,14 +1019,7 @@ export type ProcessingPurposeFormDto = {
      * Stable identifier, e.g. `marketing.newsletter`: lowercase words joined by dots or hyphens.
      */
     code: string;
-    /**
-     * Consent (denied until the user says yes) or Reservation (allowed until the user says no).
-     */
     kind: null | PurposeKind;
-    /**
-     * Organization (one decision for everything, offered on the profile page) or
-     * Registration (decided for each registration). Defaults to Organization.
-     */
     scope?: null | PurposeScope;
     name: string;
     /**
@@ -1182,10 +1135,6 @@ export const ProjectSetupState = {
 export type ProjectSetupState = typeof ProjectSetupState[keyof typeof ProjectSetupState];
 
 export type PurposeDecisionFormDto = {
-    /**
-     * Allowed or Denied. For a reservation, Denied is reserving oneself against it;
-     * for a consent, Allowed is saying yes and Denied is declining or withdrawing.
-     */
     decision: null | DecisionValue;
 };
 
@@ -1215,9 +1164,6 @@ export type PurposeStatus = typeof PurposeStatus[keyof typeof PurposeStatus];
  * email format is checked, as before the payer step existed.
  */
 export type RegistrationCustomerInfoDto = {
-    /**
-     * Who pays the invoice.
-     */
     payerType?: null | RegistrationPayerType;
     /**
      * The organization number of an organization payer.
@@ -1256,20 +1202,8 @@ export type RegistrationDto = {
     certificateComment?: null | string;
     notes?: null | string;
     log?: null | string;
-    /**
-     * Wall-clock date and time the registration was recorded, in the
-     * tenant's configured display zone (AppSettings.TimeZone, defaulting
-     * to Europe/Oslo). Timezone-less on purpose — same model as a flight
-     * departure time, which is always expressed in the local time of the
-     * airport regardless of where you view it from. Clients should render
-     * this string verbatim and not re-parse via `new Date()` or
-     * equivalent, which would reinterpret the value in the client's zone.
-     */
     registrationTime?: null | LocalDateTime;
     paymentMethod?: PaymentProvider;
-    /**
-     * Who pays the invoice. Null for registrations made before the payer step existed.
-     */
     payerType?: null | RegistrationPayerType;
     /**
      * The payer: the person's own name, or the organization's name.
@@ -1707,8 +1641,17 @@ export type GetV3SearchData = {
     };
     path?: never;
     query?: {
+        /**
+         * Text to search for. Trimmed; at least 2 characters.
+         */
         Q?: string;
+        /**
+         * Items per group, 1 to 20. Defaults to 5.
+         */
         Limit?: number;
+        /**
+         * Only these groups, e.g. types=Event&amp;types=Order. Defaults to all the caller may see.
+         */
         Types?: Array<SearchResultType>;
     };
     url: '/v3/search';
@@ -1838,8 +1781,17 @@ export type GetV3RegistrationsData = {
     query?: {
         EventId?: number;
         UserId?: string;
+        /**
+         * Only include these statuses, e.g. Statuses=Verified&amp;Statuses=Attended. Empty means all.
+         */
         Statuses?: Array<RegistrationStatus>;
+        /**
+         * Search by registration id, participant name, user name or email, or event title.
+         */
         Search?: string;
+        /**
+         * Sort by registration time, newest first by default. Registrations without a time come last.
+         */
         Descending?: boolean;
         IncludeEventInfo?: boolean;
         IncludeUserInfo?: boolean;
@@ -1930,8 +1882,17 @@ export type GetV3RegistrationsByIdData = {
     query?: {
         EventId?: number;
         UserId?: string;
+        /**
+         * Only include these statuses, e.g. Statuses=Verified&amp;Statuses=Attended. Empty means all.
+         */
         Statuses?: Array<RegistrationStatus>;
+        /**
+         * Search by registration id, participant name, user name or email, or event title.
+         */
         Search?: string;
+        /**
+         * Sort by registration time, newest first by default. Registrations without a time come last.
+         */
         Descending?: boolean;
         IncludeEventInfo?: boolean;
         IncludeUserInfo?: boolean;
@@ -2025,15 +1986,9 @@ export type PostV3RegistrationsMeByEventIdData = {
         'Eventuras-Org-Id'?: number;
     };
     path: {
-        /**
-         * Alias for POST /v3/registrations
-         */
         eventId: number;
     };
     query?: {
-        /**
-         * Alias for POST /v3/registrations
-         */
         createOrder?: boolean;
     };
     url: '/v3/registrations/me/{eventId}';
@@ -2723,8 +2678,17 @@ export type GetV3OrdersData = {
         EventId?: number;
         RegistrationId?: number;
         Status?: OrderStatus;
+        /**
+         * Only include these statuses, e.g. Statuses=Verified&amp;Statuses=Invoiced. Combined with Status if both are set.
+         */
         Statuses?: Array<OrderStatus>;
+        /**
+         * Search by order id, customer name or email, user name or email, or event title.
+         */
         Search?: string;
+        /**
+         * Sort by order time, newest first by default.
+         */
         Descending?: boolean;
         IncludeUser?: boolean;
         IncludeRegistration?: boolean;
@@ -2870,6 +2834,9 @@ export type GetV3NotificationsData = {
         RecipientUserId?: string;
         Order?: NotificationListOrder;
         Desc?: boolean;
+        /**
+         * Whether to include delivery statistics into response.
+         */
         IncludeStatistics?: boolean;
         Page?: number;
         Count?: number;
@@ -3308,61 +3275,23 @@ export type GetV3EventsData = {
     };
     path?: never;
     query?: {
-        /**
-         * Filter and pagination options.
-         */
         Type?: EventInfoType;
-        /**
-         * Filter and pagination options.
-         */
         Start?: string;
-        /**
-         * Filter and pagination options.
-         */
         End?: string;
-        /**
-         * Filter and pagination options.
-         */
         Period?: PeriodMatchingKind;
-        /**
-         * Filter and pagination options.
-         */
         IncludePastEvents?: boolean;
-        /**
-         * Filter and pagination options.
-         */
         IncludeDraftEvents?: boolean;
         /**
-         * Filter and pagination options.
+         * Include registration statistics per event. Honored for administrators only;
+         * ignored for anonymous or non-admin callers.
          */
         IncludeStatistics?: boolean;
-        /**
-         * Filter and pagination options.
-         */
         OrganizationId?: number;
-        /**
-         * Filter and pagination options.
-         */
         CollectionId?: number;
-        /**
-         * Filter and pagination options.
-         */
         Page?: number;
-        /**
-         * Filter and pagination options.
-         */
         Count?: number;
-        /**
-         * Filter and pagination options.
-         */
         Limit?: number;
-        /**
-         * Filter and pagination options.
-         */
         Offset?: number;
-        /**
-         * Filter and pagination options.
-         */
         Ordering?: Array<string>;
     };
     url: '/v3/events';
@@ -3385,6 +3314,9 @@ export type GetV3EventsResponses = {
 export type GetV3EventsResponse = GetV3EventsResponses[keyof GetV3EventsResponses];
 
 export type PostV3EventsData = {
+    /**
+     * Event information.
+     */
     body: EventFormDto;
     headers?: {
         /**
@@ -3466,6 +3398,9 @@ export type GetV3EventsByIdResponses = {
 export type GetV3EventsByIdResponse = GetV3EventsByIdResponses[keyof GetV3EventsByIdResponses];
 
 export type PatchV3EventsByIdData = {
+    /**
+     * Cancellation token
+     */
     body: EventPatchDto;
     headers?: {
         /**
@@ -3506,6 +3441,9 @@ export type PatchV3EventsByIdResponses = {
 export type PatchV3EventsByIdResponse = PatchV3EventsByIdResponses[keyof PatchV3EventsByIdResponses];
 
 export type PutV3EventsByIdData = {
+    /**
+     * Cancellation token
+     */
     body: EventFormDto;
     headers?: {
         /**
@@ -3607,6 +3545,9 @@ export type GetV3EventsByUuidResponses = {
 export type GetV3EventsByUuidResponse = GetV3EventsByUuidResponses[keyof GetV3EventsByUuidResponses];
 
 export type PatchV3EventsByUuidData = {
+    /**
+     * Cancellation token
+     */
     body: EventPatchDto;
     headers?: {
         /**
@@ -3647,6 +3588,9 @@ export type PatchV3EventsByUuidResponses = {
 export type PatchV3EventsByUuidResponse = PatchV3EventsByUuidResponses[keyof PatchV3EventsByUuidResponses];
 
 export type PutV3EventsByUuidData = {
+    /**
+     * Cancellation token
+     */
     body: EventFormDto;
     headers?: {
         /**
@@ -4264,8 +4208,20 @@ export type GetV3BusinessEventsData = {
     };
     path?: never;
     query?: {
+        /**
+         * Subject type to filter on. Free-form string matching the values produced
+         * by `BusinessEventSubjects.For*` factories (e.g. "order", "registration", "user").
+         * Pair with Guid? BusinessEventsQueryDto.SubjectUuid.
+         */
         SubjectType?: string;
+        /**
+         * The subject entity's Uuid. Pair with string? BusinessEventsQueryDto.SubjectType.
+         */
         SubjectUuid?: string;
+        /**
+         * The event (EventInfo) Uuid: returns every business event recorded on that
+         * event — the event itself, its registrations and their orders — instead of one subject.
+         */
         EventInfoUuid?: string;
         Page?: number;
         Count?: number;

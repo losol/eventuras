@@ -1,7 +1,6 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Asp.Versioning;
 using Eventuras.Services.Notifications;
 using Eventuras.WebApi.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -11,8 +10,7 @@ namespace Eventuras.WebApi.Controllers.v3.Notifications;
 
 [Authorize]
 [ApiController]
-[ApiVersion("3")]
-[Route("v{version:apiVersion}/notifications/{id}/recipients")]
+[Route("v3/notifications/{id}/recipients")]
 public class NotificationRecipientsController : ControllerBase
 {
     private readonly INotificationRecipientRetrievalService _notificationRecipientRetrievalService;

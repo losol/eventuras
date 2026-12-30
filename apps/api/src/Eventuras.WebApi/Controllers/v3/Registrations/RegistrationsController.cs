@@ -3,7 +3,6 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Asp.Versioning;
 using Eventuras.Services.Auth;
 using Eventuras.Services.Exceptions;
 using Eventuras.Services.Registrations;
@@ -15,9 +14,8 @@ using Microsoft.Extensions.Logging;
 
 namespace Eventuras.WebApi.Controllers.v3.Registrations;
 
-[ApiVersion("3")]
 [Authorize]
-[Route("v{version:apiVersion}/registrations")]
+[Route("v3/registrations")]
 [ApiController]
 public class RegistrationsController : ControllerBase
 {

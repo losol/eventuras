@@ -1,7 +1,6 @@
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Asp.Versioning;
 using Eventuras.Services.Auth;
 using Eventuras.Services.Invoicing;
 using Eventuras.Services.Orders;
@@ -12,9 +11,8 @@ using Microsoft.Extensions.Logging;
 
 namespace Eventuras.WebApi.Controllers.v3.Invoices;
 
-[ApiVersion("3")]
 [Authorize]
-[Route("v{version:apiVersion}/invoices")]
+[Route("v3/invoices")]
 [ApiController]
 public class InvoicesController : ControllerBase
 {

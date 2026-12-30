@@ -1,6 +1,5 @@
 using System.Linq;
 using System.Threading.Tasks;
-using Asp.Versioning;
 using Eventuras.Services.Events;
 using Eventuras.WebApi.Extensions;
 using Eventuras.WebApi.Models;
@@ -10,9 +9,8 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace Eventuras.WebApi.Controllers.v3.Events;
 
-[ApiVersion("3")]
 [Authorize(Policy = Constants.Auth.AdministratorRole)]
-[Route("v{version:apiVersion}/onlinecourses")]
+[Route("v3/onlinecourses")]
 [ApiController]
 public class OnlineCourseController : ControllerBase
 {

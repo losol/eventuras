@@ -2,7 +2,6 @@ using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Asp.Versioning;
 using Eventuras.Domain;
 using Eventuras.Services.Events;
 using Eventuras.Services.Events.Products;
@@ -15,9 +14,8 @@ using Microsoft.Extensions.Logging;
 
 namespace Eventuras.WebApi.Controllers.v3.Events.Products;
 
-[ApiVersion("3")]
 [Authorize(Policy = Constants.Auth.AdministratorRole)]
-[Route("v{version:apiVersion}/events/{eventId}/products")]
+[Route("v3/events/{eventId}/products")]
 [ApiController]
 public class EventProductsController : ControllerBase
 {

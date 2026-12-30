@@ -3,7 +3,6 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Asp.Versioning;
 using Eventuras.Domain;
 using Eventuras.Services.Constants;
 using Eventuras.Services.Events.Products;
@@ -18,9 +17,8 @@ using Microsoft.Extensions.Logging;
 namespace Eventuras.WebApi.Controllers.v3.Notifications;
 
 [ApiController]
-[ApiVersion("3")]
 [Authorize(Policy = Constants.Auth.AdministratorRole)]
-[Route("v{version:apiVersion}/notifications")]
+[Route("v3/notifications")]
 public class NotificationsQueueingController : ControllerBase
 {
     private readonly ILogger<NotificationsQueueingController> _logger;

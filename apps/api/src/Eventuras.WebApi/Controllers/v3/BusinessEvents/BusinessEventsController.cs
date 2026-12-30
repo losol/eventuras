@@ -1,7 +1,6 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Asp.Versioning;
 using Eventuras.Domain;
 using Eventuras.Services;
 using Eventuras.Services.BusinessEvents;
@@ -13,9 +12,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Eventuras.WebApi.Controllers.v3.BusinessEvents;
 
-[ApiVersion("3")]
 [Authorize(Policy = Constants.Auth.AdministratorRole)]
-[Route("v{version:apiVersion}/business-events")]
+[Route("v3/business-events")]
 [ApiController]
 [Produces("application/json")]
 public class BusinessEventsController : ControllerBase

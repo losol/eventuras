@@ -142,7 +142,7 @@ Area rules live in nested `AGENTS.md` files (`apps/api`, `apps/web`, `tests/e2e`
 
 Full rules: `apps/api/AGENTS.md`.
 
-- Controllers in `Controllers/v3/**` are thin: `[ApiVersion("3")]`, `[EndpointSummary]` and `[EndpointDescription]`, delegate to services.
+- Controllers in `Controllers/v3/**` are thin: `[EndpointSummary]` and `[EndpointDescription]`, delegate to services.
 - Services use `ApplicationDbContext` directly. There is no repository layer.
 - Signal errors with the service exceptions in `Eventuras.Services/Exceptions` (`NotFoundException`, `NotAccessibleException`, `InputException`, …).
   `HttpResponseExceptionFilter` maps them to HTTP status codes.

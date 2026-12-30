@@ -2,7 +2,6 @@ using System;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
-using Asp.Versioning;
 using Eventuras.Domain;
 using Eventuras.Services;
 using Eventuras.Services.Organizations;
@@ -11,9 +10,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Eventuras.WebApi.Controllers.v3.Organizations;
 
-[ApiVersion("3")]
 [Authorize(Roles = Roles.SystemAdmin)]
-[Route("v{version:apiVersion}/organizations")]
+[Route("v3/organizations")]
 [ApiController]
 public class OrganizationsController : ControllerBase
 {

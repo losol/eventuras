@@ -3,8 +3,6 @@ using System.IO;
 using System.Reflection;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
-using Asp.Versioning;
-using Asp.Versioning.ApiExplorer;
 using Eventuras.Infrastructure.HealthChecks;
 using Eventuras.ServiceDefaults;
 using Eventuras.Services;
@@ -143,31 +141,17 @@ builder.Services.AddCors(options =>
         .AllowAnyMethod());
 });
 
-var apiVersioningBuilder = builder.Services.AddApiVersioning(o =>
+// Served at /openapi/v3.json
+builder.Services.AddOpenApi("v3", options =>
 {
-    o.ApiVersionReader = new UrlSegmentApiVersionReader();
-    o.DefaultApiVersion = new ApiVersion(3, 0);
+    options.AddDocumentTransformer<SetDocumentInfoTransformer>();
+    options.AddDocumentTransformer<AddSecuritySchemeTransformer>();
+    options.AddOperationTransformer<AddOrganizationHeaderTransformer>();
+    options.AddOperationTransformer<RemoveJsonPatchContentTypeTransformer>();
+    options.AddOperationTransformer<AddRateLimitResponseTransformer>();
+    options.AddSchemaTransformer<NodaTimeSchemaTransformer>();
+    options.AddSchemaTransformer<NumericSchemaTransformer>();
 });
-
-apiVersioningBuilder
-    .AddMvc()
-    .AddApiExplorer(o =>
-    {
-        o.GroupNameFormat = "'v'VVV";
-        o.SubstituteApiVersionInUrl = true;
-    })
-    // One OpenAPI document per API version (currently just v3), named by the
-    // group format above, so the spec stays at /openapi/v3.json.
-    .AddOpenApi(options =>
-    {
-        options.Document.AddDocumentTransformer<SetDocumentInfoTransformer>();
-        options.Document.AddDocumentTransformer<AddSecuritySchemeTransformer>();
-        options.Document.AddOperationTransformer<AddOrganizationHeaderTransformer>();
-        options.Document.AddOperationTransformer<RemoveJsonPatchContentTypeTransformer>();
-        options.Document.AddOperationTransformer<AddRateLimitResponseTransformer>();
-        options.Document.AddSchemaTransformer<NodaTimeSchemaTransformer>();
-        options.Document.AddSchemaTransformer<NumericSchemaTransformer>();
-    });
 
 
 // Register background job queue and workers
@@ -216,7 +200,7 @@ if (app.Environment.IsDevelopment())
 }
 
 // OpenAPI spec is always available (needed for SDK generation in CI)
-app.MapOpenApi().WithDocumentPerVersion();
+app.MapOpenApi();
 
 // API docs UI is opt-in via configuration
 if (features.EnableApiDocs || app.Environment.IsDevelopment())

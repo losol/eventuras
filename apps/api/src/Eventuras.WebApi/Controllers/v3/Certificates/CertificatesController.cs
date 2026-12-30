@@ -3,7 +3,6 @@ using System.IO;
 using System.Net.Mime;
 using System.Security.Authentication;
 using System.Threading.Tasks;
-using Asp.Versioning;
 using Eventuras.Services.Certificates;
 using Eventuras.Services.Exceptions;
 using Microsoft.AspNetCore.Authorization;
@@ -17,8 +16,7 @@ namespace Eventuras.WebApi.Controllers.v3.Certificates;
 
 [Authorize]
 [ApiController]
-[ApiVersion("3")]
-[Route("v{version:apiVersion}/certificates")]
+[Route("v3/certificates")]
 public class CertificatesController : ControllerBase
 {
     private readonly ICertificateRenderer _certificateRenderer;

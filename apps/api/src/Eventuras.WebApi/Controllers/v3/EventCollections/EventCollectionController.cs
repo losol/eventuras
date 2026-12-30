@@ -1,7 +1,6 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Asp.Versioning;
 using Eventuras.Domain;
 using Eventuras.Services.EventCollections;
 using Eventuras.WebApi.Controllers.v3.EventCollections;
@@ -14,9 +13,8 @@ using Microsoft.Extensions.Logging;
 
 namespace Eventuras.WebApi.Controllers.v3.Events.Collections;
 
-[ApiVersion("3")]
 [Authorize(Policy = Constants.Auth.AdministratorRole)]
-[Route("v{version:apiVersion}/eventcollections")]
+[Route("v3/eventcollections")]
 [ApiController]
 public class EventCollectionController : ControllerBase
 {

@@ -440,7 +440,7 @@ export const deleteV3EventsById = <ThrowOnError extends boolean = false>(options
 export const getV3EventsById = <ThrowOnError extends boolean = false>(options: Options<GetV3EventsByIdData, ThrowOnError>): RequestResult<GetV3EventsByIdResponses, GetV3EventsByIdErrors, ThrowOnError> => (options.client ?? client).get<GetV3EventsByIdResponses, GetV3EventsByIdErrors, ThrowOnError>({ url: '/v3/events/{id}', ...options });
 
 /**
- * Partially update an event
+ * Partially updates a specific event by its ID.
  *
  * Updates specific fields of an event. For comprehensive updates with all fields, use PUT endpoint with EventFormDto instead.
  */
@@ -476,7 +476,7 @@ export const deleteV3EventsByUuid = <ThrowOnError extends boolean = false>(optio
 export const getV3EventsByUuid = <ThrowOnError extends boolean = false>(options: Options<GetV3EventsByUuidData, ThrowOnError>): RequestResult<GetV3EventsByUuidResponses, GetV3EventsByUuidErrors, ThrowOnError> => (options.client ?? client).get<GetV3EventsByUuidResponses, GetV3EventsByUuidErrors, ThrowOnError>({ url: '/v3/events/{uuid}', ...options });
 
 /**
- * Partially update an event by UUID
+ * Partially updates a specific event by its UUID.
  *
  * Updates specific fields of an event. For comprehensive updates with all fields, use PUT endpoint with EventFormDto instead.
  */

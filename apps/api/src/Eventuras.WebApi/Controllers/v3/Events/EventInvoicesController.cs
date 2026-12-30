@@ -1,7 +1,6 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Asp.Versioning;
 using Eventuras.Services.Invoicing;
 using Eventuras.WebApi.Controllers.v3.Invoices;
 using Microsoft.AspNetCore.Authorization;
@@ -11,9 +10,8 @@ using Microsoft.Extensions.Logging;
 
 namespace Eventuras.WebApi.Controllers.v3.Events;
 
-[ApiVersion("3")]
 [Authorize]
-[Route("v{version:apiVersion}/events/{id:int}/invoices")]
+[Route("v3/events/{id:int}/invoices")]
 [ApiController]
 [Produces("application/json")]
 public class EventInvoicesController : ControllerBase

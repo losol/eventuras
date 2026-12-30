@@ -1,7 +1,6 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Asp.Versioning;
 using Eventuras.Services.Auth;
 using Eventuras.Services.Exceptions;
 using Eventuras.Services.Users;
@@ -13,8 +12,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Eventuras.WebApi.Controllers.v3.Users;
 
-[ApiVersion("3")]
-[Route("v{version:apiVersion}/users")]
+[Route("v3/users")]
 [ApiController]
 [Authorize]
 public class UsersController : Controller

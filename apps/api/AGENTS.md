@@ -13,7 +13,7 @@ These describe what the code does today. Follow the existing code over generic .
 
 ## Controllers
 
-- `[ApiVersion("3")]`, `[Route("v{version:apiVersion}/<kebab-resource>")]`, `[ApiController]`, `[Produces("application/json")]`.
+- `[Route("v3/<kebab-resource>")]`, `[ApiController]`, `[Produces("application/json")]`.
 - Every action gets `[EndpointSummary]`, `[EndpointDescription]` and `[ProducesResponseType]`. They feed the committed OpenAPI doc.
 - Keep controllers thin. Resolve the org with `ICurrentOrganizationAccessorService`, call a service and map to a DTO.
 - Accept a `CancellationToken` and pass it on.

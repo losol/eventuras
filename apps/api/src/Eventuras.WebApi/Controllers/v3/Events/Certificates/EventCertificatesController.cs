@@ -3,7 +3,6 @@ using System.Linq;
 using System.Net.Mime;
 using System.Threading;
 using System.Threading.Tasks;
-using Asp.Versioning;
 using Eventuras.Domain;
 using Eventuras.Services.Certificates;
 using Eventuras.Services.Events;
@@ -17,8 +16,7 @@ using Microsoft.Extensions.Options;
 namespace Eventuras.WebApi.Controllers.v3.Events.Certificates;
 
 [ApiController]
-[ApiVersion("3")]
-[Route("v{version:apiVersion}/event/{id}/certificates")]
+[Route("v3/event/{id}/certificates")]
 [Authorize(Policy = Constants.Auth.AdministratorRole)]
 public class EventCertificatesController : ControllerBase
 {
