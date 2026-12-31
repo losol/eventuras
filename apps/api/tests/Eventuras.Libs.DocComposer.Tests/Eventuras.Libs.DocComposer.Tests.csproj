@@ -13,7 +13,7 @@
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="Microsoft.Extensions.FileProviders.Physical" Version="10.0.16" />
+        <PackageReference Include="Microsoft.Extensions.FileProviders.Physical" Version="11.0.1" />
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="../../src/Eventuras.Libs.DocComposer/Eventuras.Libs.DocComposer.csproj" />

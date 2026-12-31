@@ -1,5 +1,5 @@
 {
-  "openapi": "3.1.1",
+  "openapi": "3.1.2",
   "info": {
     "title": "Eventuras API",
     "description": "Course, event and conference management.",
@@ -4654,7 +4654,7 @@
           }
         ],
         "requestBody": {
-          "description": "Cancellation token",
+          "description": "Updated event information.",
           "content": {
             "application/json": {
               "schema": {
@@ -4716,7 +4716,7 @@
           }
         ],
         "requestBody": {
-          "description": "Cancellation token",
+          "description": "The patch DTO with field updates.",
           "content": {
             "application/json": {
               "schema": {
@@ -4901,7 +4901,7 @@
           }
         ],
         "requestBody": {
-          "description": "Cancellation token",
+          "description": "Updated event information.",
           "content": {
             "application/json": {
               "schema": {
@@ -4982,7 +4982,7 @@
           }
         ],
         "requestBody": {
-          "description": "Cancellation token",
+          "description": "The patch DTO with field updates.",
           "content": {
             "application/json": {
               "schema": {
@@ -6679,8 +6679,7 @@
         "enum": [
           "Json",
           "Html",
-          "Pdf",
-          null
+          "Pdf"
         ]
       },
       "CustomerField": {
@@ -8155,7 +8154,8 @@
           },
           "sendWelcomeLetter": {
             "type": "boolean",
-            "description": "Deprecated and ignored. Replaced by the registration/order confirmation email, which is\nsent automatically based on the registration's status. Kept for backwards compatibility;\nwill be removed in the next API version."
+            "description": "Deprecated and ignored. Replaced by the registration/order confirmation email, which is\nsent automatically based on the registration's status. Kept for backwards compatibility;\nwill be removed in the next API version.",
+            "deprecated": true
           },
           "customer": {
             "$ref": "#/components/schemas/RegistrationCustomerInfoDto"
@@ -8323,15 +8323,13 @@
           "Started",
           "Cancelled",
           "Failed",
-          "Sent",
-          null
+          "Sent"
         ]
       },
       "NotificationType": {
         "enum": [
           "Email",
-          "Sms",
-          null
+          "Sms"
         ]
       },
       "OnlineCourseDto": {
@@ -10543,7 +10541,14 @@
             "$ref": "#/components/schemas/Instant"
           },
           "sent": {
-            "$ref": "#/components/schemas/Instant"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Instant"
+              }
+            ]
           },
           "status": {
             "$ref": "#/components/schemas/UserNotificationStatus"
@@ -10609,91 +10614,13 @@
   ],
   "tags": [
     {
-      "name": "Users"
+      "name": "BusinessEvents"
     },
     {
-      "name": "UserProfile"
+      "name": "Certificates"
     },
     {
       "name": "Database"
-    },
-    {
-      "name": "Search"
-    },
-    {
-      "name": "RegistrationCertificate"
-    },
-    {
-      "name": "RegistrationOrders"
-    },
-    {
-      "name": "Registrations"
-    },
-    {
-      "name": "Products"
-    },
-    {
-      "name": "MyPurposes"
-    },
-    {
-      "name": "ProcessingPurposes"
-    },
-    {
-      "name": "OrganizationPaymentMethods"
-    },
-    {
-      "name": "OrganizationMemberRoles"
-    },
-    {
-      "name": "OrganizationMembers"
-    },
-    {
-      "name": "Organizations"
-    },
-    {
-      "name": "OrganizationSettings"
-    },
-    {
-      "name": "Orders"
-    },
-    {
-      "name": "NotificationRecipients"
-    },
-    {
-      "name": "Notifications"
-    },
-    {
-      "name": "NotificationsQueueing"
-    },
-    {
-      "name": "UserNotifications"
-    },
-    {
-      "name": "Invoices"
-    },
-    {
-      "name": "EventInvoices"
-    },
-    {
-      "name": "EventInvoicingSetup"
-    },
-    {
-      "name": "EventPaymentMethods"
-    },
-    {
-      "name": "Events"
-    },
-    {
-      "name": "OnlineCourse"
-    },
-    {
-      "name": "EventStatistics"
-    },
-    {
-      "name": "EventProducts"
-    },
-    {
-      "name": "EventProductVariants"
     },
     {
       "name": "EventCertificates"
@@ -10705,10 +10632,88 @@
       "name": "EventCollectionMapping"
     },
     {
-      "name": "Certificates"
+      "name": "EventInvoices"
     },
     {
-      "name": "BusinessEvents"
+      "name": "EventInvoicingSetup"
+    },
+    {
+      "name": "EventPaymentMethods"
+    },
+    {
+      "name": "EventProductVariants"
+    },
+    {
+      "name": "EventProducts"
+    },
+    {
+      "name": "EventStatistics"
+    },
+    {
+      "name": "Events"
+    },
+    {
+      "name": "Invoices"
+    },
+    {
+      "name": "MyPurposes"
+    },
+    {
+      "name": "NotificationRecipients"
+    },
+    {
+      "name": "Notifications"
+    },
+    {
+      "name": "NotificationsQueueing"
+    },
+    {
+      "name": "OnlineCourse"
+    },
+    {
+      "name": "Orders"
+    },
+    {
+      "name": "OrganizationMemberRoles"
+    },
+    {
+      "name": "OrganizationMembers"
+    },
+    {
+      "name": "OrganizationPaymentMethods"
+    },
+    {
+      "name": "OrganizationSettings"
+    },
+    {
+      "name": "Organizations"
+    },
+    {
+      "name": "ProcessingPurposes"
+    },
+    {
+      "name": "Products"
+    },
+    {
+      "name": "RegistrationCertificate"
+    },
+    {
+      "name": "RegistrationOrders"
+    },
+    {
+      "name": "Registrations"
+    },
+    {
+      "name": "Search"
+    },
+    {
+      "name": "UserNotifications"
+    },
+    {
+      "name": "UserProfile"
+    },
+    {
+      "name": "Users"
     }
   ]
 }

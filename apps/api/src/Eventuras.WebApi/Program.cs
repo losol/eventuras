@@ -144,6 +144,7 @@ builder.Services.AddCors(options =>
 // Served at /openapi/v3.json
 builder.Services.AddOpenApi("v3", options =>
 {
+    options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_1;
     options.AddDocumentTransformer<SetDocumentInfoTransformer>();
     options.AddDocumentTransformer<AddSecuritySchemeTransformer>();
     options.AddOperationTransformer<AddOrganizationHeaderTransformer>();

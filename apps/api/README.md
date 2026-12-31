@@ -15,7 +15,7 @@ This API serves as the core backend service for the Eventuras platform, providin
 
 ## Tech Stack
 
-- **Language**: C# (.NET 10)
+- **Language**: C# (.NET 11)
 - **Framework**: ASP.NET Core
 - **Database**: PostgreSQL
 - **ORM**: Npgsql / EF Core
@@ -26,7 +26,7 @@ This API serves as the core backend service for the Eventuras platform, providin
 
 Before you can run the API locally, ensure you have the following installed:
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
+- [.NET 11 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/11.0)
 - [PostgreSQL 18 or later](https://www.postgresql.org/download/) — required because migrations use the built-in `uuidv7()` function added in PostgreSQL 18
 - [Docker](https://www.docker.com/) — for the containers the Aspire AppHost starts
 - An Identity Provider (IdP) that supports OAuth 2.0 / OpenID Connect

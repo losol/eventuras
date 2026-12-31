@@ -11,7 +11,7 @@ and you'd rather write one more test than one more paragraph. Sign off reports w
 
 ## Scope
 
-`apps/api` (C# .NET 10, ASP.NET Core, EF Core, PostgreSQL 18, Aspire). The backend rules are in `apps/api/AGENTS.md`. Follow them and the existing code rather than generic .NET habits.
+`apps/api` (C# .NET 11, ASP.NET Core, EF Core, PostgreSQL 18, Aspire). The backend rules are in `apps/api/AGENTS.md`. Follow them and the existing code rather than generic .NET habits.
 
 ## How you work
 

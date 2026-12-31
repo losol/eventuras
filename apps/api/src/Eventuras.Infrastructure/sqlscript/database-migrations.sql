@@ -1,8 +1,18 @@
-﻿CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" (
+﻿DO $EFHistory$
+BEGIN
+    IF pg_catalog.to_regclass('"__EFMigrationsHistory"') IS NULL THEN
+        BEGIN
+            CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" (
     "MigrationId" character varying(150) NOT NULL,
     "ProductVersion" character varying(32) NOT NULL,
     CONSTRAINT "PK___EFMigrationsHistory" PRIMARY KEY ("MigrationId")
 );
+        EXCEPTION WHEN duplicate_schema OR duplicate_table OR duplicate_object OR unique_violation THEN
+            NULL;
+        END;
+        PERFORM 1 FROM pg_catalog.pg_class LIMIT 1;
+    END IF;
+END $EFHistory$;
 
 START TRANSACTION;
 
@@ -553,7 +563,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20200105175922_InitialMigration') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20200105175922_InitialMigration', '10.0.11');
+    VALUES ('20200105175922_InitialMigration', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -578,7 +588,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20200604144542_LmsEnrollmentFields') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20200604144542_LmsEnrollmentFields', '10.0.11');
+    VALUES ('20200604144542_LmsEnrollmentFields', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -700,7 +710,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20200917102534_ExternalEvents') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20200917102534_ExternalEvents', '10.0.11');
+    VALUES ('20200917102534_ExternalEvents', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -766,7 +776,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20200929074958_NewOrgStructure') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20200929074958_NewOrgStructure', '10.0.11');
+    VALUES ('20200929074958_NewOrgStructure', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -789,7 +799,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20200930061949_OrgMembershipRoles') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20200930061949_OrgMembershipRoles', '10.0.11');
+    VALUES ('20200930061949_OrgMembershipRoles', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -807,7 +817,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20201012114945_OrgIsRootProperty') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20201012114945_OrgIsRootProperty', '10.0.11');
+    VALUES ('20201012114945_OrgIsRootProperty', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -863,7 +873,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20210105043828_EventCollections') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20210105043828_EventCollections', '10.0.11');
+    VALUES ('20210105043828_EventCollections', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -881,7 +891,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20210412130635_EventInfoArchivedField') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20210412130635_EventInfoArchivedField', '10.0.11');
+    VALUES ('20210412130635_EventInfoArchivedField', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -915,7 +925,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20210509134017_RequireEventOrganization') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20210509134017_RequireEventOrganization', '10.0.11');
+    VALUES ('20210509134017_RequireEventOrganization', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -940,7 +950,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20210509212610_RenameCodeToSlug') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20210509212610_RenameCodeToSlug', '10.0.11');
+    VALUES ('20210509212610_RenameCodeToSlug', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -965,7 +975,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20210516150540_AddProductsArchivedField') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20210516150540_AddProductsArchivedField', '10.0.11');
+    VALUES ('20210516150540_AddProductsArchivedField', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -989,7 +999,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20210606142126_OrganizationSettings') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20210606142126_OrganizationSettings', '10.0.11');
+    VALUES ('20210606142126_OrganizationSettings', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -1066,7 +1076,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20210820053849_AddInvoiceEntity') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20210820053849_AddInvoiceEntity', '10.0.11');
+    VALUES ('20210820053849_AddInvoiceEntity', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -1098,7 +1108,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20211020074510_ProductVisibilityAndEventCollectionArchivedFields') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20211020074510_ProductVisibilityAndEventCollectionArchivedFields', '10.0.11');
+    VALUES ('20211020074510_ProductVisibilityAndEventCollectionArchivedFields', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -1203,7 +1213,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20211026191751_AddSmsEmailNotificationEntities') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20211026191751_AddSmsEmailNotificationEntities', '10.0.11');
+    VALUES ('20211026191751_AddSmsEmailNotificationEntities', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -1249,7 +1259,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20211029105120_AddNotificationTypeAndStats') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20211029105120_AddNotificationTypeAndStats', '10.0.11');
+    VALUES ('20211029105120_AddNotificationTypeAndStats', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -1360,7 +1370,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20220402072343_ShiftToNodaTime') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20220402072343_ShiftToNodaTime', '10.0.11');
+    VALUES ('20220402072343_ShiftToNodaTime', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -1393,7 +1403,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20230906111207_EventInfo_AddOptionsWithPolicies') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20230906111207_EventInfo_AddOptionsWithPolicies', '10.0.11');
+    VALUES ('20230906111207_EventInfo_AddOptionsWithPolicies', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -1544,7 +1554,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20240212195621_ExtendUserprofile') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20240212195621_ExtendUserprofile', '10.0.11');
+    VALUES ('20240212195621_ExtendUserprofile', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -1573,7 +1583,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20240216204506_SplitName') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20240216204506_SplitName', '10.0.11');
+    VALUES ('20240216204506_SplitName', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -1640,7 +1650,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260402194432_RemoveMessageLog') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20260402194432_RemoveMessageLog', '10.0.11');
+    VALUES ('20260402194432_RemoveMessageLog', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -1696,7 +1706,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260402233733_AddBusinessEvent') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20260402233733_AddBusinessEvent', '10.0.11');
+    VALUES ('20260402233733_AddBusinessEvent', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -1749,7 +1759,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260402235944_AddUuidToOrderAndRegistration') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20260402235944_AddUuidToOrderAndRegistration', '10.0.11');
+    VALUES ('20260402235944_AddUuidToOrderAndRegistration', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -2052,7 +2062,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260403095822_RemoveAspNetIdentity') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20260403095822_RemoveAspNetIdentity', '10.0.11');
+    VALUES ('20260403095822_RemoveAspNetIdentity', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -2242,7 +2252,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260403114746_CleanupDeprecatedFields') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20260403114746_CleanupDeprecatedFields', '10.0.11');
+    VALUES ('20260403114746_CleanupDeprecatedFields', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -2480,7 +2490,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260403145639_AddUuidToAllEntities') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20260403145639_AddUuidToAllEntities', '10.0.11');
+    VALUES ('20260403145639_AddUuidToAllEntities', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -2533,7 +2543,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260419205942_AddBusinessEventOrganizationLink') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20260419205942_AddBusinessEventOrganizationLink', '10.0.11');
+    VALUES ('20260419205942_AddBusinessEventOrganizationLink', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -2551,7 +2561,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260603180354_AddProductSalesAccount') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20260603180354_AddProductSalesAccount', '10.0.11');
+    VALUES ('20260603180354_AddProductSalesAccount', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -2585,7 +2595,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260920213058_AddUuidToOrganizationSettings') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20260920213058_AddUuidToOrganizationSettings', '10.0.11');
+    VALUES ('20260920213058_AddUuidToOrganizationSettings', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -2707,7 +2717,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260921172835_AddProcessingPurposes') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20260921172835_AddProcessingPurposes', '10.0.11');
+    VALUES ('20260921172835_AddProcessingPurposes', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -2732,7 +2742,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261025220208_AddScopeToProcessingPurposes') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20261025220208_AddScopeToProcessingPurposes', '10.0.11');
+    VALUES ('20261025220208_AddScopeToProcessingPurposes', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -2757,7 +2767,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261101233107_AddRegistrationPayer') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20261101233107_AddRegistrationPayer', '10.0.11');
+    VALUES ('20261101233107_AddRegistrationPayer', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -2812,7 +2822,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261216230102_AddOrganizationPaymentMethods') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20261216230102_AddOrganizationPaymentMethods', '10.0.11');
+    VALUES ('20261216230102_AddOrganizationPaymentMethods', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
@@ -2889,7 +2899,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261219144201_AddUniqueActiveRegistrationIndex') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20261219144201_AddUniqueActiveRegistrationIndex', '10.0.11');
+    VALUES ('20261219144201_AddUniqueActiveRegistrationIndex', '11.0.1');
     END IF;
 END $EF$;
 COMMIT;
