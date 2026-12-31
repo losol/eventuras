@@ -1,5 +1,11 @@
 # @eventuras/api
 
+## 3.20.1
+
+### Patch Changes
+
+- d8cb308: Drop the Asp.Versioning packages and restore missing parameter descriptions in the OpenAPI document
+
 ## 3.20.0
 
 ### Minor Changes

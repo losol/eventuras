@@ -1,5 +1,13 @@
 # @eventuras/event-sdk
 
+## 3.13.1
+
+### Patch Changes
+
+- d8cb308: Drop the Asp.Versioning packages and restore missing parameter descriptions in the OpenAPI document
+- Updated dependencies [d8cb308]
+  - @eventuras/api@3.20.1
+
 ## 3.13.0
 
 ### Minor Changes
