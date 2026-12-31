@@ -1,5 +1,11 @@
 # @eventuras/conductor
 
+## 0.1.5
+
+### Patch Changes
+
+- 32c11e5: Patch denial-of-service vulnerabilities in body-parser, qs and ws
+
 ## 0.1.4
 
 ### Patch Changes
