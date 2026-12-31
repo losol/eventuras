@@ -268,7 +268,7 @@ public class EventProductVariantsControllerTests : IClassFixture<CustomWebApiApp
         Assert.NotNull(variant);
         Assert.Equal("test", variant.Name);
         Assert.Equal("desc", variant.Description);
-        Assert.Equal((decimal)999.99, variant.Price);
+        Assert.Equal(999.99m, variant.Price);
         Assert.Equal(8, variant.VatPercent);
 
         var token = await response.AsTokenAsync();

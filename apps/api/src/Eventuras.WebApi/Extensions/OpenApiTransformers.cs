@@ -242,9 +242,9 @@ public class AddRateLimitResponseTransformer : IOpenApiOperationTransformer
                 },
             },
             Content = hasDocumentedErrors
-                ? new Dictionary<string, OpenApiMediaType>
+                ? new Dictionary<string, IOpenApiMediaType>
                 {
-                    ["application/problem+json"] = new()
+                    ["application/problem+json"] = new OpenApiMediaType
                     {
                         Schema = new OpenApiSchemaReference("ProblemDetails", context.Document),
                     },

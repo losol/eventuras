@@ -610,6 +610,8 @@ export type NewRegistrationDto = {
      * Deprecated and ignored. Replaced by the registration/order confirmation email, which is
      * sent automatically based on the registration's status. Kept for backwards compatibility;
      * will be removed in the next API version.
+     *
+     * @deprecated
      */
     sendWelcomeLetter?: boolean;
     customer?: RegistrationCustomerInfoDto;
@@ -1443,7 +1445,7 @@ export type UserNotificationDto = {
      */
     summary?: null | string;
     created?: Instant;
-    sent?: Instant;
+    sent?: null | Instant;
     status?: UserNotificationStatus;
     sentByUserId?: string;
     sentByName?: null | string;
@@ -3399,7 +3401,7 @@ export type GetV3EventsByIdResponse = GetV3EventsByIdResponses[keyof GetV3Events
 
 export type PatchV3EventsByIdData = {
     /**
-     * Cancellation token
+     * The patch DTO with field updates.
      */
     body: EventPatchDto;
     headers?: {
@@ -3442,7 +3444,7 @@ export type PatchV3EventsByIdResponse = PatchV3EventsByIdResponses[keyof PatchV3
 
 export type PutV3EventsByIdData = {
     /**
-     * Cancellation token
+     * Updated event information.
      */
     body: EventFormDto;
     headers?: {
@@ -3546,7 +3548,7 @@ export type GetV3EventsByUuidResponse = GetV3EventsByUuidResponses[keyof GetV3Ev
 
 export type PatchV3EventsByUuidData = {
     /**
-     * Cancellation token
+     * The patch DTO with field updates.
      */
     body: EventPatchDto;
     headers?: {
@@ -3589,7 +3591,7 @@ export type PatchV3EventsByUuidResponse = PatchV3EventsByUuidResponses[keyof Pat
 
 export type PutV3EventsByUuidData = {
     /**
-     * Cancellation token
+     * Updated event information.
      */
     body: EventFormDto;
     headers?: {

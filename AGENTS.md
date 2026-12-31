@@ -9,7 +9,7 @@ Claude Code loads this file through `CLAUDE.md`; Copilot and other agents read i
 
 | Path | What | Stack |
 | --- | --- | --- |
-| `apps/api` | Backend API | C# .NET 10, ASP.NET Core, EF Core, PostgreSQL 18, .NET Aspire |
+| `apps/api` | Backend API | C# .NET 11, ASP.NET Core, EF Core, PostgreSQL 18, .NET Aspire |
 | `apps/web` | Frontend for participants and organizers | TypeScript, React 19, Next.js 16 (App Router), Tailwind via ratio-ui |
 | `apps/conductor` | Messaging gateway (Discord, Matrix, WhatsApp) | TypeScript, Node |
 | `libs/*` | Workspace libraries: `event-sdk` (generated API client), `smartform`, `scribo`, `mailer`, `shipper`, `google-api`, `markdown-plugin-happening` | TypeScript |
