@@ -24,7 +24,7 @@ on:
         required: false
       TURBO_TEAM:
         required: false
-      INFRA_DISPATCH_TOKEN:
+      INFRA_ACTIONS_TOKEN:
         required: false
       INFRA_REPO:
         required: false
@@ -374,11 +374,11 @@ jobs:
     steps:
       - name: Trigger release
         env:
-          GH_TOKEN: ${{ secrets.INFRA_DISPATCH_TOKEN }}
+          GH_TOKEN: ${{ secrets.INFRA_ACTIONS_TOKEN }}
           INFRA_REPO: ${{ secrets.INFRA_REPO }}
           VERSION: ${{ needs.check-release.outputs.version }}
         run: |
           set -euo pipefail
-          gh api "repos/${INFRA_REPO}/dispatches" \
-            -f event_type=release-web \
-            -f "client_payload[image_tag]=v${VERSION}"
+          gh api "repos/${INFRA_REPO}/actions/workflows/release-web.yml/dispatches" \
+            -f ref=main \
+            -f "inputs[image_tag]=v${VERSION}"
