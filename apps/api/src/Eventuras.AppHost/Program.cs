@@ -76,7 +76,7 @@ var traefik = builder.AddContainer("traefik", "traefik", "v3.3")
 
 // Schema comes up as its own step, the way a deployment does it, so the API only
 // ever starts against a database that is already current.
-var migrations = builder.AddProject<Projects.Eventuras_MigrationService>("migrations")
+var migrations = builder.AddDotnetProject("migrations", "../Eventuras.MigrationService/Eventuras.MigrationService.csproj")
     .WithReference(db)
     // The API reads SMTP from organization settings, so pointing development mail at Mailpit
     // is a database fact, not configuration. Deployments set none of this and seed nothing.
@@ -86,7 +86,7 @@ var migrations = builder.AddProject<Projects.Eventuras_MigrationService>("migrat
     .WithEnvironment("DevelopmentSmtp__FromName", "Eventuras Dev")
     .WaitFor(db);
 
-var api = builder.AddProject<Projects.Eventuras_WebApi>("api")
+var api = builder.AddDotnetProject("api", "../Eventuras.WebApi/Eventuras.WebApi.csproj")
     // Pinned for the same reason as Keycloak: apps/web reads BACKEND_URL from a
     // static .env, so the API cannot sit on a port Aspire picks per run.
     .WithHttpEndpoint(port: 5101, name: "http")
