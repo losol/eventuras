@@ -40,7 +40,7 @@
     "@eventuras/ratio-ui-next": "^1.0.3",
     "@eventuras/scribo": "workspace:*",
     "@eventuras/smartform": "workspace:*",
-    "@sentry/nextjs": "^11.28.0",
+    "@sentry/nextjs": "^11.29.0",
     "@xstate/react": "^6.1.0",
     "@xstate/store": "4.3.0",
     "next": "16.5.3",
