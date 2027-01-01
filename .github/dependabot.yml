@@ -50,9 +50,6 @@ updates:
       # typescript-eslint and the SDK generator do not support TypeScript 7 yet.
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
-      # Must match the installed rollup version — bump by hand with rollup 5.
-      - dependency-name: "@rollup/rollup-linux-x64-gnu"
-        update-types: ["version-update:semver-major"]
     groups:
       # Order matters: a dependency joins the FIRST group it matches.
       # Keep the specific groups above the catch-all minor/patch group, and

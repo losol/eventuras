@@ -198,10 +198,6 @@ importers:
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.13.3)(@vitest/ui@5.1.2)(jsdom@30.0.1)(vite@8.4.4(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(tsx@4.23.16)(yaml@2.9.1))
-    optionalDependencies:
-      '@rollup/rollup-linux-x64-gnu':
-        specifier: 4.71.1
-        version: 4.71.1
 
   docs: {}
 
