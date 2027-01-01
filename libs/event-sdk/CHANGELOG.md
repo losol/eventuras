@@ -1,5 +1,15 @@
 # @eventuras/event-sdk
 
+## 4.0.0
+
+### Major Changes
+
+- 9e6ef27: Generate the SDK with our own script and a small HTTP client, without runtime dependencies. The functions, their arguments and results, and the schema types are unchanged. Removed: the `/client-next` entry point (import from the package root), the generated `*Response`, `*Responses`, `*Error` and `*Errors` types, client options such as `throwOnError`, `parseAs` and `sse`, and client methods such as `client.get`, `client.buildUrl` and interceptor `eject`.
+
+### Patch Changes
+
+- 840f74d: Run the API on .NET 11 and EF Core 11
+
 ## 3.13.1
 
 ### Patch Changes

@@ -1,5 +1,16 @@
 # @eventuras/api
 
+## 3.21.0
+
+### Minor Changes
+
+- 840f74d: Run the API on .NET 11 and EF Core 11
+
+### Patch Changes
+
+- 82d69c2: Upgrade the template engine to Fluid 3
+- f0afc66: Upgrade the SMTP library to MailKit 5
+
 ## 3.20.1
 
 ### Patch Changes
