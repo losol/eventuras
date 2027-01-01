@@ -93,6 +93,8 @@ Rules:
 - **Git (trial):** subagents may commit to their own feature branch once checks pass, with a Conventional Commit and
   `Co-Authored-By` trailer. Never commit to `main`. **Push, PRs, amend and force-push need the maintainer's go-ahead.**
   The main session still asks before it commits. Agents running in CI work on their own branch, open **draft** PRs and never merge.
+- **Formatting-only commits**: keep them separate, merge with "Rebase and merge", and add the SHA on `main` to
+  `.git-blame-ignore-revs`. Run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once to skip them locally.
 - **Code comments**: short. One line is preferred, two at most. Put the reasoning in commits and changesets.
 - **OpenAPI**: after changing API contracts, run `dotnet build` in `apps/api` and `pnpm --filter @eventuras/event-sdk build`,
   then commit `apps/api/docs/eventuras_v3.json` and the regenerated SDK. CI checks that they are in sync.
