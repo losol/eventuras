@@ -1,5 +1,11 @@
 # @eventuras/web
 
+## 3.18.2
+
+### Patch Changes
+
+- 47e0504: Course descriptions in the event list no longer show the top half of a third line.
+
 ## 3.18.1
 
 ### Patch Changes
