@@ -242,8 +242,8 @@ importers:
   libs/mailer:
     dependencies:
       nodemailer:
-        specifier: ^10.6.10
-        version: 10.6.10
+        specifier: ^11.1.0
+        version: 11.1.0
     devDependencies:
       '@eventuras/vite-config':
         specifier: ^0.5.1
@@ -4114,8 +4114,8 @@ packages:
     resolution: {integrity: sha512-dc+TJW5SVJQK/tHLKO5WjtqdXQi0VJkBrBHAqC14pcPGlVO1XT5XXv7YhXJfJD+vz6ZLtALz4DHgoj7CfSkLBw==}
     engines: {node: 20 || >=22}
 
-  lru-cache@11.6.4:
-    resolution: {integrity: sha512-DGhmmNO2DWLt3F78HM4TyqPfT3sFdQMOwqKvDRqdLfBPBnPeyGrXi+haxlZqTEKiyHO0RPNnlJVs5DrqvTAg+w==}
+  lru-cache@11.6.6:
+    resolution: {integrity: sha512-Heyr7jU6mBSH7OHibrSrq9YqnGbWmIoYpJgGwhht+5bKBRHK1yPNf/OFk+1MnWTewID1IoALBqctcte5zvu/Kw==}
     engines: {node: 20 || >=22}
 
   lru-cache@5.1.1:
@@ -4420,8 +4420,8 @@ packages:
     resolution: {integrity: sha512-y/7KPRPlbPTIQqq+nXYiP3FPcnKP/9jGrMDENgjy72T2S6XhtnSjry0wbQhi7h/CR5BuR5Q4gN7zURnq9BEWIA==}
     engines: {node: '>=18'}
 
-  nodemailer@10.6.10:
-    resolution: {integrity: sha512-/KBL4vgOhNpd+PHMs/OgZlRE/wcuMi1yQGqL4vewNNqmDxmnHF4QIx7fTdNEOsTpF/HWQPFVvuekno2YQNfA2Q==}
+  nodemailer@11.1.0:
+    resolution: {integrity: sha512-Bg69Z1Pb+k6fYoeoyJsNLmRWflW+sINpDq8+Ad5QDyEOT32qk/NpH6elDIqkrcEe7PHLrlRN+RJZp6z0nDFN0w==}
     engines: {node: '>=20.0.0'}
 
   normalize-path@3.0.0:
@@ -5480,7 +5480,7 @@ snapshots:
       '@csstools/css-color-parser': 4.2.8(@csstools/css-parser-algorithms@4.0.3(@csstools/css-tokenizer@4.0.3))(@csstools/css-tokenizer@4.0.3)
       '@csstools/css-parser-algorithms': 4.0.3(@csstools/css-tokenizer@4.0.3)
       '@csstools/css-tokenizer': 4.0.3
-      lru-cache: 11.6.4
+      lru-cache: 11.6.6
     optional: true
 
   '@asamuzakjp/dom-selector@8.3.2':
@@ -5488,7 +5488,7 @@ snapshots:
       bidi-js: 1.1.0
       css-tree: 3.2.1
       is-potential-custom-element-name: 1.0.1
-      lru-cache: 11.6.4
+      lru-cache: 11.6.6
     optional: true
 
   '@babel/code-frame@7.29.20':
@@ -8890,7 +8890,7 @@ snapshots:
       decimal.js: 10.6.0
       html-encoding-sniffer: 6.0.0
       is-potential-custom-element-name: 1.0.1
-      lru-cache: 11.6.4
+      lru-cache: 11.6.6
       parse5: 8.1.1
       saxes: 6.0.0
       symbol-tree: 3.2.4
@@ -9064,7 +9064,7 @@ snapshots:
 
   lru-cache@11.6.2: {}
 
-  lru-cache@11.6.4:
+  lru-cache@11.6.6:
     optional: true
 
   lru-cache@5.1.1:
@@ -9642,7 +9642,7 @@ snapshots:
 
   node-releases@2.0.70: {}
 
-  nodemailer@10.6.10: {}
+  nodemailer@11.1.0: {}
 
   normalize-path@3.0.0:
     optional: true

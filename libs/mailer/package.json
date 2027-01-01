@@ -27,7 +27,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "nodemailer": "^10.6.10"
+    "nodemailer": "^11.1.0"
   },
   "devDependencies": {
     "@eventuras/vite-config": "^0.5.1",
