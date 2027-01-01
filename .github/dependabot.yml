@@ -102,9 +102,6 @@ updates:
       radix:
         patterns:
           - "@radix-ui/*"
-      hey-api:
-        patterns:
-          - "@hey-api/*"
       # Everything else: bundle all remaining minor + patch bumps into one PR.
       # Ungrouped major bumps still open as individual PRs.
       npm-minor-patch:

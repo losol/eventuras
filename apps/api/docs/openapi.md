@@ -43,7 +43,7 @@ one is not set.
 
 ## Consumers
 
-- **`libs/event-sdk`** — the TypeScript SDK, generated with `@hey-api/openapi-ts`. It
+- **`libs/event-sdk`** — the TypeScript SDK, generated with its own `scripts/generate.mjs`. It
   resolves this file through the `@eventuras/api/openapi` package export rather than a
   relative path, so `turbo prune --docker` keeps it in the dependency graph.
 - **Scalar API reference** — served at `/docs` on a running API, in development or when
