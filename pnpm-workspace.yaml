@@ -67,8 +67,6 @@ minimumReleaseAgeExclude:
   - '@eventuras/*'
   # Security update: turbo@2.9.14
   - turbo@2.9.14
-  # Security update: nodemailer@9.0.1
-  - nodemailer@9.0.1
   - lectio-docs@0.2.2
   # Kept in step with the Playwright Docker image in tests/e2e
   - '@playwright/test@1.66.1'
