@@ -37,9 +37,6 @@ updates:
         - "@eventuras/*"
         - "@losol/*"
     ignore:
-      # Lexical must match Payload CMS richtext-lexical — bump manually.
-      - dependency-name: "lexical"
-      - dependency-name: "@lexical/*"
       # @types/node pinned to match engine requirements.
       - dependency-name: "@types/node"
       # Must match the image in tests/e2e/Dockerfile — bump both by hand.
@@ -62,14 +59,6 @@ updates:
           - "@next/*"
           - "next-intl"
           - "next-sitemap"
-      payload:
-        patterns:
-          - "payload"
-          - "@payloadcms/*"
-      storybook:
-        patterns:
-          - "storybook"
-          - "@storybook/*"
       vite:
         patterns:
           - "vite"

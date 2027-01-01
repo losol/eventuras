@@ -17,6 +17,3 @@ node_modules/
 
 # OS
 .DS_Store
-
-# Legacy OpenAPI file (the spec lives in apps/api/docs/eventuras_v3.json)
-swagger.json
