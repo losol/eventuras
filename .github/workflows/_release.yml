@@ -79,18 +79,6 @@ jobs:
                 echo "Triggering Docker retag for Web: ${TAG}"
                 gh workflow run web-docker.yml -f "tag=${TAG}"
                 ;;
-              @eventuras/logger)
-                echo "Triggering npm publish for logger: ${TAG}"
-                gh workflow run logger-publish.yml -f "tag=${TAG}"
-                ;;
-              @eventuras/eslint-config)
-                echo "Triggering npm publish for eslint-config: ${TAG}"
-                gh workflow run eslint-config-publish.yml -f "tag=${TAG}"
-                ;;
-              @eventuras/typescript-config)
-                echo "Triggering npm publish for typescript-config: ${TAG}"
-                gh workflow run typescript-config-publish.yml -f "tag=${TAG}"
-                ;;
               *)
                 echo "No downstream workflow configured for package ${NAME} with tag ${TAG}"
                 ;;
