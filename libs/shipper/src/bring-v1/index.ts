@@ -1,5 +1,5 @@
-export * from './types.js';
 export * from './client.js';
+export * from './types.js';
 
 // Bring API URLs for convenience
 export const BRING_API_TEST = 'https://api.qa.bring.com';

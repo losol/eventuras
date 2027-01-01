@@ -13,6 +13,7 @@ import type { EventDto, ProductDto } from '@/lib/eventuras-sdk';
 import { fetchEventProducts } from './actions';
 import ProductModal from './ProductModal';
 import { ProductTable } from './ProductTable';
+
 interface EventProductsEditorProps {
   eventInfo: EventDto;
   products: ProductDto[];

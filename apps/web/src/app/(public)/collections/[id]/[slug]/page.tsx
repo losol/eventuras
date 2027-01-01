@@ -14,6 +14,7 @@ import ServiceBusy from '@/components/ServiceBusy';
 import { getPublicClient } from '@/lib/eventuras-public-client';
 import { getV3EventcollectionsById, getV3Events } from '@/lib/eventuras-public-sdk';
 import { isApiBusy, throwIfApiError } from '@/utils/api/apiErrors';
+
 type EventInfoProps = {
   params: Promise<{
     id: number;

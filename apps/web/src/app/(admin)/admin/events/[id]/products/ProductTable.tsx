@@ -9,6 +9,7 @@ import { Box } from '@eventuras/ratio-ui/layout/Box';
 import { Link } from '@eventuras/ratio-ui-next/Link';
 
 import type { ProductDto } from '@/lib/eventuras-sdk';
+
 const columnHelper = createColumnHelper<ProductDto>();
 interface ProductTableProps {
   eventId: number;

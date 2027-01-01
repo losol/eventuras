@@ -1,5 +1,6 @@
-import { Logger } from '@eventuras/logger';
 import { Page } from '@playwright/test';
+
+import { Logger } from '@eventuras/logger';
 
 import { getEventFromApi } from './event';
 import { generateTestEventData, TestEventData } from '../../shared/testEventData';
@@ -206,9 +207,7 @@ async function saveEventAndValidate(page: Page, eventId: string): Promise<void> 
     lastResponse = await getEventFromApi(eventId);
 
     const hasData =
-      lastResponse.description ||
-      lastResponse.city ||
-      (lastResponse.maxParticipants ?? 0) > 0;
+      lastResponse.description || lastResponse.city || (lastResponse.maxParticipants ?? 0) > 0;
 
     if (hasData) {
       logger.debug(

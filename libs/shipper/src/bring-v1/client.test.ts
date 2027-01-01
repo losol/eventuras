@@ -9,18 +9,19 @@
  * 2. The tests create real shipments in Bring's test environment
  */
 
-import { describe, it, expect, beforeAll } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
+
 import { BringClient } from './client';
-import type { BringConsignment } from './types';
 import {
-  hasTestConfig,
-  getTestConfig,
   generateTestCorrelationId,
-  getTestSenderAddress,
-  getTestRecipientAddress,
+  getTestConfig,
   getTestPackage,
+  getTestRecipientAddress,
+  getTestSenderAddress,
   getTomorrowISODate,
+  hasTestConfig,
 } from './test-utils';
+import type { BringConsignment } from './types';
 
 // Skip all tests if configuration is missing
 const runTests = hasTestConfig();
@@ -116,7 +117,9 @@ describeIf('BringClient Integration Tests', () => {
 
         console.log(`✓ Tracking number: ${pkg.trackingNumber}`);
       } else {
-        console.log(`✓ Shipment created (consignment number: ${shipment.confirmation.consignmentNumber})`);
+        console.log(
+          `✓ Shipment created (consignment number: ${shipment.confirmation.consignmentNumber})`
+        );
       }
     });
 
@@ -149,7 +152,9 @@ describeIf('BringClient Integration Tests', () => {
           console.log(`✓ Package ${idx + 1} tracking number: ${pkg.trackingNumber}`);
         });
       } else {
-        console.log(`✓ Multi-package shipment created (consignment number: ${shipment.confirmation.consignmentNumber})`);
+        console.log(
+          `✓ Multi-package shipment created (consignment number: ${shipment.confirmation.consignmentNumber})`
+        );
       }
     });
   });
@@ -185,9 +190,7 @@ describeIf('BringClient Integration Tests', () => {
     it('should fail with invalid label URL', async () => {
       const invalidUrl = 'https://api.qa.bring.com/booking/api/booking/labels/invalid-123';
 
-      await expect(
-        client.fetchLabel(invalidUrl)
-      ).rejects.toThrow(/Failed to fetch/i);
+      await expect(client.fetchLabel(invalidUrl)).rejects.toThrow(/Failed to fetch/i);
     });
   });
 });

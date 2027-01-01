@@ -1,7 +1,8 @@
-import { describe, it, expect } from 'vitest';
-import { unified } from 'unified';
+import type { List, Root } from 'mdast';
 import remarkParse from 'remark-parse';
-import type { Root, List } from 'mdast';
+import { unified } from 'unified';
+import { describe, expect, it } from 'vitest';
+
 import { remarkSchedule } from './remarkSchedule';
 
 /** Helper: parse markdown and run remarkSchedule, returning the AST. */
@@ -36,9 +37,7 @@ describe('remarkSchedule', () => {
     const tree = process(md);
     const list = findList(tree)!;
 
-    expect(list.data).toEqual(
-      expect.objectContaining({ hName: 'schedule-list' })
-    );
+    expect(list.data).toEqual(expect.objectContaining({ hName: 'schedule-list' }));
 
     expect(list.children).toHaveLength(3);
 
@@ -84,9 +83,7 @@ describe('remarkSchedule', () => {
     const tree = process(md);
     const list = findList(tree)!;
 
-    expect(list.data).toEqual(
-      expect.objectContaining({ hName: 'schedule-list' })
-    );
+    expect(list.data).toEqual(expect.objectContaining({ hName: 'schedule-list' }));
     expect(list.children[0].data).toEqual(
       expect.objectContaining({
         hProperties: expect.objectContaining({
@@ -112,11 +109,7 @@ describe('remarkSchedule', () => {
   });
 
   it('leaves regular lists unchanged', () => {
-    const md = [
-      '- Item one',
-      '- Item two',
-      '- Item three',
-    ].join('\n');
+    const md = ['- Item one', '- Item two', '- Item three'].join('\n');
 
     const tree = process(md);
     const list = findList(tree)!;
@@ -126,10 +119,7 @@ describe('remarkSchedule', () => {
   });
 
   it('leaves list unchanged if ANY item does not match', () => {
-    const md = [
-      '- **09:00–09:30** Registration',
-      '- Just a regular item',
-    ].join('\n');
+    const md = ['- **09:00–09:30** Registration', '- Just a regular item'].join('\n');
 
     const tree = process(md);
     const list = findList(tree)!;
@@ -138,10 +128,7 @@ describe('remarkSchedule', () => {
   });
 
   it('leaves ordered lists unchanged even if items match', () => {
-    const md = [
-      '1. **09:00–09:30** Registration',
-      '2. **09:30–10:00** Welcome',
-    ].join('\n');
+    const md = ['1. **09:00–09:30** Registration', '2. **09:30–10:00** Welcome'].join('\n');
 
     const tree = process(md);
     const list = findList(tree)!;

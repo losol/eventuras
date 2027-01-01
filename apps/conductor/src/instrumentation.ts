@@ -1,12 +1,10 @@
 import { Logger } from '@eventuras/logger';
-import {
-  initializeConfigFiles,
-  logInitializationResults,
-} from './config/initializer.js';
+
+import { initializeConfigFiles, logInitializationResults } from './config/initializer.js';
 import {
   loadAndValidateConfig,
-  validateEnvironmentVariables,
   logStartupConfig,
+  validateEnvironmentVariables,
 } from './config/validator.js';
 import { PluginRegistry } from './plugins/registry.js';
 

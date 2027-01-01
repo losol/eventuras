@@ -7,6 +7,7 @@ import { DescriptionList } from '@eventuras/ratio-ui/core/DescriptionList';
 import { Heading } from '@eventuras/ratio-ui/core/Heading';
 
 import { CertificateDto } from '@/lib/eventuras-sdk';
+
 type CertificateProps = {
   certificate: CertificateDto;
 };

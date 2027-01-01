@@ -7,11 +7,6 @@
 export const scheduleSanitizeSchema = {
   tagNames: ['schedule-list', 'schedule-item'],
   attributes: {
-    'schedule-item': [
-      'data-time',
-      'data-title',
-      'data-speaker',
-      'data-description',
-    ],
+    'schedule-item': ['data-time', 'data-title', 'data-speaker', 'data-description'],
   },
 };

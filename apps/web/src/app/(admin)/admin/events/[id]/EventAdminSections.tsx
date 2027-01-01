@@ -45,8 +45,8 @@ import {
 } from './EventEditorSections';
 import ParticipantsSection from './ParticipantsSection';
 import EventProductsEditor from './products/EventProductsEditor';
-import { updateEvent } from '../actions';
 import { AdminCertificatesActionsMenu } from '../AdminCertificatesActionsMenu';
+import { updateEvent } from '../actions';
 
 // Isolates a section's content so a crash there doesn't propagate to the page boundary.
 const SectionErrorBoundary = ({ tabId, children }: { tabId: string; children: ReactNode }) => (

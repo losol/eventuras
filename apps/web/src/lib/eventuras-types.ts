@@ -23,7 +23,6 @@ export type {
   SmsNotificationDto,
   UserDto,
 } from '@eventuras/event-sdk';
-
 // Re-export enums (these have runtime values)
 export {
   PurposeKind,

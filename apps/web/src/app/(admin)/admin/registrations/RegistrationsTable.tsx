@@ -15,6 +15,7 @@ import { registrationBadgeStatus } from '@/utils/registration-helpers';
 
 import { formatRegistrationTime } from './Registration';
 import RegistrationDrawer from './RegistrationDrawer';
+
 const columnHelper = createColumnHelper<RegistrationDto>();
 // Module-level, so the table doesn't remount the cell on every render.
 const UserCell = ({ row }: { row: { original: RegistrationDto } }) => (

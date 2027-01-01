@@ -13,9 +13,9 @@ import { Container } from '@eventuras/ratio-ui/layout/Container';
 import { Section } from '@eventuras/ratio-ui/layout/Section';
 
 import EventDetails from '@/app/(public)/events/EventDetails';
-import { getEventFacts } from '@/app/(public)/events/eventFacts';
 import EventRegistrationButton from '@/app/(public)/events/EventRegistrationButton';
 import EventRegistrationCard from '@/app/(public)/events/EventRegistrationCard';
+import { getEventFacts } from '@/app/(public)/events/eventFacts';
 import ServiceBusy from '@/components/ServiceBusy';
 import { getPublicClient } from '@/lib/eventuras-public-client';
 import { EventInfoStatus, getV3EventsById } from '@/lib/eventuras-public-sdk';

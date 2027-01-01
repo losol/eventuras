@@ -13,6 +13,7 @@ import FatalError from '@/components/FatalError';
 import { OrderDto } from '@/lib/eventuras-sdk';
 
 import { getOrders } from './actions';
+
 const columnHelper = createColumnHelper<OrderDto>();
 // Module-level, so the table doesn't remount the cell on every render.
 const UserCell = ({ row }: { row: { original: OrderDto } }) => (

@@ -1,9 +1,10 @@
 'use client';
 
 import { type ReactNode, useEffect } from 'react';
-import { FormProvider, useForm, type UseFormProps, type UseFormReturn } from 'react-hook-form';
+import { FormProvider, type UseFormProps, type UseFormReturn, useForm } from 'react-hook-form';
 
-interface FormProps<T extends Record<string, unknown> = Record<string, unknown>> extends UseFormProps<T> {
+interface FormProps<T extends Record<string, unknown> = Record<string, unknown>>
+  extends UseFormProps<T> {
   children: ReactNode;
   onSubmit: (data: T) => void;
   className?: string;

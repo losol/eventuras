@@ -1,9 +1,10 @@
 import { Client, GatewayIntentBits, TextChannel } from 'discord.js';
+
 import type {
-  ConductorPlugin,
-  PluginContext,
   ChannelMessage,
   ChannelResponse,
+  ConductorPlugin,
+  PluginContext,
   PluginFactory,
 } from '../types.js';
 
@@ -26,7 +27,7 @@ class DiscordPlugin implements ConductorPlugin {
     context: PluginContext & {
       providerSecretEnvVar?: string;
       providerIdEnvVar?: string;
-    },
+    }
   ): Promise<void> {
     this.context = context;
 
@@ -47,10 +48,7 @@ class DiscordPlugin implements ConductorPlugin {
     // Initialize the bot connection
     await this.connect();
 
-    this.context.logger.info(
-      { tenantId: context.tenantId },
-      'Discord bot plugin initialized',
-    );
+    this.context.logger.info({ tenantId: context.tenantId }, 'Discord bot plugin initialized');
   }
 
   private async connect(): Promise<void> {
@@ -76,19 +74,19 @@ class DiscordPlugin implements ConductorPlugin {
         return reject(new Error('Client not initialized'));
       }
 
-      this.client.once('ready', (client) => {
+      this.client.once('ready', client => {
         this.context.logger.info(
           {
             botTag: client.user.tag,
             guildCount: client.guilds.cache.size,
           },
-          'Discord bot logged in',
+          'Discord bot logged in'
         );
         this.isReady = true;
         resolve();
       });
 
-      this.client.on('error', (error) => {
+      this.client.on('error', error => {
         this.context.logger.error({ error }, 'Discord bot error');
       });
 
@@ -102,8 +100,7 @@ class DiscordPlugin implements ConductorPlugin {
     if (!targetChannelId) {
       return {
         success: false,
-        error:
-          'Target channel ID must be provided either in message or configured as default',
+        error: 'Target channel ID must be provided either in message or configured as default',
       };
     }
 
@@ -145,9 +142,7 @@ class DiscordPlugin implements ConductorPlugin {
 
       // Format message with priority indicator
       const content =
-        message.priority === 'high'
-          ? `⚠️ **HIGH PRIORITY**\n${message.message}`
-          : message.message;
+        message.priority === 'high' ? `⚠️ **HIGH PRIORITY**\n${message.message}` : message.message;
 
       // Send message
       await channel.send(content);
@@ -158,15 +153,12 @@ class DiscordPlugin implements ConductorPlugin {
           notificationId: message.notificationId,
           priority: message.priority,
         },
-        'Message sent to Discord',
+        'Message sent to Discord'
       );
 
       return { success: true };
     } catch (error) {
-      this.context.logger.error(
-        { error, targetChannelId },
-        'Error sending message to Discord',
-      );
+      this.context.logger.error({ error, targetChannelId }, 'Error sending message to Discord');
       return {
         success: false,
         error: error instanceof Error ? error.message : 'Unknown error',

@@ -13,6 +13,7 @@ import { UserDto, UserFormDto } from '@/lib/eventuras-sdk';
 
 import { createUser, updateUser, updateUserProfile } from './actions';
 import { UserMetadata } from './UserMetadata';
+
 const logger = Logger.create({
   namespace: 'web:admin:users',
   context: { component: 'UserEditor' },

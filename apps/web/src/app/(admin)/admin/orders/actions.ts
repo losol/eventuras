@@ -10,9 +10,9 @@ import { client } from '@/lib/eventuras-client';
 import {
   CustomerField,
   deleteV3OrdersById,
+  type GetV3OrdersData,
   getV3Orders,
   getV3OrdersById,
-  type GetV3OrdersData,
   InvoiceFeedbackDto,
   InvoicePaymentStatusDto,
   InvoiceRequestDto,

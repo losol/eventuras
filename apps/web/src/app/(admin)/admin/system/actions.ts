@@ -11,10 +11,10 @@ import { Logger } from '@eventuras/logger';
 import { appConfig } from '@/config.server';
 import { readCorrelationIdFromResponse } from '@/lib/correlation-id';
 import {
-  postV3ProcessingPurposes,
   type ProcessingPurposeDto,
   PurposeKind,
   PurposeScope,
+  postV3ProcessingPurposes,
 } from '@/lib/eventuras-sdk';
 import { isCurrentUserSystemAdmin } from '@/utils/auth/checkAuthorization';
 import { getSentryUserId } from '@/utils/auth/getSentryUserId';

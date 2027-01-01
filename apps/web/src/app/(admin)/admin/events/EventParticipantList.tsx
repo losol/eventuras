@@ -21,8 +21,8 @@ import { participationMap } from '@/utils/api/mappers';
 import ExcelExportDialog from './[id]/ExcelExportDialog';
 import AddUserToEvent from './AddUserToEvent';
 import EventStatistics from './EventStatistics';
-import { getEventRegistrations, getRegistrationDetails } from './participantActions';
 import { createParticipantColumns, renderExpandedRow } from './ParticipantTableColumns';
+import { getEventRegistrations, getRegistrationDetails } from './participantActions';
 import RegistrationDrawer from '../registrations/RegistrationDrawer';
 
 const logger = Logger.create({

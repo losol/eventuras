@@ -5,9 +5,9 @@ import type { EventInvoicePaymentStatusDto } from '@/lib/eventuras-sdk';
 import {
   changedInvoices,
   failedInvoices,
+  type SyncTranslate,
   syncCounts,
   syncSummary,
-  type SyncTranslate,
 } from './event-invoice-sync';
 
 const t: SyncTranslate = (key, { count }) =>

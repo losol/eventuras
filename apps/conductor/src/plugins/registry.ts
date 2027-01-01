@@ -1,12 +1,13 @@
 import { Logger } from '@eventuras/logger';
-import type { ValidatedConfig } from '../config/validator.js';
+
 import type {
-  ConductorPlugin,
-  PluginFactory,
-  PluginContext,
   ChannelMessage,
   ChannelResponse,
+  ConductorPlugin,
+  PluginContext,
+  PluginFactory,
 } from './types.js';
+import type { ValidatedConfig } from '../config/validator.js';
 
 const logger = Logger.create({ namespace: 'conductor:core:registry' });
 
@@ -43,7 +44,7 @@ export class PluginRegistry {
     logger.info('Initializing plugin registry');
 
     // Get enabled plugins
-    const enabledPlugins = config.plugins.filter((p) => p.enabled);
+    const enabledPlugins = config.plugins.filter(p => p.enabled);
 
     if (enabledPlugins.length === 0) {
       logger.warn('No plugins enabled in configuration');
@@ -69,10 +70,7 @@ export class PluginRegistry {
 
       // Check if plugin factory exists
       if (!PLUGIN_FACTORIES[name]) {
-        logger.warn(
-          { pluginName: name },
-          `Plugin "${name}" not found in registry, skipping`,
-        );
+        logger.warn({ pluginName: name }, `Plugin "${name}" not found in registry, skipping`);
         continue;
       }
 
@@ -101,10 +99,10 @@ export class PluginRegistry {
 
               // Find channel config for this tenant and channel
               const channelConfig = config.channels.find(
-                (c) =>
+                c =>
                   c.tenantId === tenantId &&
                   c.channelId === channelId &&
-                  c.channelType === channelType,
+                  c.channelType === channelType
               );
 
               const context: PluginContext & {
@@ -119,7 +117,7 @@ export class PluginRegistry {
                   const value = process.env[varName];
                   if (!value) {
                     throw new Error(
-                      `Required environment variable "${varName}" not set for plugin "${name}" (tenant: ${tenantId})`,
+                      `Required environment variable "${varName}" not set for plugin "${name}" (tenant: ${tenantId})`
                     );
                   }
                   return value;
@@ -145,24 +143,18 @@ export class PluginRegistry {
 
               logger.info(
                 { pluginName: name, tenantId, channelId },
-                `Plugin initialized for channel`,
+                `Plugin initialized for channel`
               );
             }
           }
         }
       } catch (error) {
-        logger.error(
-          { error, pluginName: name },
-          `Failed to initialize plugin "${name}"`,
-        );
+        logger.error({ error, pluginName: name }, `Failed to initialize plugin "${name}"`);
         throw error;
       }
     }
 
-    logger.info(
-      { pluginCount: this.plugins.size },
-      'Plugin registry initialized',
-    );
+    logger.info({ pluginCount: this.plugins.size }, 'Plugin registry initialized');
   }
 
   /**
@@ -171,7 +163,7 @@ export class PluginRegistry {
   async send(
     tenantId: string,
     channelType: string,
-    message: ChannelMessage,
+    message: ChannelMessage
   ): Promise<ChannelResponse> {
     // If channelId is provided in message, use it for exact routing
     if (message.channelId) {
@@ -208,12 +200,11 @@ export class PluginRegistry {
       } catch (error) {
         logger.error(
           { error, pluginName, tenantId, channelId: message.channelId, channelType },
-          'Error sending message through plugin',
+          'Error sending message through plugin'
         );
         return {
           success: false,
-          error:
-            error instanceof Error ? error.message : 'Unknown error occurred',
+          error: error instanceof Error ? error.message : 'Unknown error occurred',
         };
       }
     }
@@ -235,14 +226,11 @@ export class PluginRegistry {
           } catch (error) {
             logger.error(
               { error, pluginName, tenantId, channelType },
-              'Error sending message through plugin',
+              'Error sending message through plugin'
             );
             return {
               success: false,
-              error:
-                error instanceof Error
-                  ? error.message
-                  : 'Unknown error occurred',
+              error: error instanceof Error ? error.message : 'Unknown error occurred',
             };
           }
         }
@@ -298,10 +286,7 @@ export class PluginRegistry {
           await instance.plugin.shutdown();
           logger.info({ instanceKey: key }, 'Plugin shut down');
         } catch (error) {
-          logger.error(
-            { error, instanceKey: key },
-            'Error shutting down plugin',
-          );
+          logger.error({ error, instanceKey: key }, 'Error shutting down plugin');
         }
       }
     }

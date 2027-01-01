@@ -3,10 +3,12 @@ import { Logger } from '@eventuras/logger';
 import { Button } from '@eventuras/ratio-ui/core/Button';
 
 import { ProductDto, RegistrationDto } from '@/lib/eventuras-sdk';
+
 const logger = Logger.create({
   namespace: 'web:components:eventuras',
   context: { component: 'EditRegistrationProductsDialog' },
 });
+
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 

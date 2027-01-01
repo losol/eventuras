@@ -1,6 +1,7 @@
-import { createFidesAuth, type CookieStore } from '@eventuras/fides-auth/server';
-import { Logger } from '@eventuras/logger';
 import * as fs from 'node:fs';
+
+import { type CookieStore, createFidesAuth } from '@eventuras/fides-auth/server';
+import { Logger } from '@eventuras/logger';
 
 const logger = Logger.create({ namespace: 'e2e:api' });
 

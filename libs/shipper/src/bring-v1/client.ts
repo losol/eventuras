@@ -1,10 +1,7 @@
 import { Logger } from '@eventuras/logger';
-import { ShippingError, ShippingAuthError } from '../core/types';
-import type {
-  BringConfig,
-  BringConsignment,
-  BringShipmentResponse,
-} from './types.js';
+
+import type { BringConfig, BringConsignment, BringShipmentResponse } from './types.js';
+import { ShippingAuthError, ShippingError } from '../core/types';
 
 const logger = Logger.create({
   namespace: 'eventuras:shipper',
@@ -46,9 +43,7 @@ export class BringClient {
    * @throws {ShippingAuthError} If authentication fails (401)
    * @throws {ShippingError} If shipment creation fails
    */
-  async createShipment(
-    consignment: BringConsignment
-  ): Promise<BringShipmentResponse> {
+  async createShipment(consignment: BringConsignment): Promise<BringShipmentResponse> {
     const url = `${this.getApiUrl()}/booking/api/booking`;
     const startTime = Date.now();
 
@@ -67,11 +62,13 @@ export class BringClient {
       packages: consignment.packages.map(pkg => ({
         correlationId: pkg.correlationId,
         weightInKg: pkg.weightInGrams / 1000, // Convert grams to kg
-        dimensions: pkg.dimensions ? {
-          heightInCm: pkg.dimensions.heightInCm,
-          widthInCm: pkg.dimensions.widthInCm,
-          lengthInCm: pkg.dimensions.lengthInCm,
-        } : undefined,
+        dimensions: pkg.dimensions
+          ? {
+              heightInCm: pkg.dimensions.heightInCm,
+              widthInCm: pkg.dimensions.widthInCm,
+              lengthInCm: pkg.dimensions.lengthInCm,
+            }
+          : undefined,
       })),
     };
 
@@ -87,7 +84,7 @@ export class BringClient {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Accept': 'application/json',
+          Accept: 'application/json',
           'X-MyBring-API-Uid': this.config.apiUid,
           'X-MyBring-API-Key': this.config.apiKey,
           'X-Bring-Client-URL': this.config.clientUrl,
@@ -134,7 +131,7 @@ export class BringClient {
         );
       }
 
-      const data = await response.json() as BringShipmentResponse;
+      const data = (await response.json()) as BringShipmentResponse;
 
       // Log the actual response for debugging
       logger.debug({ response: JSON.stringify(data, null, 2) }, 'API response');
@@ -154,11 +151,9 @@ export class BringClient {
           .map(err => err.messages.map(m => m.message).join('; '))
           .join('; ');
 
-        throw new ShippingError(
-          `Bring API errors: ${errorMessages}`,
-          'API_ERROR',
-          { errors: data.errors }
-        );
+        throw new ShippingError(`Bring API errors: ${errorMessages}`, 'API_ERROR', {
+          errors: data.errors,
+        });
       }
 
       logger.info(
@@ -200,9 +195,7 @@ export class BringClient {
    * @throws {ShippingAuthError} If authentication fails (401)
    * @throws {ShippingError} If label fetch fails
    */
-  async fetchLabel(
-    labelUrl: string
-  ): Promise<ArrayBuffer> {
+  async fetchLabel(labelUrl: string): Promise<ArrayBuffer> {
     const startTime = Date.now();
 
     logger.info({ labelUrl }, 'Fetching Bring label');
@@ -213,7 +206,7 @@ export class BringClient {
         headers: {
           'X-MyBring-API-Uid': this.config.apiUid,
           'X-MyBring-API-Key': this.config.apiKey,
-          'Accept': 'application/pdf',
+          Accept: 'application/pdf',
         },
       });
 
@@ -267,10 +260,7 @@ export class BringClient {
         throw error;
       }
 
-      logger.error(
-        { error, labelUrl },
-        'Unexpected error fetching Bring label'
-      );
+      logger.error({ error, labelUrl }, 'Unexpected error fetching Bring label');
 
       throw new ShippingError(
         `Unexpected error fetching Bring label: ${error instanceof Error ? error.message : 'Unknown error'}`,

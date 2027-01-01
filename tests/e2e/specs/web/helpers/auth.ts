@@ -1,7 +1,9 @@
-import { Logger } from '@eventuras/logger';
-import { chromium, expect, test as setup, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
+
+import { chromium, expect, type Page, test as setup } from '@playwright/test';
+
+import { Logger } from '@eventuras/logger';
 
 import { cleanupOtpEmails, fetchLoginCode } from '../../../utils/otp';
 
