@@ -87,7 +87,7 @@ const buildUrl = ({ baseUrl = '', path = {}, query = {}, url }: ResolvedOptions)
       .filter(item => item !== undefined && item !== null)
       .map(item => `${name}=${encodeURIComponent(item instanceof Date ? item.toISOString() : String(item))}`)
   );
-  return baseUrl + pathname + (search.length ? `?${search.join('&')}` : '');
+  return baseUrl + (pathname.startsWith('/') ? '' : '/') + pathname + (search.length ? `?${search.join('&')}` : '');
 };
 
 const parseBody = async (response: Response) => {

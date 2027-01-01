@@ -24,6 +24,12 @@ describe('requests', () => {
     );
   });
 
+  it('keeps the host when the path has no leading slash', async () => {
+    const { client, sent } = setup();
+    await client.request({ method: 'GET', url: 'v3/users' });
+    expect(sent().url).toBe('http://api.test/v3/users');
+  });
+
   it('sends JSON, and no content type without a body', async () => {
     const withBody = setup();
     await request('PUT', '/x', { client: withBody.client, body: { name: 'å' } });
