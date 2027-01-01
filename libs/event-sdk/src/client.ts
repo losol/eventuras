@@ -23,14 +23,18 @@ export interface RequestOptions extends Config {
 
 type ResolvedOptions = RequestOptions & { headers: Headers; url: string };
 
+/** The operation's own headers keep their types; others are free. */
+type TypedHeaders<H> = Headers | (Record<string, HeaderValue> & H);
+
 /** Options for one operation: its typed parameters plus per-call fetch settings. */
 export type Options<TParams> = Omit<
   RequestOptions,
   'body' | 'headers' | 'method' | 'path' | 'query' | 'url'
 > &
-  Omit<TParams, 'headers'> & {
-    headers?: HeaderInput | (TParams extends { headers?: infer H } ? H : never);
-  };
+  Omit<TParams, 'headers'> &
+  (TParams extends { headers: infer H }
+    ? { headers: TypedHeaders<H> }
+    : { headers?: TParams extends { headers?: infer H } ? TypedHeaders<H> : HeaderInput });
 
 export type RequestResult<TData, TError> = Promise<
   ({ data: TData; error: undefined } | { data: undefined; error: TError }) & {
@@ -81,13 +85,13 @@ const buildUrl = ({ baseUrl = '', path = {}, query = {}, url }: ResolvedOptions)
   const search = Object.entries(query).flatMap(([name, value]) =>
     (Array.isArray(value) ? value : [value])
       .filter(item => item !== undefined && item !== null)
-      .map(item => `${name}=${encodeURIComponent(String(item))}`)
+      .map(item => `${name}=${encodeURIComponent(item instanceof Date ? item.toISOString() : String(item))}`)
   );
   return baseUrl + pathname + (search.length ? `?${search.join('&')}` : '');
 };
 
 const parseBody = async (response: Response) => {
-  const type = response.headers.get('Content-Type')?.split(';')[0]?.trim() ?? '';
+  const type = response.headers.get('Content-Type')?.split(';')[0]?.trim().toLowerCase() ?? '';
   const isJson = type === 'application/json' || type.endsWith('+json');
   if (type && !isJson) return type.startsWith('text/') ? response.text() : response.blob();
   if (!type) {
