@@ -1,0 +1,5 @@
+# Commits that only change formatting. GitHub skips them in blame.
+# Locally, run once: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style(repo): format with Biome (#2213)
+79651d9ab244303c577d4f35522bef9edf6c2324
