@@ -14,9 +14,6 @@
     "test": "vitest run",
     "vercel-build": "pnpm --filter=@eventuras/web^... build && next build"
   },
-  "lint-staged": {
-    "*.{ts,tsx,js,css,json}": "biome check --write --no-errors-on-unmatched"
-  },
   "browserslist": [
     "defaults, not dead"
   ],
