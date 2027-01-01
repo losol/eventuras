@@ -58,6 +58,12 @@ describe('responses', () => {
     expect(data).toBeInstanceOf(Blob);
   });
 
+  it('does not guess at a body without a content type', async () => {
+    const untyped = await send(() => new Response(new Uint8Array([104, 101, 105])));
+    expect(await (untyped.data as Blob).text()).toBe('hei');
+    expect((await send(() => new Response(new Uint8Array()))).data).toEqual({});
+  });
+
   it('returns errors instead of throwing', async () => {
     const problem = await send(() => new Response('{"title":"Bad"}', { status: 400 }));
     expect(problem).toMatchObject({ data: undefined, error: { title: 'Bad' }, response: { status: 400 } });

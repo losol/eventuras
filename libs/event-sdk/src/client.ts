@@ -90,7 +90,11 @@ const parseBody = async (response: Response) => {
   const type = response.headers.get('Content-Type')?.split(';')[0]?.trim() ?? '';
   const isJson = type === 'application/json' || type.endsWith('+json');
   if (type && !isJson) return type.startsWith('text/') ? response.text() : response.blob();
-  if (!type && !response.body) return null;
+  if (!type) {
+    if (!response.body) return null;
+    const blob = await response.blob();
+    return blob.size ? blob : {};
+  }
   const text = await response.text();
   return text ? JSON.parse(text) : {};
 };
