@@ -83,6 +83,12 @@ describe('generate', () => {
     ['placeholder name', () => generate(spec({ parameters: [{ ...id, name: 'a-b' }] }, {}, '/x/{a-b}')), /Path parameters/],
     ['schema combination', () => schema({ properties: {} }), /combination "properties" in Thing/],
     ['enum value', () => schema({ enum: [1, 2] }), /enum value in Thing/],
+    ['JSON body type', () => generate(spec({ requestBody: { content: { 'application/merge-patch+json': {} } } })), /merge-patch/],
+    [
+      'mix of response schemas',
+      () => generate(spec({ responses: { 200: { content: { 'application/json': {}, 'a/b+json': { schema: { type: 'string' } } } } } })),
+      /Different schemas/,
+    ],
     ['document field', () => generate({ paths: {}, servers: [] }), /document field "servers"/],
     ['parameter location', () => generate(spec({ parameters: [{ in: 'cookie', name: 'x' }] })), /"cookie"/],
   ])('stops on an unknown %s', (_, run, message) => {

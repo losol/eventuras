@@ -67,7 +67,7 @@ describe('configuration', () => {
     const { client, fetch } = setup();
     client.setConfig({ cache: 'force-cache' });
     const { signal } = new AbortController();
-    const options = { client, signal, cache: 'no-store' as const, next: { revalidate: 5 } };
+    const options = { client, signal, cache: 'no-store' as const, next: { revalidate: 5 }, fetch: undefined };
     await request('GET', '/x', options);
     expect(fetch.mock.calls[0]![1]).toMatchObject({ signal, cache: 'no-store', next: { revalidate: 5 } });
   });

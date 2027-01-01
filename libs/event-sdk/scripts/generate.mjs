@@ -92,9 +92,14 @@ const content = (kind, part, where) => {
   checkFields(kind, part, where);
   const types = Object.keys(part.content ?? {});
   if (!types.length) return 'unknown';
-  const json = types.find(type => type === 'application/json') ?? types.find(type => type.endsWith('+json'));
-  if (!json) throw new Error(`Unsupported content type "${types.join(', ')}" in ${where}`);
-  return toType(part.content[json].schema ?? {}, where);
+  // The client sends application/json, and reads any JSON type.
+  const json = types.filter(type => type === 'application/json' || type.endsWith('+json'));
+  if (!json.length || (kind === 'body' && !json.includes('application/json'))) {
+    throw new Error(`Unsupported content type "${types.join(', ')}" in ${where}`);
+  }
+  const [type, ...others] = new Set(json.map(name => toType(part.content[name].schema ?? {}, where)));
+  if (others.length) throw new Error(`Different schemas per content type in ${where}`);
+  return type;
 };
 
 /** `PUT /v3/events/{id}` → `putV3EventsById`. */

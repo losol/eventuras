@@ -130,6 +130,7 @@ export const createClient = (initial: Config = {}) => {
       const resolved: ResolvedOptions = {
         ...config,
         ...options,
+        fetch: options.fetch ?? config.fetch,
         headers: mergeHeaders(config.headers, options.headers),
       };
       const hasBody = options.body !== undefined;
