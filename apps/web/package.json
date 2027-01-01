@@ -31,7 +31,7 @@
     "@eventuras/markdown-plugin-happening": "workspace:*",
     "@eventuras/ratio-ui": "^2.46.0",
     "@eventuras/ratio-ui-next": "^1.0.3",
-    "@eventuras/scribo": "workspace:*",
+    "@eventuras/scribo-markdown": "^0.11.2",
     "@eventuras/smartform": "workspace:*",
     "@sentry/nextjs": "^11.29.0",
     "@xstate/react": "^6.1.0",

@@ -8,7 +8,7 @@ import { Loading } from '@eventuras/ratio-ui/core/Loading';
 import { Trash2 } from '@eventuras/ratio-ui/icons';
 import { Section } from '@eventuras/ratio-ui/layout/Section';
 import { useToast } from '@eventuras/ratio-ui/toast';
-import { MarkdownInput } from '@eventuras/scribo';
+import { MarkdownInput } from '@eventuras/scribo-markdown';
 import { CheckboxInput, CheckboxLabel, Controller, Form, TextField } from '@eventuras/smartform';
 
 import EventLookup from '@/components/event/EventLookup';
@@ -21,7 +21,7 @@ import {
   updateCollection,
 } from './actions';
 
-import '@eventuras/scribo/style.css';
+import '@eventuras/scribo-markdown/style.css';
 export type CollectionEditorProps = {
   eventCollection: EventCollectionDto;
 };

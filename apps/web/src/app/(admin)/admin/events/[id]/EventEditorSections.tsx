@@ -1,9 +1,9 @@
 'use client';
 
 import { Fieldset } from '@eventuras/ratio-ui/forms';
-import { MarkdownInput } from '@eventuras/scribo';
-import { calloutPlugin } from '@eventuras/scribo/plugins/callout';
-import { schedulePlugin } from '@eventuras/scribo/plugins/schedule';
+import { MarkdownInput } from '@eventuras/scribo-markdown';
+import { calloutPlugin } from '@eventuras/scribo-markdown/plugins/callout';
+import { schedulePlugin } from '@eventuras/scribo-markdown/plugins/schedule';
 import {
   CheckboxInput,
   CheckboxLabel,
@@ -15,7 +15,7 @@ import {
   useFormContext,
 } from '@eventuras/smartform';
 
-import '@eventuras/scribo/style.css';
+import '@eventuras/scribo-markdown/style.css';
 
 export const OverviewSection = ({
   loading = false,

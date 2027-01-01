@@ -33,9 +33,6 @@
     "mailer": {
       "package": "@eventuras/mailer"
     },
-    "scribo": {
-      "package": "@eventuras/scribo"
-    },
     "shipper": {
       "package": "@eventuras/shipper"
     },
