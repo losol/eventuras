@@ -6,7 +6,12 @@ on:
     paths: ['apps/web/**', '.github/workflows/web*.yml', 'pnpm-lock.yaml']
   pull_request:
     branches: [main]
-    paths: ['apps/web/**', '.github/workflows/web*.yml', 'pnpm-lock.yaml']
+    paths:
+      - 'apps/web/**'
+      - 'libs/event-sdk/**'
+      - 'apps/api/docs/eventuras_v3.json'
+      - '.github/workflows/web*.yml'
+      - 'pnpm-lock.yaml'
 
 concurrency:
   group: web-${{ github.ref }}
