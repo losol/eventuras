@@ -31,9 +31,9 @@ A powerful collection of shared libraries powering the Eventuras ecosystem:
 
 - **`@eventuras/event-sdk`** — TypeScript SDK for API integration
 - **`@eventuras/smartform`** — Intelligent form system with validation
+- **`@eventuras/scribo-markdown`** — Markdown editor
 - **`@eventuras/ratio-ui`** — UI components and design system
 - **`@eventuras/fides-auth`** — Authentication and authorization
-- **`@eventuras/scribo`** — Markdown editor
 - **`@eventuras/markdown`** — Markdown processing and rendering
 - And more…
 

@@ -8,12 +8,12 @@ import { Logger } from '@eventuras/logger';
 import { Button, ButtonGroup } from '@eventuras/ratio-ui/core/Button';
 import { Heading } from '@eventuras/ratio-ui/core/Heading';
 import { Text } from '@eventuras/ratio-ui/core/Text';
-import { Checkbox, CheckBoxLabel, Form, TextField } from '@eventuras/ratio-ui/forms';
+import { CheckBoxLabel, Checkbox, Form, TextField } from '@eventuras/ratio-ui/forms';
 import { Dialog } from '@eventuras/ratio-ui/layout/Dialog';
 import { useToast } from '@eventuras/ratio-ui/toast';
-import { MarkdownInput } from '@eventuras/scribo';
+import { MarkdownInput } from '@eventuras/scribo-markdown';
 
-import '@eventuras/scribo/style.css';
+import '@eventuras/scribo-markdown/style.css';
 
 const logger = Logger.create({ namespace: 'web:components:notificator' });
 

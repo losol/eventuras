@@ -7,6 +7,8 @@ import createNextIntlPlugin from 'next-intl/plugin';
 
 const pkg = JSON.parse(readFileSync(path.resolve(__dirname, 'package.json'), 'utf-8'));
 
+const scriboDist = './node_modules/@eventuras/scribo-markdown/dist';
+
 const nextConfig: NextConfig = {
   output: 'standalone',
 
@@ -29,10 +31,15 @@ const nextConfig: NextConfig = {
     // from a parent directory (e.g. ~/package-lock.json) which breaks workspace
     // package resolution.
     root: path.resolve(__dirname, '../..'),
+    // 0.11.2 exports TypeScript sources that Next can't resolve; remove when it exports dist.
+    resolveAlias: {
+      '@eventuras/scribo-markdown': `${scriboDist}/main.js`,
+      '@eventuras/scribo-markdown/plugins/callout': `${scriboDist}/callout.js`,
+      '@eventuras/scribo-markdown/plugins/schedule': `${scriboDist}/schedule.js`,
+    },
   },
 
   transpilePackages: [
-    '@eventuras/scribo',
     '@eventuras/smartform',
     '@eventuras/fides-auth-next',
     '@eventuras/markdown',

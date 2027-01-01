@@ -12,13 +12,13 @@ Claude Code loads this file through `CLAUDE.md`; Copilot and other agents read i
 | `apps/api` | Backend API | C# .NET 11, ASP.NET Core, EF Core, PostgreSQL 18, .NET Aspire |
 | `apps/web` | Frontend for participants and organizers | TypeScript, React 19, Next.js 16 (App Router), Tailwind via ratio-ui |
 | `apps/conductor` | Messaging gateway (Discord, Matrix, WhatsApp) | TypeScript, Node |
-| `libs/*` | Workspace libraries: `event-sdk` (generated API client), `smartform`, `scribo`, `mailer`, `shipper`, `google-api`, `markdown-plugin-happening` | TypeScript |
+| `libs/*` | Workspace libraries: `event-sdk` (generated API client), `smartform`, `mailer`, `shipper`, `google-api`, `markdown-plugin-happening` | TypeScript |
 | `tests/e2e` | Playwright E2E and API tests (`@eventuras/e2e`) | Playwright |
 | `docs` | Product and developer docs | MDX |
 
 Several packages used to live here and are now consumed from npm and developed in their own repos:
 `@eventuras/ratio-ui`, `@eventuras/ratio-ui-next`, `@eventuras/core`, `@eventuras/core-nextjs`, `@eventuras/logger`,
-`@eventuras/fides-auth-next`. Don't look for them under `libs/`. Changes to them go to their own repositories.
+`@eventuras/fides-auth-next`, `@eventuras/scribo-markdown`. Don't look for them under `libs/`. Changes to them go to their own repositories.
 
 ## Commands
 
