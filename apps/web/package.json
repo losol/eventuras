@@ -51,9 +51,6 @@
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },
-  "optionalDependencies": {
-    "@rollup/rollup-linux-x64-gnu": "4.71.1"
-  },
   "engines": {
     "node": ">=22.0.0 <25.0.0",
     "pnpm": ">=9.0.0"
