@@ -30,9 +30,6 @@
       "package": "@eventuras/google-api",
       "aliases": ["google"]
     },
-    "mailer": {
-      "package": "@eventuras/mailer"
-    },
     "shipper": {
       "package": "@eventuras/shipper"
     },
