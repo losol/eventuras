@@ -1,5 +1,13 @@
 # web-e2e
 
+## 0.2.42
+
+### Patch Changes
+
+- Updated dependencies [840f74d]
+- Updated dependencies [9e6ef27]
+  - @eventuras/event-sdk@4.0.0
+
 ## 0.2.41
 
 ### Patch Changes
