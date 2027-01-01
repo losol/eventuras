@@ -13,7 +13,23 @@ Event and Course management solution.
 git clone https://github.com/losol/eventuras.git
 cd eventuras
 
-# Install dependencies and start the whole stack
+# Install dependencies and build the packages web uses
 pnpm install
+pnpm turbo run build --filter='@eventuras/web^...'
+
+# Settings for the local login (development values only)
+cat > apps/web/.env <<EOF
+OIDC_CLIENT_ID=web
+OIDC_CLIENT_SECRET=dev-web-secret
+SESSION_SECRET=$(openssl rand -hex 32)
+LOGOUT_URL_REDIRECT=https://eventuras-web.dev.localhost
+ORGANIZATION_ID=1
+DEFAULT_LOCALE=en-US
+EOF
+
+# Start the whole stack
 aspire start
 ```
+
+Log in as `admin@example.com`. The one-time code arrives in Mailpit. If the browser or the login complains about the
+certificate, run `dotnet dev-certs https --trust` once.
