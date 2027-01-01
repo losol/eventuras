@@ -22,7 +22,6 @@
     ]
   },
   "formatter": {
-    "includes": ["**", "!libs/scribo"],
     "indentStyle": "space",
     "lineWidth": 100
   },
@@ -71,7 +70,6 @@
     }
   },
   "assist": {
-    "includes": ["**", "!libs/scribo"],
     "actions": {
       "source": {
         "organizeImports": {
