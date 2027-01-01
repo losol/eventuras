@@ -42,6 +42,9 @@ describe('generate', () => {
 
   it.each([
     ['schema keyword', () => schema({ allOf: [] }), /keyword "allOf" in Thing/],
+    ['keyword next to an enum', () => schema({ enum: ['A'], allOf: [] }), /keyword "allOf" in Thing/],
+    ['method', () => generate({ paths: { '/x': { head: {} } } }), /"head" in path \/x/],
+    ['path-level field', () => generate({ paths: { '/x': { parameters: [] } } }), /"parameters" in path \/x/],
     ['type', () => schema({ type: 'file' }), /type "file" in Thing/],
     ['content type', () => generate(spec({ requestBody: { content: { 'multipart/form-data': {} } } })), /multipart/],
     ['parameter location', () => generate(spec({ parameters: [{ in: 'cookie', name: 'x' }] })), /"cookie"/],
