@@ -27,6 +27,7 @@ pnpm install                                   # install everything
 pnpm build:dev                                 # build web and its dependencies
 pnpm lint                                      # lint all (turbo)
 pnpm turbo run lint --filter=@eventuras/web... # lint web + deps (what CI runs)
+pnpm exec biome check --write .                # format and sort imports (CI runs `biome ci .`)
 pnpm --filter @eventuras/web test              # web unit tests (vitest)
 
 cd apps/api
