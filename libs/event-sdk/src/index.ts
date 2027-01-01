@@ -1,5 +1,3 @@
-export * from './generated/sdk.js';
-export { client, createClient, createConfig } from './client.js';
 export type {
   Client,
   ClientOptions,
@@ -8,3 +6,5 @@ export type {
   RequestOptions,
   RequestResult,
 } from './client.js';
+export { client, createClient, createConfig } from './client.js';
+export * from './generated/sdk.js';

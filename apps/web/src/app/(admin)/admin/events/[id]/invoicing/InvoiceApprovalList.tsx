@@ -13,8 +13,8 @@ import { Stack } from '@eventuras/ratio-ui/layout/Stack';
 
 import type { InvoicePreviewDto, OrderDto } from '@/lib/eventuras-sdk';
 
-import { FieldChoices, needsReview } from './customerFieldChoices';
 import { CustomerFieldReview } from './CustomerFieldReview';
+import { FieldChoices, needsReview } from './customerFieldChoices';
 import {
   canSend,
   invoiceCustomer,

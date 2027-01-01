@@ -1,8 +1,10 @@
 import express, { Request, Response, Router } from 'express';
 import { uuidv7 } from 'uuidv7';
 import { z } from 'zod';
-import { getPluginRegistry } from '../instrumentation.js';
+
 import { Logger } from '@eventuras/logger';
+
+import { getPluginRegistry } from '../instrumentation.js';
 
 const logger = Logger.create({ namespace: 'conductor:routes:notification' });
 
@@ -63,7 +65,7 @@ notificationRouter.post('/', async (req: Request, res: Response) => {
     if (error instanceof z.ZodError) {
       return res.status(400).json({
         error: 'Validation failed',
-        details: error.issues.map((issue) => ({
+        details: error.issues.map(issue => ({
           field: issue.path.join('.'),
           message: issue.message,
         })),

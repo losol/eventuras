@@ -22,7 +22,7 @@
     ]
   },
   "formatter": {
-    "includes": ["apps/web/**", "tests/e2e/**"],
+    "includes": ["**", "!libs/scribo"],
     "indentStyle": "space",
     "lineWidth": 100
   },
@@ -71,7 +71,7 @@
     }
   },
   "assist": {
-    "includes": ["apps/web/**"],
+    "includes": ["**", "!libs/scribo"],
     "actions": {
       "source": {
         "organizeImports": {

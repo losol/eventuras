@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { cleanupOtpEmails } from '../../../utils/otp';
+import { newRegularEmail } from '../../../utils/personas';
 import { submitTesseraOtpLogin } from '../helpers/auth';
 import { readCreatedEvent } from '../helpers/event';
 import {
@@ -7,8 +9,6 @@ import {
   validateRegistration,
   visitAndClickEventRegistrationButton,
 } from '../helpers/registration';
-import { cleanupOtpEmails } from '../../../utils/otp';
-import { newRegularEmail } from '../../../utils/personas';
 
 test.describe.configure({ mode: 'serial' });
 

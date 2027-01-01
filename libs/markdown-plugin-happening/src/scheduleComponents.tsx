@@ -1,4 +1,5 @@
 import React from 'react';
+
 import { Schedule, ScheduleItem } from '@eventuras/ratio-ui/core/Schedule';
 
 /**

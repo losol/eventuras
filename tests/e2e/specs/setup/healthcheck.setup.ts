@@ -1,4 +1,4 @@
-import { test as setup, expect } from '@playwright/test';
+import { expect, test as setup } from '@playwright/test';
 
 setup('web app is reachable', async ({ request }) => {
   const response = await request.get('/');

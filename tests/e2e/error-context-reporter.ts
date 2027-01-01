@@ -5,6 +5,9 @@
  * with all sensitive data (tokens, secrets, emails) redacted.
  */
 
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+
 import type {
   FullConfig,
   FullResult,
@@ -13,8 +16,6 @@ import type {
   TestCase,
   TestResult,
 } from '@playwright/test/reporter';
-import { writeFileSync, mkdirSync } from 'node:fs';
-import { join, dirname } from 'node:path';
 
 /** Patterns that indicate sensitive values to redact */
 const SENSITIVE_PATTERNS = [
@@ -32,7 +33,7 @@ const SENSITIVE_PATTERNS = [
 function redact(text: string): string {
   let result = text;
   for (const pattern of SENSITIVE_PATTERNS) {
-    result = result.replace(pattern, (match) => {
+    result = result.replace(pattern, match => {
       // For emails, keep the structure but redact the local part
       if (match.includes('@')) {
         const [, domain] = match.split('@');
@@ -116,19 +117,12 @@ class ErrorContextReporter implements Reporter {
       `**Duration:** ${result.duration}ms`,
       `**Started:** ${new Date(result.startTime).toISOString()}`,
       `**Retry:** ${result.retry}`,
-      '',
+      ''
     );
 
     // Error details
     if (error) {
-      lines.push(
-        '## Error',
-        '',
-        '```',
-        redact(error.message ?? 'No error message'),
-        '```',
-        '',
-      );
+      lines.push('## Error', '', '```', redact(error.message ?? 'No error message'), '```', '');
 
       if (error.stack) {
         lines.push('## Stack Trace', '', '```');
@@ -139,14 +133,7 @@ class ErrorContextReporter implements Reporter {
 
       // Extract snippet if available
       if (error.snippet) {
-        lines.push(
-          '## Code Snippet',
-          '',
-          '```typescript',
-          redact(error.snippet),
-          '```',
-          '',
-        );
+        lines.push('## Code Snippet', '', '```typescript', redact(error.snippet), '```', '');
       }
     }
 

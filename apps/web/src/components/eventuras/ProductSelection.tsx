@@ -1,4 +1,4 @@
-import { Checkbox, CheckBoxDescription, CheckBoxLabel } from '@eventuras/ratio-ui/forms';
+import { CheckBoxDescription, CheckBoxLabel, Checkbox } from '@eventuras/ratio-ui/forms';
 
 import { ProductDto } from '@/lib/eventuras-sdk';
 import { ProductSelected } from '@/types';

@@ -11,6 +11,7 @@ import FatalError from '@/components/FatalError';
 import { EventCollectionDto, PageResponseDtoOfEventCollectionDto } from '@/lib/eventuras-sdk';
 
 import { getCollections } from './actions';
+
 const columnHelper = createColumnHelper<EventCollectionDto>();
 const CollectionsList: React.FC = () => {
   const t = useTranslations();

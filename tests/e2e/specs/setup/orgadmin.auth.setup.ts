@@ -1,7 +1,7 @@
 import { test as setup } from '@playwright/test';
 
-import { authenticate } from '../web/helpers/auth';
 import { ORG_ADMIN_SKIP_REASON, orgAdminEmail } from '../../utils/personas';
+import { authenticate } from '../web/helpers/auth';
 
 const email = orgAdminEmail();
 

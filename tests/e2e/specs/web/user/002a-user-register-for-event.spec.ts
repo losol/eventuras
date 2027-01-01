@@ -1,11 +1,13 @@
-import { Logger } from '@eventuras/logger';
 import { test } from '@playwright/test';
+
+import { Logger } from '@eventuras/logger';
 
 const logger = Logger.create({ namespace: 'e2e:test' });
 
 import { checkIfLoggedIn } from '../helpers/auth';
 import { readCreatedEvent } from '../helpers/event';
 import { registerForEvent, validateRegistration } from '../helpers/registration';
+
 test.describe.configure({ mode: 'serial' });
 test.use({ storageState: 'tmp/auth/user.json' });
 
@@ -15,7 +17,9 @@ test.describe('register for event', () => {
   test.beforeAll(() => {
     createdEvent = readCreatedEvent();
     if (!createdEvent.eventId) {
-      logger.debug('No event was created previously, run admin-event-create-registration tests first');
+      logger.debug(
+        'No event was created previously, run admin-event-create-registration tests first'
+      );
     }
   });
 

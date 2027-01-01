@@ -1,6 +1,7 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { Mailer, createMailerFromEnv } from '../mailer';
-import type { MailerConfig, EmailOptions } from '../mailer';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { EmailOptions, MailerConfig } from '../mailer';
+import { createMailerFromEnv, Mailer } from '../mailer';
 
 describe('Mailer', () => {
   describe('Development Mode', () => {

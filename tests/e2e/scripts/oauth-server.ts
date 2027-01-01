@@ -34,14 +34,15 @@
  */
 
 import { spawn } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { readFileSync, existsSync } from 'node:fs';
-import { fileURLToPath, parse } from 'node:url';
 import { dirname, join } from 'node:path';
+import { fileURLToPath, parse } from 'node:url';
+
 import {
   createOAuthClient,
-  generateOAuthConsentUrl,
   exchangeCodeForTokens,
+  generateOAuthConsentUrl,
 } from '@eventuras/google-api';
 
 // Get __dirname equivalent in ESM
@@ -71,13 +72,8 @@ const REDIRECT_URI = `http://localhost:${PORT}/oauth/callback`;
 const GH_SECRET_NAME = 'E2E_GMAIL_REFRESH_TOKEN';
 
 // Validate required environment variables
-if (
-  !process.env.E2E_GMAIL_CLIENT_ID ||
-  !process.env.E2E_GMAIL_CLIENT_SECRET
-) {
-  console.error(
-    '❌ Error: E2E_GMAIL_CLIENT_ID and E2E_GMAIL_CLIENT_SECRET must be set in .env'
-  );
+if (!process.env.E2E_GMAIL_CLIENT_ID || !process.env.E2E_GMAIL_CLIENT_SECRET) {
+  console.error('❌ Error: E2E_GMAIL_CLIENT_ID and E2E_GMAIL_CLIENT_SECRET must be set in .env');
   process.exit(1);
 }
 
@@ -101,11 +97,9 @@ function pushSecretToGitHub(token: string, repo: string, env: string): Promise<P
   return new Promise(resolve => {
     let child;
     try {
-      child = spawn(
-        'gh',
-        ['secret', 'set', GH_SECRET_NAME, '--repo', repo, '--env', env],
-        { stdio: ['pipe', 'inherit', 'inherit'] }
-      );
+      child = spawn('gh', ['secret', 'set', GH_SECRET_NAME, '--repo', repo, '--env', env], {
+        stdio: ['pipe', 'inherit', 'inherit'],
+      });
     } catch (err) {
       resolve({ ok: false, error: err instanceof Error ? err.message : String(err) });
       return;

@@ -10,6 +10,7 @@ import { isOrganizationPayer } from '@/lib/payer';
 import { PaymentFormValues, ProductSelected } from '@/types';
 
 import { logStepComplete, logStepEntry, logUserAction } from '../../lib/eventFlowLogger';
+
 const DetailRow = ({ label, value }: { label: string; value?: string | null }) =>
   value ? (
     <div className="flex justify-between gap-4">

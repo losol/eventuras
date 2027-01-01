@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { client as shared, createClient, type Options, request } from './client.js';
+import { createClient, type Options, request, client as shared } from './client.js';
 
 const JSON_TYPE = { 'Content-Type': 'application/json; charset=utf-8' };
 
@@ -9,7 +9,12 @@ const setup = (respond: () => Response = () => new Response('{}', { headers: JSO
   const client = createClient({ baseUrl: 'http://api.test/', fetch, headers: { 'X-Base': '1' } });
   const sent = () => {
     const [url, init] = fetch.mock.calls[0]!;
-    return { url, body: init?.body, method: init?.method, headers: Object.fromEntries(new Headers(init?.headers)) };
+    return {
+      url,
+      body: init?.body,
+      method: init?.method,
+      headers: Object.fromEntries(new Headers(init?.headers)),
+    };
   };
   return { client, fetch, sent };
 };
@@ -17,7 +22,14 @@ const setup = (respond: () => Response = () => new Response('{}', { headers: JSO
 describe('requests', () => {
   it('builds the URL from path and query', async () => {
     const { client, sent } = setup();
-    const query = { Search: 'a b&ø', Statuses: ['Draft', 'Verified'], Count: 0, Off: false, None: null, Unset: undefined };
+    const query = {
+      Search: 'a b&ø',
+      Statuses: ['Draft', 'Verified'],
+      Count: 0,
+      Off: false,
+      None: null,
+      Unset: undefined,
+    };
     await request('GET', '/v3/users/{id}', { client, path: { id: 'a/b' }, query });
     expect(sent().url).toBe(
       'http://api.test/v3/users/a%2Fb?Search=a%20b%26%C3%B8&Statuses=Draft&Statuses=Verified&Count=0&Off=false'
@@ -33,7 +45,11 @@ describe('requests', () => {
   it('sends JSON, and no content type without a body', async () => {
     const withBody = setup();
     await request('PUT', '/x', { client: withBody.client, body: { name: 'å' } });
-    expect(withBody.sent()).toMatchObject({ method: 'PUT', body: '{"name":"å"}', headers: { 'content-type': 'application/json' } });
+    expect(withBody.sent()).toMatchObject({
+      method: 'PUT',
+      body: '{"name":"å"}',
+      headers: { 'content-type': 'application/json' },
+    });
     const without = setup();
     await request('GET', '/x', { client: without.client });
     expect(without.sent().headers).toEqual({ 'x-base': '1' });
@@ -64,18 +80,35 @@ describe('configuration', () => {
       await new Promise(resolve => setTimeout(resolve, 5));
       options.headers.set('X-Seen', options.headers.get('X-User')!);
     });
-    await Promise.all(['a', 'b'].map(user => request('GET', '/x', { client, headers: { 'X-User': user } })));
-    const seen = fetch.mock.calls.map(([, init]) => new Headers(init?.headers)).map(h => [h.get('X-User'), h.get('X-Seen')]);
-    expect(seen).toEqual([['a', 'a'], ['b', 'b']]);
+    await Promise.all(
+      ['a', 'b'].map(user => request('GET', '/x', { client, headers: { 'X-User': user } }))
+    );
+    const seen = fetch.mock.calls
+      .map(([, init]) => new Headers(init?.headers))
+      .map(h => [h.get('X-User'), h.get('X-Seen')]);
+    expect(seen).toEqual([
+      ['a', 'a'],
+      ['b', 'b'],
+    ]);
   });
 
   it('passes fetch options through, and lets a call override the configuration', async () => {
     const { client, fetch } = setup();
     client.setConfig({ cache: 'force-cache' });
     const { signal } = new AbortController();
-    const options = { client, signal, cache: 'no-store' as const, next: { revalidate: 5 }, fetch: undefined };
+    const options = {
+      client,
+      signal,
+      cache: 'no-store' as const,
+      next: { revalidate: 5 },
+      fetch: undefined,
+    };
     await request('GET', '/x', options);
-    expect(fetch.mock.calls[0]![1]).toMatchObject({ signal, cache: 'no-store', next: { revalidate: 5 } });
+    expect(fetch.mock.calls[0]![1]).toMatchObject({
+      signal,
+      cache: 'no-store',
+      next: { revalidate: 5 },
+    });
   });
 
   it('merges setConfig, and uses the shared client by default', async () => {
@@ -89,10 +122,16 @@ describe('configuration', () => {
 
   it('keeps an explicit content type, and sends null and false as JSON', async () => {
     const { client, fetch } = setup();
-    await request('POST', '/x', { client, body: null, headers: { 'Content-Type': 'application/merge-patch+json' } });
+    await request('POST', '/x', {
+      client,
+      body: null,
+      headers: { 'Content-Type': 'application/merge-patch+json' },
+    });
     await request('POST', '/x', { client, body: false });
     expect(fetch.mock.calls.map(([, init]) => init?.body)).toEqual(['null', 'false']);
-    expect(new Headers(fetch.mock.calls[0]![1]?.headers).get('Content-Type')).toBe('application/merge-patch+json');
+    expect(new Headers(fetch.mock.calls[0]![1]?.headers).get('Content-Type')).toBe(
+      'application/merge-patch+json'
+    );
   });
 
   it('leaves a missing path value visible, and writes dates as ISO', async () => {
@@ -118,7 +157,11 @@ describe('responses', () => {
 
   it.each([
     ['JSON', () => new Response('{"id":1}', { headers: JSON_TYPE }), { id: 1 }],
-    ['problem+json, whatever the case', () => new Response('{"a":1}', { headers: { 'Content-Type': 'Application/Problem+JSON' } }), { a: 1 }],
+    [
+      'problem+json, whatever the case',
+      () => new Response('{"a":1}', { headers: { 'Content-Type': 'Application/Problem+JSON' } }),
+      { a: 1 },
+    ],
     ['an empty JSON body', () => new Response('', { headers: JSON_TYPE }), {}],
     ['204', () => new Response(null, { status: 204 }), null],
     ['text', () => new Response('hei', { headers: { 'Content-Type': 'text/plain' } }), 'hei'],
@@ -127,7 +170,9 @@ describe('responses', () => {
   });
 
   it('returns files as a blob', async () => {
-    const { data } = await send(() => new Response('%PDF', { headers: { 'Content-Type': 'application/pdf' } }));
+    const { data } = await send(
+      () => new Response('%PDF', { headers: { 'Content-Type': 'application/pdf' } })
+    );
     expect(data).toBeInstanceOf(Blob);
   });
 
@@ -139,17 +184,26 @@ describe('responses', () => {
 
   it('returns errors instead of throwing', async () => {
     const problem = await send(() => new Response('{"title":"Bad"}', { status: 400 }));
-    expect(problem).toMatchObject({ data: undefined, error: { title: 'Bad' }, response: { status: 400 } });
+    expect(problem).toMatchObject({
+      data: undefined,
+      error: { title: 'Bad' },
+      response: { status: 400 },
+    });
     expect((await send(() => new Response('boom', { status: 500 }))).error).toBe('boom');
     expect((await send(() => new Response('', { status: 404 }))).error).toEqual({});
   });
 
   it('uses what response and error interceptors return', async () => {
     const replaced = setup();
-    replaced.client.interceptors.response.use(async () => new Response('{"new":true}', { headers: JSON_TYPE }));
+    replaced.client.interceptors.response.use(
+      async () => new Response('{"new":true}', { headers: JSON_TYPE })
+    );
     expect((await request('GET', '/x', { client: replaced.client })).data).toEqual({ new: true });
     const failing = setup(() => new Response('{"title":"Bad"}', { status: 400 }));
-    failing.client.interceptors.error.use((error, response) => ({ error, status: response?.status }));
+    failing.client.interceptors.error.use((error, response) => ({
+      error,
+      status: response?.status,
+    }));
     const { error } = await request('GET', '/x', { client: failing.client });
     expect(error).toEqual({ error: { title: 'Bad' }, status: 400 });
   });
@@ -161,7 +215,11 @@ describe('responses', () => {
     });
     const seen = vi.fn((error: unknown) => error);
     client.interceptors.error.use(seen);
-    expect(await request('GET', '/x', { client })).toEqual({ data: undefined, error: failure, response: undefined });
+    expect(await request('GET', '/x', { client })).toEqual({
+      data: undefined,
+      error: failure,
+      response: undefined,
+    });
     expect(seen).toHaveBeenCalledOnce();
   });
 });

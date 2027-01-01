@@ -14,8 +14,8 @@ import { X } from '@eventuras/ratio-ui/icons';
 import {
   DEFAULT_EVENT_ADMIN_TAB,
   EVENT_ADMIN_SECTIONS,
-  eventAdminHref,
   type EventAdminTab,
+  eventAdminHref,
   isEventAdminTab,
   sectionForTab,
 } from './eventAdminSections';

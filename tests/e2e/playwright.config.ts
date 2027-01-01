@@ -1,7 +1,8 @@
-import { defineConfig, devices } from '@playwright/test';
-import { readFileSync, existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { defineConfig, devices } from '@playwright/test';
 
 // Get __dirname equivalent in ESM
 const __filename = fileURLToPath(import.meta.url);

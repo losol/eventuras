@@ -20,7 +20,6 @@ import { orderBadgeStatus, orderStatusLabelKey } from '@/lib/order-rules';
 import type { NotificationChannel } from '@/lib/user-notification-rules';
 import { registrationBadgeStatus } from '@/utils/registration-helpers';
 
-import { getUserOverview, type UserOverview } from './userActions';
 import {
   CommunicationSection,
   ComposeEmail,
@@ -28,6 +27,7 @@ import {
   type SendResult,
 } from './UserCommunication';
 import { useUserDetails } from './UserDetailsProvider';
+import { getUserOverview, type UserOverview } from './userActions';
 
 const logger = Logger.create({
   namespace: 'web:admin:users',

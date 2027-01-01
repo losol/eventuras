@@ -3,12 +3,12 @@
 // Run: npm run suggest:changeset -- --since origin/main [--write] [--no-dedupe-titles]
 
 import { execSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { dirname, join, resolve, basename } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
 
 type Bump = 'patch' | 'minor' | 'major';
-type Commit = { hash: string; subject: string; body: string; };
-type Pkg = { name: string; dir: string; token: string; private?: boolean; };
+type Commit = { hash: string; subject: string; body: string };
+type Pkg = { name: string; dir: string; token: string; private?: boolean };
 
 /** CLI */
 const SINCE = arg('--since') ?? 'origin/main';
@@ -161,7 +161,10 @@ function inferBump(subject: string, body: string): Bump {
 function extractScopes(subject: string): string[] {
   const m = /^\w+\(([^)]+)\)!?:/.exec(subject);
   if (!m?.[1]) return [];
-  return m[1].split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+  return m[1]
+    .split(',')
+    .map(s => s.trim().toLowerCase())
+    .filter(Boolean);
 }
 
 /** Keep higher bump */
@@ -192,11 +195,9 @@ function describeCommit(c: Commit): string {
   const m = /^(\w+)(\([^)]+\))?:\s*(.+)$/.exec(subject);
   const type = (m?.[1] ?? 'chore').toLowerCase();
   const message = (m?.[3] ?? subject).trim();
-  const dupCandidates = new Set([
-    subject,
-    message,
-    `${type}${m?.[2] ?? ''}: ${message}`.trim()
-  ].map(s => s.toLowerCase()));
+  const dupCandidates = new Set(
+    [subject, message, `${type}${m?.[2] ?? ''}: ${message}`.trim()].map(s => s.toLowerCase())
+  );
 
   // strip first body line if it duplicates the title/message
   if (bodyLines.length && bodyLines[0] && dupCandidates.has(bodyLines[0].trim().toLowerCase())) {
@@ -214,11 +215,19 @@ function describeCommit(c: Commit): string {
 
 /** Safe slug */
 function slug(s: string) {
-  return s.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-').replaceAll(/(^-|-$)/g, '');
+  return s
+    .toLowerCase()
+    .replaceAll(/[^a-z0-9]+/g, '-')
+    .replaceAll(/(^-|-$)/g, '');
 }
 
 /** Build per-package changeset */
-function buildChangesetForPackage(pkg: string, bump: Bump, commits: Commit[], linkedGroup: string[] = []) {
+function buildChangesetForPackage(
+  pkg: string,
+  bump: Bump,
+  commits: Commit[],
+  linkedGroup: string[] = []
+) {
   // Sort commits by type priority: feat, docs, fix, others (refactor, test, chore, ci)
   const typePriority: Record<string, number> = {
     feat: 0,
@@ -286,9 +295,8 @@ function buildChangesetForPackage(pkg: string, bump: Bump, commits: Commit[], li
   if (lines.at(-1) === '') lines.push('- Suggested changes');
   return lines.join('\n');
 }
-
 /** Main */
-; (function main() {
+(function main() {
   if (!existsSync('.git')) {
     console.error('Run from repository root.');
     process.exit(1);
@@ -359,11 +367,13 @@ function buildChangesetForPackage(pkg: string, bump: Bump, commits: Commit[], li
     return;
   }
 
-  console.table([...bumps.entries()].map(([pkg, bump]) => ({
-    package: pkg,
-    bump,
-    commits: (notes.get(pkg) ?? []).length
-  })));
+  console.table(
+    [...bumps.entries()].map(([pkg, bump]) => ({
+      package: pkg,
+      bump,
+      commits: (notes.get(pkg) ?? []).length,
+    }))
+  );
 
   if (skipped) console.log(`⚠️  ${skipped} commit(s) skipped due to missing/unknown scope.`);
 
@@ -401,9 +411,7 @@ function buildChangesetForPackage(pkg: string, bump: Bump, commits: Commit[], li
       }
 
       // Deduplicate commits by hash
-      const uniqueCommits = Array.from(
-        new Map(allGroupCommits.map(c => [c.hash, c])).values()
-      );
+      const uniqueCommits = Array.from(new Map(allGroupCommits.map(c => [c.hash, c])).values());
 
       const firstTitle = uniqueCommits[0]?.subject ?? pkg;
       const suffix = 'linked-' + linkedGroup.map(p => slug(p.split('/').pop()!)).join('-');

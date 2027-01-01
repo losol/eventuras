@@ -8,8 +8,9 @@
  * the last one so the program section can scroll all the way up under the bars.
  */
 
-import { Logger } from '@eventuras/logger';
 import { expect, test } from '@playwright/test';
+
+import { Logger } from '@eventuras/logger';
 
 import { adminApi } from '../../shared/api-helpers';
 import { generateTestEventData } from '../../shared/testEventData';

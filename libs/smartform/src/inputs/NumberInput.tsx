@@ -1,7 +1,7 @@
 import React from 'react';
 import { useFormContext } from 'react-hook-form';
 
-import { formStyles, Label, InputProps } from '@eventuras/ratio-ui/forms';
+import { formStyles, InputProps, Label } from '@eventuras/ratio-ui/forms';
 
 export type NumberInputProps = InputProps & {
   /**
@@ -54,8 +54,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
             return Number.isNaN(parsed) ? v : parsed;
           },
           validate: {
-            numeric: v =>
-              v === undefined || typeof v === 'number' || 'Must be a number',
+            numeric: v => v === undefined || typeof v === 'number' || 'Must be a number',
           },
         }
       : { valueAsNumber: true }),

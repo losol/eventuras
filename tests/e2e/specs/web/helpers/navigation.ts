@@ -1,6 +1,7 @@
-import { Logger } from '@eventuras/logger';
-import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { expect } from '@playwright/test';
+
+import { Logger } from '@eventuras/logger';
 
 const logger = Logger.create({ namespace: 'e2e:navigation' });
 
@@ -9,7 +10,7 @@ export const checkIfUnAuthorized = async (page: Page, url: string) => {
   // Protected pages should redirect away to the identity provider
   // The exact URL depends on the IdP (Auth0, idem-idp, etc.), so we just
   // verify the user is no longer on the requested page
-  await page.waitForURL((currentUrl) => !currentUrl.pathname.startsWith(url), { timeout: 15000 });
+  await page.waitForURL(currentUrl => !currentUrl.pathname.startsWith(url), { timeout: 15000 });
   logger.debug({ from: url, to: page.url() }, 'Redirected away');
 };
 

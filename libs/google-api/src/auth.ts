@@ -1,4 +1,5 @@
-import { OAuth2Client, type Credentials, type GenerateAuthUrlOpts } from 'google-auth-library';
+import { type Credentials, type GenerateAuthUrlOpts, OAuth2Client } from 'google-auth-library';
+
 import type { OAuthClientConfig } from './types';
 
 function assertValue<T>(value: T | undefined, field: string): T {
@@ -19,7 +20,7 @@ export function createOAuthClient(config: OAuthClientConfig): OAuth2Client {
 
 export function generateOAuthConsentUrl(
   client: OAuth2Client,
-  options: GenerateAuthUrlOpts,
+  options: GenerateAuthUrlOpts
 ): string {
   return client.generateAuthUrl({
     access_type: 'offline',
@@ -30,7 +31,7 @@ export function generateOAuthConsentUrl(
 
 export async function exchangeCodeForTokens(
   client: OAuth2Client,
-  code: string,
+  code: string
 ): Promise<Credentials> {
   const { tokens } = await client.getToken(code);
   client.setCredentials(tokens);
@@ -38,7 +39,7 @@ export async function exchangeCodeForTokens(
 }
 
 type RefreshableOAuthClient = OAuth2Client & {
-  refreshAccessToken?: () => Promise<{ credentials: Credentials; }>;
+  refreshAccessToken?: () => Promise<{ credentials: Credentials }>;
 };
 
 export async function refreshOAuthToken(client: OAuth2Client): Promise<Credentials> {

@@ -1,7 +1,8 @@
+import type { ComponentProps } from 'react';
 import React from 'react';
 import { useFormContext } from 'react-hook-form';
+
 import { Input as BaseInput } from '@eventuras/ratio-ui/forms';
-import type { ComponentProps } from 'react';
 
 interface SmartInputProps extends ComponentProps<typeof BaseInput> {
   name: string;

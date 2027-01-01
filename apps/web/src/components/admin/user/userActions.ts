@@ -100,7 +100,9 @@ export async function getUserOverview(userId: string): Promise<ServerActionResul
     // The orders endpoint returns a PageResponseDto<OrderDto> but declares no response
     // type, so the SDK types it `unknown`; the registrations endpoint is typed.
     const orderPage = orders.data as
-      { data?: OrderDto[] | null; total?: number } | null | undefined;
+      | { data?: OrderDto[] | null; total?: number }
+      | null
+      | undefined;
 
     return actionSuccess({
       user: user.data,

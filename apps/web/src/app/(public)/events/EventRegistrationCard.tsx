@@ -6,8 +6,8 @@ import { DescriptionList } from '@eventuras/ratio-ui/core/DescriptionList';
 import { Heading } from '@eventuras/ratio-ui/core/Heading';
 import type { Status } from '@eventuras/ratio-ui/tokens';
 
-import { getEventFacts } from '@/app/(public)/events/eventFacts';
 import EventRegistrationButton from '@/app/(public)/events/EventRegistrationButton';
+import { getEventFacts } from '@/app/(public)/events/eventFacts';
 import { eventStatusLabel } from '@/app/(public)/events/eventStatusLabel';
 import { EventDto, EventInfoStatus } from '@/lib/eventuras-public-sdk';
 

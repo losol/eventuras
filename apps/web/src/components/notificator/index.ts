@@ -7,4 +7,4 @@
 export type { EventNotificatorProps } from './EventNotificator';
 export { default as EventNotificator } from './EventNotificator';
 export type { FilterGroup, FilterOption, NotificatorProps } from './Notificator';
-export { NotificationType, default as Notificator } from './Notificator';
+export { default as Notificator, NotificationType } from './Notificator';

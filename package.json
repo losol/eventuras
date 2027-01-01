@@ -41,8 +41,11 @@
     "commit-msg": "npx --no -- commitlint --edit $1"
   },
   "lint-staged": {
-    "**/package.json": "pnpm dlx sort-package-json",
-    "**/*.{jsx,ts,tsx,cjs,mjs}": "biome lint --write --no-errors-on-unmatched"
+    "**/package.json": [
+      "pnpm dlx sort-package-json",
+      "biome check --write --no-errors-on-unmatched"
+    ],
+    "**/!(package).{js,jsx,ts,tsx,cjs,mjs,json,css}": "biome check --write --no-errors-on-unmatched"
   },
   "dependencies": {
     "turbo": "^2.11.17"

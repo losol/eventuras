@@ -1,10 +1,11 @@
-import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+
 import {
-  generateDefaultTenantsConfig,
+  generateApiKey,
   generateDefaultChannelsConfig,
   generateDefaultPluginsConfig,
-  generateApiKey,
+  generateDefaultTenantsConfig,
 } from './templates.js';
 
 const CONFIG_DIR = join(process.cwd(), 'data', 'config');
@@ -54,7 +55,7 @@ export function initializeConfigFiles(): {
     if (!tenantId) {
       throw new Error(
         'Unable to determine tenant ID for channel configuration. ' +
-        'Please ensure tenants.json contains at least one tenant.'
+          'Please ensure tenants.json contains at least one tenant.'
       );
     }
 
@@ -89,11 +90,7 @@ export function logInitializationResults(results: {
   defaultTenantId?: string;
   defaultApiKey?: string;
 }): void {
-  if (
-    !results.tenantsCreated &&
-    !results.channelsCreated &&
-    !results.pluginsCreated
-  ) {
+  if (!results.tenantsCreated && !results.channelsCreated && !results.pluginsCreated) {
     return; // Nothing was created, skip logging
   }
 
@@ -104,19 +101,13 @@ export function logInitializationResults(results: {
   if (results.tenantsCreated) {
     console.log('✅ Created data/config/tenants.json');
     if (results.defaultTenantId && results.defaultApiKey) {
-      console.log(
-        '\n🔐 Default tenant credentials generated:\n',
-      );
+      console.log('\n🔐 Default tenant credentials generated:\n');
       console.log(`   Tenant ID: ${results.defaultTenantId}`);
-      console.log(
-        `   API Key:   ${results.defaultApiKey}\n`,
-      );
-      console.log(
-        '⚠️  SECURITY WARNING: These are auto-generated credentials!',
-      );
+      console.log(`   API Key:   ${results.defaultApiKey}\n`);
+      console.log('⚠️  SECURITY WARNING: These are auto-generated credentials!');
       console.log('   Set the following environment variable for production:\n');
       console.log(
-        `   TENANT_${results.defaultTenantId.toUpperCase().replaceAll('-', '_')}_AUTHKEY=${results.defaultApiKey}\n`,
+        `   TENANT_${results.defaultTenantId.toUpperCase().replaceAll('-', '_')}_AUTHKEY=${results.defaultApiKey}\n`
       );
       console.log('   CHANGE THIS IN PRODUCTION!\n');
     }
@@ -130,7 +121,5 @@ export function logInitializationResults(results: {
     console.log('✅ Created data/config/plugins.json');
   }
 
-  console.log(
-    '\n📋 Configuration files location: data/config/\n',
-  );
+  console.log('\n📋 Configuration files location: data/config/\n');
 }

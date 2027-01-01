@@ -3,7 +3,7 @@
  */
 
 import type { BringConfig } from './types';
-import { hasShipperConfig, getShipperConfig } from '../utils/environment';
+import { getShipperConfig, hasShipperConfig } from '../utils/environment';
 
 /**
  * Check if we have valid test environment configuration
@@ -37,7 +37,7 @@ export function generateTestCorrelationId(prefix: string = 'test'): string {
  * Sleep for specified milliseconds (useful for polling)
  */
 export function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 /**

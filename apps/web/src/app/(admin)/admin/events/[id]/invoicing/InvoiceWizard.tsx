@@ -9,15 +9,17 @@ import { Heading } from '@eventuras/ratio-ui/core/Heading';
 import { Loading } from '@eventuras/ratio-ui/core/Loading';
 import { Panel } from '@eventuras/ratio-ui/core/Panel';
 import { Text } from '@eventuras/ratio-ui/core/Text';
-import { Checkbox, CheckBoxDescription, CheckBoxLabel } from '@eventuras/ratio-ui/forms';
+import { CheckBoxDescription, CheckBoxLabel, Checkbox } from '@eventuras/ratio-ui/forms';
 import { Drawer } from '@eventuras/ratio-ui/layout/Drawer';
 import { Stack } from '@eventuras/ratio-ui/layout/Stack';
 
 import type { EventInvoicingSetupDto, InvoicePreviewDto, OrderDto } from '@/lib/eventuras-sdk';
 import { getPaymentMethodLabel } from '@/lib/paymentMethod';
 
-import { defaultChoices, FieldChoices, fieldsToUpdate, needsReview } from './customerFieldChoices';
 import { CustomerFieldReview } from './CustomerFieldReview';
+import { defaultChoices, FieldChoices, fieldsToUpdate, needsReview } from './customerFieldChoices';
+import { InvoiceApprovalList } from './InvoiceApprovalList';
+import { InvoicingSetupNote, InvoicingSetupStep } from './InvoicingSetupStep';
 import {
   feedbackNotes,
   isHandled,
@@ -25,7 +27,6 @@ import {
   type SendResult,
   sendResultOf,
 } from './invoiceApproval';
-import { InvoiceApprovalList } from './InvoiceApprovalList';
 import { directDelivery, invoicingMode } from './invoiceDelivery';
 import {
   createInvoicingSetup,
@@ -36,7 +37,6 @@ import {
   sendInvoice,
 } from './invoicingActions';
 import { canInvoice, setupGate } from './invoicingSetup';
-import { InvoicingSetupNote, InvoicingSetupStep } from './InvoicingSetupStep';
 import { verifyOrderAction } from '../../../orders/actions';
 import { hasNoOrderLines } from '../economyRows';
 
