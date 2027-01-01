@@ -22,8 +22,7 @@
   - Server-side rendering (SSR) for optimal performance
   - Separate interfaces for participants and organizers
   - Internationalization with next-intl
-- **`apps/historia`** — Upcoming knowledge focuses cms. 
-- **`apps/dev-docs`** — Developer documentation website
+- **`apps/conductor`** — Messaging gateway for Discord, Matrix and WhatsApp
 
 ### 📚 **Libs: Reusable Libraries**
 
@@ -48,7 +47,7 @@ eventuras/
 ├── apps/               # Main applications
 │   ├── api/            # .NET Core backend
 │   ├── web/            # Next.js frontend
-│   └── historia/       # Historical data
+│   └── conductor/      # Messaging gateway
 ├── libs/               # Shared libraries
 │   ├── sdk/            # TypeScript API client
 │   ├── smartform/      # Form system
@@ -69,24 +68,24 @@ eventuras/
 
 ## 🚀 Getting Started
 
-### Docker (Quickest Path)
+### Run it locally
 
-**Prerequisites:** [Docker](https://docs.docker.com/get-docker/)
+**Prerequisites:** [Docker](https://docs.docker.com/get-docker/), the .NET 11 SDK, Node.js 24, pnpm and the [Aspire CLI](https://aspire.dev/).
 
 ```bash
 # Clone the repository
 git clone https://github.com/losol/eventuras.git
 cd eventuras
 
-# Build and start the application
-docker-compose up
+# Install dependencies and start the whole stack
+pnpm install
+aspire start
 ```
 
 The applications will be available at
-- **Backend API HTTP**: `http://localhost:5000`
-- **Backend API HTTPS**: `https://localhost:5001`
-- **Backend API Swagger UI**: `http://localhost:5000/swagger` - only available if ASPNETCORE_ENVIRONMENT=Development
-- **Backend API Integration tests**: `https://localhost:5002`
+- **Web**: `https://eventuras-web.dev.localhost`
+- **API**: `https://eventuras-api.dev.localhost`
+- **Mailpit** (login codes and other mail): `https://eventuras-mail.dev.localhost`
 
 
 ## 📖 Documentation

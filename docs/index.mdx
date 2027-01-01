@@ -6,13 +6,14 @@ Event and Course management solution.
 
 ### Docker
 
-**Prerequisites:** [Docker](https://docs.docker.com/get-docker/).
+**Prerequisites:** [Docker](https://docs.docker.com/get-docker/), the .NET 11 SDK, Node.js 24, pnpm and the [Aspire CLI](https://aspire.dev/).
 
 ```bash
 # Clone the repository
 git clone https://github.com/losol/eventuras.git
 cd eventuras
 
-# Build and run the application
-docker-compose up
+# Install dependencies and start the whole stack
+pnpm install
+aspire start
 ```
