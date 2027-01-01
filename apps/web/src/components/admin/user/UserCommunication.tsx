@@ -30,10 +30,10 @@ import {
   notificationStatusBadge,
   notificationStatusLabelKey,
   notificationTypeLabelKey,
-  sendUnavailableReason,
   SMS_MAX_SEGMENTS,
   SMS_MESSAGE_MIN,
   type SmsDraftErrors,
+  sendUnavailableReason,
   validateEmailDraft,
   validateSmsDraft,
 } from '@/lib/user-notification-rules';
@@ -158,6 +158,7 @@ function NotificationHistory({ userId }: Readonly<{ userId: string }>) {
   };
 
   // Mounted fresh for each user and after each send, so this is the refresh.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: load is recreated each render; userId is what matters
   useEffect(() => {
     let cancelled = false;
     void (async () => {
@@ -166,8 +167,6 @@ function NotificationHistory({ userId }: Readonly<{ userId: string }>) {
     return () => {
       cancelled = true;
     };
-    // load is recreated each render; userId is what matters.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
 
   if (failed && items.length === 0) {

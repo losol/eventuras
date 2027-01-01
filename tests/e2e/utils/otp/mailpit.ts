@@ -1,5 +1,3 @@
-/* eslint no-process-env: 0 */
-
 /**
  * Mailpit OTP reader for the E2E suite.
  *

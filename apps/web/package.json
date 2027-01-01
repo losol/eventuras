@@ -8,18 +8,14 @@
     "dev": "next dev",
     "dev:staging": "set -a && . ./.env.staging && set +a && next dev",
     "generate:config-types": "tsx scripts/generate-config-types.ts",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix && prettier . --write",
+    "lint": "biome lint .",
+    "lint:fix": "biome check --write .",
     "start": "next start",
     "test": "vitest run",
     "vercel-build": "pnpm --filter=@eventuras/web^... build && next build"
   },
   "lint-staged": {
-    "**/*.(ts|tsx|js)": [
-      "eslint --fix",
-      "prettier --cache --write"
-    ],
-    "*.{css,json}": "prettier --cache --write"
+    "*.{ts,tsx,js,css,json}": "biome check --write --no-errors-on-unmatched"
   },
   "browserslist": [
     "defaults, not dead"
@@ -52,11 +48,9 @@
     "xstate": "^5.33.5"
   },
   "devDependencies": {
-    "@eventuras/eslint-config": "^1.0.6",
     "@types/node": "^24.12.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "prettier": "^3.10.3",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },

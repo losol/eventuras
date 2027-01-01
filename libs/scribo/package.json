@@ -50,7 +50,6 @@
     "yjs": "^13.6.33"
   },
   "devDependencies": {
-    "@eventuras/eslint-config": "^1.0.6",
     "@eventuras/typescript-config": "^1.1.1",
     "@eventuras/vite-config": "^0.5.1",
     "@types/react": "^19.3.4",

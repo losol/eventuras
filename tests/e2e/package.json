@@ -11,8 +11,8 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix && prettier . --write",
+    "lint": "biome lint .",
+    "lint:fix": "biome check --write .",
     "oauth:setup": "tsx scripts/oauth-server.ts",
     "test": "playwright test",
     "test:ui": "playwright test --ui"
@@ -27,7 +27,6 @@
     "tsx": "^4.23.16"
   },
   "devDependencies": {
-    "@eventuras/eslint-config": "^1.0.6",
     "@eventuras/typescript-config": "^1.1.1",
     "googleapis": "^191.0.0"
   },
