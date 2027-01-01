@@ -2201,25 +2201,6 @@ headers?: {
 export const getV3OrganizationsByOrganizationIdSettings = (options: Options<GetV3OrganizationsByOrganizationIdSettingsData>) =>
   request<Array<OrganizationSettingDto>, unknown>('GET', '/v3/organizations/{organizationId}/settings', options);
 
-export type PostV3OrganizationsByOrganizationIdSettingsData = {
-path: {
-organizationId: number;
-};
-headers?: {
-/**
- * Optional organization Id. Will be required in API version 4.
- */
-'Eventuras-Org-Id'?: number;
-};
-body: Array<OrganizationSettingValueDto>;
-};
-
-/**
- * 
- */
-export const postV3OrganizationsByOrganizationIdSettings = (options: Options<PostV3OrganizationsByOrganizationIdSettingsData>) =>
-  request<unknown, unknown>('POST', '/v3/organizations/{organizationId}/settings', options);
-
 export type PutV3OrganizationsByOrganizationIdSettingsData = {
 path: {
 organizationId: number;
@@ -2238,6 +2219,25 @@ body: OrganizationSettingValueDto;
  */
 export const putV3OrganizationsByOrganizationIdSettings = (options: Options<PutV3OrganizationsByOrganizationIdSettingsData>) =>
   request<unknown, unknown>('PUT', '/v3/organizations/{organizationId}/settings', options);
+
+export type PostV3OrganizationsByOrganizationIdSettingsData = {
+path: {
+organizationId: number;
+};
+headers?: {
+/**
+ * Optional organization Id. Will be required in API version 4.
+ */
+'Eventuras-Org-Id'?: number;
+};
+body: Array<OrganizationSettingValueDto>;
+};
+
+/**
+ * 
+ */
+export const postV3OrganizationsByOrganizationIdSettings = (options: Options<PostV3OrganizationsByOrganizationIdSettingsData>) =>
+  request<unknown, unknown>('POST', '/v3/organizations/{organizationId}/settings', options);
 
 export type GetV3OrdersByIdData = {
 path: {
@@ -2261,25 +2261,6 @@ headers?: {
 export const getV3OrdersById = (options: Options<GetV3OrdersByIdData>) =>
   request<OrderDto, unknown>('GET', '/v3/orders/{id}', options);
 
-export type PutV3OrdersByIdData = {
-path: {
-id: number;
-};
-headers?: {
-/**
- * Optional organization Id. Will be required in API version 4.
- */
-'Eventuras-Org-Id'?: number;
-};
-body: OrderUpdateRequestDto;
-};
-
-/**
- * 
- */
-export const putV3OrdersById = (options: Options<PutV3OrdersByIdData>) =>
-  request<unknown, unknown>('PUT', '/v3/orders/{id}', options);
-
 export type PatchV3OrdersByIdData = {
 path: {
 id: number;
@@ -2300,6 +2281,25 @@ body: OrderPatchDto;
  */
 export const patchV3OrdersById = (options: Options<PatchV3OrdersByIdData>) =>
   request<OrderDto, ProblemDetails>('PATCH', '/v3/orders/{id}', options);
+
+export type PutV3OrdersByIdData = {
+path: {
+id: number;
+};
+headers?: {
+/**
+ * Optional organization Id. Will be required in API version 4.
+ */
+'Eventuras-Org-Id'?: number;
+};
+body: OrderUpdateRequestDto;
+};
+
+/**
+ * 
+ */
+export const putV3OrdersById = (options: Options<PutV3OrdersByIdData>) =>
+  request<unknown, unknown>('PUT', '/v3/orders/{id}', options);
 
 export type DeleteV3OrdersByIdData = {
 path: {
