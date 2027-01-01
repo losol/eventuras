@@ -8,6 +8,8 @@ import { Link } from '@eventuras/ratio-ui-next/Link';
 
 import type { EventDto } from '@/lib/eventuras-types';
 
+import styles from './EventListRow.module.css';
+
 interface EventListRowProps {
   event: EventDto;
   ctaLabel: string;
@@ -77,7 +79,7 @@ export const EventListRow: React.FC<EventListRowProps> = ({
           )}
         </Heading.Group>
         {event.description && (
-          <div className="text-sm text-(--text-muted) max-w-prose line-clamp-2 [&_p]:m-0 [&_p]:text-inherit">
+          <div className={`text-sm text-(--text-muted) max-w-prose line-clamp-2 ${styles.excerpt}`}>
             <MarkdownContent markdown={event.description} />
           </div>
         )}
