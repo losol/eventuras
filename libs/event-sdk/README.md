@@ -1,86 +1,37 @@
 # @eventuras/event-sdk
 
-Auto-generated TypeScript SDK for the Eventuras API.
-
-## Installation
-
-This package is part of the Eventuras monorepo and is available as a workspace package:
-
-```bash
-pnpm add @eventuras/event-sdk
-```
+TypeScript client for the Eventuras API. It has one typed function per endpoint and no runtime dependencies.
 
 ## Usage
 
 ```typescript
-import { getV3Events } from "@eventuras/event-sdk";
-import { createClient } from "@eventuras/event-sdk/client-next";
+import { createClient, getV3Events, getV3EventsById } from '@eventuras/event-sdk';
 
-// Configure the client
-const client = createClient({
-  baseUrl: "https://api.example.com",
-  headers: {
-    Authorization: `Bearer ${token}`,
-  },
+const client = createClient({ baseUrl: 'https://api.example.com' });
+
+client.interceptors.request.use(options => {
+  options.headers.set('Authorization', `Bearer ${token}`);
 });
 
-// Use the SDK
-const events = await getV3Events({ client });
+const { data, error, response } = await getV3Events({ client, query: { Count: 10 } });
+const event = await getV3EventsById({ client, path: { id: 7 } });
 ```
+
+- Each call takes `path`, `query`, `body` and `headers`, plus any `fetch` option such as `cache` or `signal`.
+- Errors are returned as `error`, not thrown. `response` is undefined when the API could not be reached.
+- Without a `client`, calls use the shared `client` export. Configure it once with `client.setConfig({ baseUrl })`.
+- There are interceptors for `request`, `response` and `error`.
 
 ## Development
 
-### Generating the SDK
-
-The SDK is generated from the OpenAPI specification exported by `@eventuras/api`:
-
-```bash
-pnpm build
-```
-
-This will:
-
-1. Generate TypeScript types and client code from the OpenAPI spec using `@hey-api/openapi-ts`
-2. Compile TypeScript to JavaScript with type declarations
-
-### Updating the OpenAPI Specification
-
-The OpenAPI specification must be updated whenever the API changes:
+The functions and types in `src/generated/` come from `apps/api/docs/eventuras_v3.json`. After an API change, run
+this from the repository root and commit the result:
 
 ```bash
-# From the repository root:
 pnpm openapi:update
-
-# This will:
-# 1. Build Eventuras.WebApi, which writes apps/api/docs/eventuras_v3.json
-# 2. Regenerate libs/event-sdk from it
 ```
 
-### Configuration
-
-- `openapi-ts.config.ts`: Configuration for the OpenAPI TypeScript generator
-  - Uses `@eventuras/api/openapi` export to access the spec
-- `tsconfig.json`: TypeScript compiler options (outputs to `dist/`)
-- Source spec: `@eventuras/api/openapi` → `apps/api/docs/eventuras_v3.json`
-
-## Known Issues
-
-### swagger.json adaptations
-
-The `swagger.json` file may need manual adaptations to work with `@hey-api/openapi-ts`:
-
-- Remove `readonly: true` properties that cause generation errors
-- Exclude problematic schemas (e.g., `EventFormDtoJsonPatchDocument`)
-
-Related issue: <https://github.com/hey-api/openapi-ts/pull/1896>
-
-## Architecture
-
-This SDK uses the modern `@hey-api/client-next` plugin which provides:
-
-- Type-safe API calls
-- Runtime configuration support
-- Better error handling
-- Improved tree-shaking
-
-The generated code is in `src/client/` and is compiled to `dist/` for distribution.
+- `scripts/generate.mjs` turns the OpenAPI document into `src/generated/sdk.ts`. It supports the parts of OpenAPI that
+  our API uses and stops with an error on anything else. Add support there when the API needs it.
+- `src/client.ts` is the handwritten HTTP client.
+- `pnpm test` also checks that the committed SDK matches the OpenAPI document.

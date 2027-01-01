@@ -1,0 +1,133 @@
+/** Generates a typed function per API operation. Anything it does not know stops the build. */
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const METHODS = ['get', 'post', 'put', 'patch', 'delete'];
+const PRIMITIVES = { string: 'string', integer: 'number', number: 'number', boolean: 'boolean', null: 'null' };
+const SUPPORTED = new Set(
+  ('$ref type enum oneOf items properties required description format default deprecated pattern ' +
+    'minLength maxLength minimum maximum minItems maxItems').split(' ')
+);
+
+const pascal = value =>
+  value.split(/[^a-zA-Z0-9]+/).filter(Boolean).map(word => word[0].toUpperCase() + word.slice(1)).join('');
+const screamingSnake = value =>
+  value.replace(/([a-z0-9])([A-Z])|([A-Z])([A-Z][a-z])/g, '$1$3_$2$4').toUpperCase();
+const key = name => (/^[A-Za-z_$][\w$]*$/.test(name) ? name : `'${name}'`);
+const refName = ref => pascal(ref.split('/').pop());
+const union = types => [...new Set(types)].join(' | ') || 'unknown';
+const comment = ({ description, deprecated }) => {
+  const lines = [...(description?.trim().split('\n') ?? []), ...(deprecated ? ['@deprecated'] : [])];
+  return lines.length ? `/**\n${lines.map(line => ` * ${line.replaceAll('*/', '*\\/')}`).join('\n')}\n */\n` : '';
+};
+
+const object = fields =>
+  fields.length ? `{\n${fields.map(f => `${comment(f)}${key(f.name)}${f.required ? '' : '?'}: ${f.type};`).join('\n')}\n}` : '{}';
+
+function toType(schema, where) {
+  for (const keyword of Object.keys(schema)) {
+    if (!SUPPORTED.has(keyword)) throw new Error(`Unsupported schema keyword "${keyword}" in ${where}`);
+  }
+  if (schema.$ref) return refName(schema.$ref);
+  if (schema.oneOf) return union(schema.oneOf.map(option => toType(option, where)));
+  // .NET lists null in enums that are nullable somewhere; nullability belongs to the property.
+  if (schema.enum) return union(schema.enum.filter(v => v !== null).map(v => JSON.stringify(v)));
+  return union(
+    [schema.type ?? 'unknown'].flat().map(type => {
+      if (type === 'unknown') return 'unknown';
+      if (type === 'array') return `Array<${toType(schema.items, where)}>`;
+      if (type === 'object') {
+        if (!schema.properties) return '{ [key: string]: unknown }';
+        return object(
+          Object.entries(schema.properties).map(([name, property]) => ({
+            ...property,
+            name,
+            required: schema.required?.includes(name),
+            type: toType(property, `${where}.${name}`),
+          }))
+        );
+      }
+      if (!PRIMITIVES[type]) throw new Error(`Unsupported type "${type}" in ${where}`);
+      return PRIMITIVES[type];
+    })
+  );
+}
+
+function toSchema([id, schema]) {
+  const name = pascal(id);
+  if (!schema.enum) return `${comment(schema)}export type ${name} = ${toType(schema, id)};`;
+  const members = schema.enum.filter(v => v !== null).map(v => `${key(screamingSnake(v))}: ${JSON.stringify(v)},`);
+  return `${comment(schema)}export const ${name} = {\n${members.join('\n')}\n} as const;\nexport type ${name} = (typeof ${name})[keyof typeof ${name}];`;
+}
+
+const content = (part, where) => {
+  const types = Object.keys(part?.content ?? {});
+  if (!types.length) return 'unknown';
+  const json = types.find(type => type === 'application/json') ?? types.find(type => type.endsWith('+json'));
+  if (!json) throw new Error(`Unsupported content type "${types.join(', ')}" in ${where}`);
+  return toType(part.content[json].schema ?? {}, where);
+};
+
+/** `PUT /v3/events/{id}` → `putV3EventsById`. */
+const operationName = (method, path) =>
+  method + path.split('/').map(part => (part.startsWith('{') ? 'By' : '') + pascal(part)).join('');
+
+const LOCATIONS = { path: 'path', query: 'query', header: 'headers' };
+
+function toOperation(method, path, operation) {
+  const name = operationName(method, path);
+  const fields = [];
+  const parameters = operation.parameters ?? [];
+  for (const param of parameters) {
+    if (!LOCATIONS[param.in]) throw new Error(`Unsupported parameter in "${param.in}" in ${name}`);
+  }
+  for (const [location, field] of Object.entries(LOCATIONS)) {
+    const params = parameters
+      .filter(param => param.in === location)
+      .map(param => ({ ...param, type: toType(param.schema, `${name}.${param.name}`) }));
+    if (params.length) {
+      fields.push({ name: field, required: params.some(param => param.required), type: object(params) });
+    }
+  }
+  const { requestBody: body } = operation;
+  if (body) fields.push({ name: 'body', required: body.required, type: content(body, name) });
+
+  const results = success =>
+    union(
+      Object.entries(operation.responses)
+        .filter(([status]) => status.startsWith('2') === success)
+        .map(([, response]) => content(response, name))
+    );
+  const data = `${pascal(name)}Data`;
+  const optional = fields.some(field => field.required) ? '' : '?';
+  const doc = comment({
+    description: [operation.summary, operation.description].filter(Boolean).join('\n\n'),
+    deprecated: operation.deprecated,
+  });
+  return `export type ${data} = ${object(fields)};
+
+${doc}export const ${name} = (options${optional}: Options<${data}>) =>
+  request<${results(true)}, ${results(false)}>('${method.toUpperCase()}', '${path}', options);`;
+}
+
+export function generate(spec) {
+  const operations = Object.entries(spec.paths).flatMap(([path, item]) =>
+    METHODS.filter(method => item[method]).map(method => toOperation(method, path, item[method]))
+  );
+  return [
+    "// Generated by scripts/generate.mjs from the API's OpenAPI document. Do not edit.",
+    "import { type Options, request } from '../client.js';",
+    ...Object.entries(spec.components?.schemas ?? {}).map(toSchema),
+    ...operations,
+  ]
+    .join('\n\n')
+    .concat('\n');
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  // Resolved through the workspace package so `turbo prune` keeps the document in Docker builds.
+  const spec = JSON.parse(readFileSync(fileURLToPath(import.meta.resolve('@eventuras/api/openapi')), 'utf8'));
+  const outDir = new URL('../src/generated/', import.meta.url);
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(new URL('sdk.ts', outDir), generate(spec));
+}

@@ -1,12 +1,10 @@
-// Re-export generated SDK client-next
-export * from './client-next/index';
-
-// Export the client instance and utilities
-export { client } from './client-next/client.gen';
-export { createClient, createConfig } from './client-next/client';
+export * from './generated/sdk.js';
+export { client, createClient, createConfig } from './client.js';
 export type {
   Client,
-  Config,
   ClientOptions,
-  RequestOptions
-} from './client-next/client/types.gen';
+  Config,
+  Options,
+  RequestOptions,
+  RequestResult,
+} from './client.js';
