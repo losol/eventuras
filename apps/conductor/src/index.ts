@@ -1,9 +1,11 @@
 import express, { Request, Response } from 'express';
+
 import { Logger } from '@eventuras/logger';
+
+import { register, shutdown } from './instrumentation.js';
 import { authMiddleware } from './middleware/auth.js';
 import { tenantMiddleware } from './middleware/tenant.js';
 import { notificationRouter } from './routes/notification.js';
-import { register, shutdown } from './instrumentation.js';
 
 const logger = Logger.create({ namespace: 'conductor:core' });
 

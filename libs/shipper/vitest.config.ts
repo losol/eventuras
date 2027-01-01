@@ -1,6 +1,7 @@
-import { defineConfig } from 'vitest/config';
-import { loadEnv } from 'vite';
 import { resolve } from 'node:path';
+
+import { loadEnv } from 'vite';
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig(({ mode }) => ({
   test: {
@@ -12,13 +13,7 @@ export default defineConfig(({ mode }) => ({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
-      exclude: [
-        'node_modules/',
-        'dist/',
-        '**/*.d.ts',
-        '**/*.config.*',
-        '**/types.ts',
-      ],
+      exclude: ['node_modules/', 'dist/', '**/*.d.ts', '**/*.config.*', '**/types.ts'],
     },
     testTimeout: 15000, // 15 seconds for API calls
     hookTimeout: 15000,

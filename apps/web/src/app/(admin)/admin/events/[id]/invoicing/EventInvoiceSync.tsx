@@ -16,8 +16,8 @@ import { useToast } from '@eventuras/ratio-ui/toast';
 import {
   changedInvoices,
   failedInvoices,
-  syncSummary,
   type SyncTranslate,
+  syncSummary,
 } from '@/lib/event-invoice-sync';
 import type {
   EventInvoicePaymentStatusDto,

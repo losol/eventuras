@@ -14,6 +14,7 @@ import type { OrderDto } from '@/lib/eventuras-sdk';
 import { orderBadgeStatus, orderStatusLabelKey } from '@/lib/order-rules';
 
 import { OrderButton, OrderDrawer } from './OrderDrawer';
+
 const columnHelper = createColumnHelper<OrderDto>();
 // Module-level, so the table doesn't remount the cell on every render.
 const UserCell = ({ row }: { row: { original: OrderDto } }) => (

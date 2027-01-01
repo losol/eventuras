@@ -1,5 +1,6 @@
-import { google, type gmail_v1 } from 'googleapis';
 import type { JWT, OAuth2Client } from 'google-auth-library';
+import { type gmail_v1, google } from 'googleapis';
+
 import type {
   GmailGetMessageOptions,
   GmailMessage,
@@ -18,7 +19,7 @@ export type GmailAuthClient = OAuth2Client | JWT;
 const DEFAULT_USER_ID = 'me';
 
 function isAscii(value: string): boolean {
-  for (let index = 0; index < value.length;) {
+  for (let index = 0; index < value.length; ) {
     const codePoint = value.codePointAt(index);
     if (codePoint === undefined) {
       return false;
@@ -44,7 +45,7 @@ function resolveUserId(userId?: string): string {
 }
 
 async function delay(milliseconds: number): Promise<void> {
-  await new Promise<void>((resolve) => {
+  await new Promise<void>(resolve => {
     setTimeout(() => resolve(), milliseconds);
   });
 }
@@ -84,8 +85,8 @@ function formatRecipient(recipient?: GmailRecipient): string | undefined {
 
   const entries = Array.isArray(recipient) ? recipient : [recipient];
   const formatted = entries
-    .map((entry) => formatSingleRecipient(entry))
-    .filter((value) => value && value.length > 0);
+    .map(entry => formatSingleRecipient(entry))
+    .filter(value => value && value.length > 0);
 
   if (formatted.length === 0) {
     return undefined;
@@ -106,7 +107,7 @@ function appendMultipartBody(
   lines: string[],
   boundary: string,
   textBody?: string,
-  htmlBody?: string,
+  htmlBody?: string
 ) {
   if (textBody) {
     lines.push(
@@ -114,7 +115,7 @@ function appendMultipartBody(
       'Content-Type: text/plain; charset="UTF-8"',
       'Content-Transfer-Encoding: 7bit',
       '',
-      textBody,
+      textBody
     );
   }
 
@@ -124,7 +125,7 @@ function appendMultipartBody(
       'Content-Type: text/html; charset="UTF-8"',
       'Content-Transfer-Encoding: 7bit',
       '',
-      htmlBody,
+      htmlBody
     );
   }
 
@@ -170,14 +171,14 @@ function buildMimeMessage(options: GmailSendOptions): string {
       'Content-Type: text/html; charset="UTF-8"',
       'Content-Transfer-Encoding: 7bit',
       '',
-      options.htmlBody ?? '',
+      options.htmlBody ?? ''
     );
   } else {
     lines.push(
       'Content-Type: text/plain; charset="UTF-8"',
       'Content-Transfer-Encoding: 7bit',
       '',
-      options.textBody ?? '',
+      options.textBody ?? ''
     );
   }
 
@@ -223,7 +224,7 @@ function resolveBodyData(part?: GmailMessagePart | null): string | undefined {
 
 function findPayloadPart(
   part: GmailMessagePart | undefined,
-  predicate: (candidate: GmailMessagePart) => boolean,
+  predicate: (candidate: GmailMessagePart) => boolean
 ): GmailMessagePart | undefined {
   if (!part) {
     return undefined;
@@ -254,14 +255,14 @@ export function getPlainTextBody(message: GmailMessage): string | undefined {
     return decodeMessageData(payload.body.data);
   }
 
-  const part = findPayloadPart(payload, (candidate) => candidate.mimeType === 'text/plain');
+  const part = findPayloadPart(payload, candidate => candidate.mimeType === 'text/plain');
   return resolveBodyData(part);
 }
 
 export async function sendGmailMessage(
   gmailClient: gmail_v1.Gmail,
   options: GmailSendOptions,
-  userId: string = DEFAULT_USER_ID,
+  userId: string = DEFAULT_USER_ID
 ): Promise<GmailSendResult> {
   const raw = buildRawMessage(options);
   const response = await gmailClient.users.messages.send({
@@ -287,7 +288,7 @@ export async function sendGmailMessage(
 
 export async function searchMessages(
   gmailClient: gmail_v1.Gmail,
-  options: GmailSearchOptions,
+  options: GmailSearchOptions
 ): Promise<GmailSearchResult> {
   const response = await gmailClient.users.messages.list({
     userId: resolveUserId(options.userId),
@@ -307,7 +308,7 @@ export async function searchMessages(
 
 export async function getMessage(
   gmailClient: gmail_v1.Gmail,
-  options: GmailGetMessageOptions,
+  options: GmailGetMessageOptions
 ): Promise<GmailMessage | undefined> {
   if (!options.id) {
     throw new Error('Gmail message id is required.');
@@ -326,7 +327,7 @@ export async function getMessage(
 export async function trashMessage(
   gmailClient: gmail_v1.Gmail,
   id: string,
-  userId?: string,
+  userId?: string
 ): Promise<void> {
   if (!id) {
     throw new Error('Gmail message id is required.');
@@ -340,7 +341,7 @@ export async function trashMessage(
 
 export async function waitForMessage(
   gmailClient: gmail_v1.Gmail,
-  options: GmailWaitForMessageOptions,
+  options: GmailWaitForMessageOptions
 ): Promise<GmailMessage | undefined> {
   const maxAttempts = options.maxAttempts ?? 10;
   const intervalMs = options.intervalMs ?? 3000;

@@ -102,12 +102,7 @@
         "BRING_ENVIRONMENT",
         "BRING_CLIENT_URL"
       ],
-      "outputs": [
-        ".next/**",
-        "!.next/cache/**",
-        "dist/**",
-        "storybook-static/**"
-      ],
+      "outputs": [".next/**", "!.next/cache/**", "dist/**", "storybook-static/**"],
       "inputs": [
         "$TURBO_DEFAULT$",
         ".env.production.local",

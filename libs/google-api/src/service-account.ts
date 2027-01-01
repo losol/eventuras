@@ -1,8 +1,11 @@
 import { JWT } from 'google-auth-library';
+
 import type { ServiceAccountConfig, ServiceAccountKeyFile } from './types';
 
 function normalizePrivateKey(privateKey: string): string {
-  return privateKey.includes('-----BEGIN') ? privateKey.replaceAll(String.raw`\n`, '\n') : privateKey;
+  return privateKey.includes('-----BEGIN')
+    ? privateKey.replaceAll(String.raw`\n`, '\n')
+    : privateKey;
 }
 
 export function createServiceAccountClient(config: ServiceAccountConfig): JWT {
@@ -18,7 +21,7 @@ export function createServiceAccountClient(config: ServiceAccountConfig): JWT {
 export function createServiceAccountClientFromKey(
   keyFile: ServiceAccountKeyFile,
   scopes: string[],
-  subject?: string,
+  subject?: string
 ): JWT {
   return createServiceAccountClient({
     clientEmail: keyFile.client_email,

@@ -1,7 +1,9 @@
-import { Request, Response, NextFunction } from 'express';
-import { readFileSync, existsSync, watchFile } from 'node:fs';
-import { join } from 'node:path';
 import { timingSafeEqual } from 'node:crypto';
+import { existsSync, readFileSync, watchFile } from 'node:fs';
+import { join } from 'node:path';
+
+import { NextFunction, Request, Response } from 'express';
+
 import type { TenantsConfig } from '../config/schemas.js';
 
 const CONFIG_DIR = join(process.cwd(), 'data', 'config');
@@ -74,11 +76,7 @@ function constantTimeCompare(a: string, b: string): boolean {
  * Validates API key against tenant configuration
  * Future: will support JWT tokens, OAuth, etc.
  */
-export const authMiddleware = (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
+export const authMiddleware = (req: Request, res: Response, next: NextFunction) => {
   // Skip auth for health check endpoint
   if (req.path === '/') {
     return next();
@@ -92,17 +90,13 @@ export const authMiddleware = (
   }
 
   // Support both "Bearer <key>" and direct key
-  const providedKey = authHeader.startsWith('Bearer ')
-    ? authHeader.slice(7)
-    : authHeader;
+  const providedKey = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : authHeader;
 
   // Get cached tenants
   const tenants = getTenants();
 
   if (tenants.length === 0) {
-    return res
-      .status(500)
-      .json({ error: 'Server configuration error: No tenants configured' });
+    return res.status(500).json({ error: 'Server configuration error: No tenants configured' });
   }
 
   // Find tenant by matching API key using constant-time comparison

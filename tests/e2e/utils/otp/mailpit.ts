@@ -27,7 +27,7 @@ interface TokenResponse {
   expires_in?: number;
 }
 
-let cachedToken: { value: string; expiresAt: number; } | null = null;
+let cachedToken: { value: string; expiresAt: number } | null = null;
 
 /**
  * Bearer token for the oauth2-proxy in front of Mailpit, via the Keycloak

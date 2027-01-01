@@ -1,7 +1,7 @@
-import React from "react";
-import { useController, useFormContext } from "react-hook-form";
+import React from 'react';
+import { useController, useFormContext } from 'react-hook-form';
 
-import { Select as RatioSelect } from "@eventuras/ratio-ui/forms";
+import { Select as RatioSelect } from '@eventuras/ratio-ui/forms';
 
 export type SelectProps = {
   label?: string;
@@ -19,7 +19,7 @@ const Select: React.FC<SelectProps> = ({ label, name, options, testId }) => {
       label={label}
       options={options}
       value={field.value}
-      onSelectionChange={(value) => {
+      onSelectionChange={value => {
         field.onChange(value);
       }}
       onBlur={field.onBlur}

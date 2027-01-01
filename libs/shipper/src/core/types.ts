@@ -41,7 +41,7 @@ export class ShippingError extends Error {
   constructor(
     message: string,
     public readonly code?: string,
-    public readonly details?: unknown,
+    public readonly details?: unknown
   ) {
     super(message);
     this.name = 'ShippingError';

@@ -3,12 +3,11 @@
  */
 
 export {
-  hasShipperConfig,
-  getShipperConfig,
   getMissingEnvVars,
+  getShipperConfig,
+  hasShipperConfig,
   validateEnvConfig,
 } from './environment';
-
 export {
   validateAddress,
   validatePackage,

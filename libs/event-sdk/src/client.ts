@@ -85,9 +85,17 @@ const buildUrl = ({ baseUrl = '', path = {}, query = {}, url }: ResolvedOptions)
   const search = Object.entries(query).flatMap(([name, value]) =>
     (Array.isArray(value) ? value : [value])
       .filter(item => item !== undefined && item !== null)
-      .map(item => `${name}=${encodeURIComponent(item instanceof Date ? item.toISOString() : String(item))}`)
+      .map(
+        item =>
+          `${name}=${encodeURIComponent(item instanceof Date ? item.toISOString() : String(item))}`
+      )
   );
-  return baseUrl + (pathname.startsWith('/') ? '' : '/') + pathname + (search.length ? `?${search.join('&')}` : '');
+  return (
+    baseUrl +
+    (pathname.startsWith('/') ? '' : '/') +
+    pathname +
+    (search.length ? `?${search.join('&')}` : '')
+  );
 };
 
 const parseBody = async (response: Response) => {

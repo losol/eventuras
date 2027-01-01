@@ -1,15 +1,10 @@
 export {
   createOAuthClient,
-  generateOAuthConsentUrl,
   exchangeCodeForTokens,
+  generateOAuthConsentUrl,
   refreshOAuthToken,
 } from './auth';
-
-export {
-  createServiceAccountClient,
-  createServiceAccountClientFromKey,
-} from './service-account';
-
+export type { GmailAuthClient } from './gmail';
 export {
   buildRawMessage,
   createGmailClient,
@@ -22,24 +17,25 @@ export {
   trashMessage,
   waitForMessage,
 } from './gmail';
-
+export {
+  createServiceAccountClient,
+  createServiceAccountClientFromKey,
+} from './service-account';
 export type {
   AuthUrlOptions,
   GmailClient,
   GmailGetMessageOptions,
-  GmailMessageAddress,
   GmailMessage,
+  GmailMessageAddress,
   GmailMessagePart,
   GmailRecipient,
   GmailSearchOptions,
   GmailSearchResult,
   GmailSendOptions,
   GmailSendResult,
+  GmailWaitForMessageOptions,
   OAuthClientConfig,
   OAuthCredentials,
   ServiceAccountConfig,
   ServiceAccountKeyFile,
-  GmailWaitForMessageOptions,
 } from './types';
-
-export type { GmailAuthClient } from './gmail';

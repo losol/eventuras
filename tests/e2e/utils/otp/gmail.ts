@@ -1,3 +1,8 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import type { gmail_v1 } from 'googleapis';
+
 import {
   createGmailClient,
   createOAuthClient,
@@ -9,9 +14,6 @@ import {
   waitForMessage,
 } from '@eventuras/google-api';
 import { Logger } from '@eventuras/logger';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import type { gmail_v1 } from 'googleapis';
 
 import { extractLoginCode } from './code';
 

@@ -1,6 +1,7 @@
-import { Logger } from '@eventuras/logger';
-import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { expect } from '@playwright/test';
+
+import { Logger } from '@eventuras/logger';
 
 const logger = Logger.create({ namespace: 'e2e:registration' });
 
@@ -31,7 +32,9 @@ export const fillOutPaymentDetails = async (page: Page) => {
   logger.debug('Payment form submitted');
 
   // Wait for confirmation button to appear (indicates navigation to confirmation step)
-  await page.locator('[data-testid="registration-confirmation-button"]').waitFor({ state: 'visible', timeout: 15000 });
+  await page
+    .locator('[data-testid="registration-confirmation-button"]')
+    .waitFor({ state: 'visible', timeout: 15000 });
 };
 
 export const registerForEvent = async (

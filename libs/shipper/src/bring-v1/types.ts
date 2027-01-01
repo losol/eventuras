@@ -146,10 +146,13 @@ export function toBringAddress(address: Address): BringAddress {
     postalCode: address.postalCode,
     city: address.city,
     countryCode: address.countryCode,
-    contact: address.email || address.phone ? {
-      email: address.email,
-      phoneNumber: address.phone,
-    } : undefined,
+    contact:
+      address.email || address.phone
+        ? {
+            email: address.email,
+            phoneNumber: address.phone,
+          }
+        : undefined,
   };
 }
 

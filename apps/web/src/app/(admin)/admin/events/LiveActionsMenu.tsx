@@ -10,6 +10,7 @@ import { Link } from '@eventuras/ratio-ui-next/Link';
 import { RegistrationDto, RegistrationStatus } from '@/lib/eventuras-sdk';
 
 import { sendCertificateEmail, updateRegistrationStatus } from '../registrations/actions';
+
 interface LiveActionsMenuProps {
   registration: RegistrationDto;
   onStatusUpdate?: (registration: RegistrationDto) => void;

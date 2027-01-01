@@ -32,6 +32,7 @@ import {
   UserDto,
 } from '@/lib/eventuras-sdk';
 import { mapSelectedProductsToQuantity } from '@/utils/api/mappers';
+
 type AddUserToEventFormValues = {
   registrationType: string;
   freeRegistration: boolean;

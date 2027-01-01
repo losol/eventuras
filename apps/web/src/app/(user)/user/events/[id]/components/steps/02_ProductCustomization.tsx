@@ -13,6 +13,7 @@ import { ProductSelected } from '@/types';
 import { mapSelectedProductsToQuantity } from '@/utils/api/mappers';
 
 import { logStepComplete, logStepEntry, logUserAction } from '../../lib/eventFlowLogger';
+
 type SubmitCallback = (values: Map<string, number>) => void;
 export type Step02ProductCustomizationProps = {
   products: ProductDto[];

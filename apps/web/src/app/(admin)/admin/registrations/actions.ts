@@ -9,9 +9,9 @@ import { Logger } from '@eventuras/logger';
 import { readCorrelationIdFromResponse } from '@/lib/correlation-id';
 import { client } from '@/lib/eventuras-client';
 import {
+  type GetV3RegistrationsData,
   getV3Registrations,
   getV3RegistrationsById,
-  type GetV3RegistrationsData,
   PageResponseDtoOfRegistrationDto,
   patchV3RegistrationsById,
   postV3RegistrationsByIdCertificateSend,

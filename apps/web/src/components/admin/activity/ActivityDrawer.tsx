@@ -13,9 +13,9 @@ import { Stack } from '@eventuras/ratio-ui/layout/Stack';
 
 import type { BusinessEventDto } from '@/lib/eventuras-sdk';
 
-import { fetchEventActivity } from './activityActions';
 import { useActivityDrawer } from './ActivityDrawerProvider';
 import { ActivityTimeline } from './ActivityTimeline';
+import { fetchEventActivity } from './activityActions';
 import {
   ACTIVITY_SUBJECTS,
   type ActivityFilter,

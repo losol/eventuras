@@ -1,9 +1,11 @@
-import { EventDto } from '@eventuras/event-sdk';
-import { Logger } from '@eventuras/logger';
-import { expect } from '@playwright/test';
-import type { Page } from '@playwright/test';
 import fs, { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+
+import type { Page } from '@playwright/test';
+import { expect } from '@playwright/test';
+
+import { EventDto } from '@eventuras/event-sdk';
+import { Logger } from '@eventuras/logger';
 
 const logger = Logger.create({ namespace: 'e2e:event' });
 const STATE_DIR = 'tmp/state';

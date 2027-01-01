@@ -101,7 +101,7 @@
 }
 
 .titleLink::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
 }

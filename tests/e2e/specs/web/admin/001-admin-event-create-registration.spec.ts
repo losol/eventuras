@@ -1,8 +1,8 @@
 import { test } from '@playwright/test';
 
 import { addProductToEvent, writeCreatedEvent } from '../helpers/event';
-import { checkIfAccessToAdmin } from '../helpers/navigation';
 import { createTestEvent } from '../helpers/eventCreation';
+import { checkIfAccessToAdmin } from '../helpers/navigation';
 
 test.describe.configure({ mode: 'serial' });
 const eventName = `This is a playwright event - ${Math.floor(Date.now() / 1000 / 10)}`;

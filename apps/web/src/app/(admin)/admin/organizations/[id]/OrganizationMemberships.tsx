@@ -10,13 +10,15 @@ import { Section } from '@eventuras/ratio-ui/layout/Section';
 
 import { UserDto } from '@/lib/eventuras-sdk';
 
-import { addMember, setAdmin } from './actions';
 import AddMemberDrawer from './AddMemberDrawer';
+import { addMember, setAdmin } from './actions';
 import MemberProfile from './MemberProfile';
+
 const logger = Logger.create({
   namespace: 'web:admin:organizations',
   context: { component: 'OrganizationMemberships' },
 });
+
 import { useToast } from '@eventuras/ratio-ui/toast';
 export interface OrganizationMembershipsProps {
   organizationId: number;

@@ -1,10 +1,8 @@
 import { randomBytes } from 'node:crypto';
+
 import { uuidv7 } from 'uuidv7';
-import type {
-  TenantsConfig,
-  ChannelsConfig,
-  PluginsConfig,
-} from './schemas.js';
+
+import type { ChannelsConfig, PluginsConfig, TenantsConfig } from './schemas.js';
 
 /**
  * Generate default tenants configuration with a single default tenant
@@ -26,9 +24,7 @@ export function generateDefaultTenantsConfig(): TenantsConfig {
  * Generate default channels configuration
  * Creates a discord-bot channel for the default tenant
  */
-export function generateDefaultChannelsConfig(
-  tenantId: string,
-): ChannelsConfig {
+export function generateDefaultChannelsConfig(tenantId: string): ChannelsConfig {
   const channelId = uuidv7();
   const tenantPrefix = tenantId.toUpperCase().replaceAll('-', '_');
 

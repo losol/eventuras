@@ -1,9 +1,10 @@
-import { Logger } from '@eventuras/logger';
 import { test as setup } from '@playwright/test';
 
-import { loginPersona } from '../web/helpers/auth';
-import { getAccessTokenFromAuthFile } from '../shared/api-helpers';
+import { Logger } from '@eventuras/logger';
+
 import { adminEmail, orgAdminEmail } from '../../utils/personas';
+import { getAccessTokenFromAuthFile } from '../shared/api-helpers';
+import { loginPersona } from '../web/helpers/auth';
 
 const logger = Logger.create({ namespace: 'e2e:grant-admin' });
 

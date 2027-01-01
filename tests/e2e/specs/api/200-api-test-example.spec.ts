@@ -12,9 +12,11 @@
  * - Auth storage files must exist (tmp/auth/admin.json, tmp/auth/user.json)
  */
 
-import { test, expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+
 import { EventDto } from '@eventuras/event-sdk';
-import { adminApi, userApi, publicApiRequest } from '../shared/api-helpers';
+
+import { adminApi, publicApiRequest, userApi } from '../shared/api-helpers';
 
 /**
  * Paginated response from the backend API

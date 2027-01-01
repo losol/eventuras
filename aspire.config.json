@@ -1,5 +1,5 @@
 {
-    "appHost": {
-        "path": "apps/api/src/Eventuras.AppHost/Eventuras.AppHost.csproj"
-    }
+  "appHost": {
+    "path": "apps/api/src/Eventuras.AppHost/Eventuras.AppHost.csproj"
+  }
 }

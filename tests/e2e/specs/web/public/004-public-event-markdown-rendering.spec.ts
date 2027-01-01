@@ -11,12 +11,13 @@
  * since this test is about rendering, not the editor.
  */
 
-import { Logger } from '@eventuras/logger';
 import { expect, test } from '@playwright/test';
 
-import { getEventFromApi, writeCreatedEvent } from '../helpers/event';
+import { Logger } from '@eventuras/logger';
+
 import { adminApi } from '../../shared/api-helpers';
 import { generateTestEventData } from '../../shared/testEventData';
+import { getEventFromApi, writeCreatedEvent } from '../helpers/event';
 
 const logger = Logger.create({ namespace: 'e2e:markdown-rendering' });
 

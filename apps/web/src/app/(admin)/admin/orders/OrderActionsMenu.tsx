@@ -21,13 +21,13 @@ import { canCancelOrder, canInvoiceOrder, canVerifyOrder, orderTotals } from '@/
 import { getPaymentMethodLabel } from '@/lib/paymentMethod';
 
 import { cancelOrderAction, invoiceOrderAction, verifyOrderAction } from './actions';
+import { CustomerFieldReview } from '../events/[id]/invoicing/CustomerFieldReview';
 import {
   FieldChoices,
   fieldsToUpdate,
   needsReview,
   overwriteAll,
 } from '../events/[id]/invoicing/customerFieldChoices';
-import { CustomerFieldReview } from '../events/[id]/invoicing/CustomerFieldReview';
 import { directDelivery } from '../events/[id]/invoicing/invoiceDelivery';
 import { previewInvoice } from '../events/[id]/invoicing/invoicingActions';
 

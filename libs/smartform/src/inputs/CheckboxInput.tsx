@@ -1,7 +1,6 @@
 import React, { FC, InputHTMLAttributes, ReactNode } from 'react';
 import { useFormContext } from 'react-hook-form';
 
-
 export const styles = {
   container: 'my-2',
   checkbox:
