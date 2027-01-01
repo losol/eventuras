@@ -1,5 +1,14 @@
 # @eventuras/web
 
+## 3.18.1
+
+### Patch Changes
+
+- 4d367fc: Update the Markdown editor to `@eventuras/scribo-markdown` 0.11.2. The bullet and numbered list items in the toolbar now work, the toolbar and link editor can be used from the keyboard, and only complete web, email and phone links are accepted.
+- Updated dependencies [840f74d]
+- Updated dependencies [9e6ef27]
+  - @eventuras/event-sdk@4.0.0
+
 ## 3.18.0
 
 ### Minor Changes
