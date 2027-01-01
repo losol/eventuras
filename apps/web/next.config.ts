@@ -39,13 +39,7 @@ const nextConfig: NextConfig = {
     },
   },
 
-  transpilePackages: [
-    '@eventuras/smartform',
-    '@eventuras/fides-auth-next',
-    '@eventuras/markdown',
-    '@xstate/store',
-    '@xstate/store-react',
-  ],
+  transpilePackages: ['@eventuras/smartform', '@eventuras/fides-auth-next', '@eventuras/markdown'],
 
   allowedDevOrigins: process.env.APPLICATION_URL
     ? [new URL(process.env.APPLICATION_URL).hostname]
@@ -65,9 +59,7 @@ export default withSentryConfig(withNextIntl(nextConfig), {
   tunnelRoute: '/monitoring',
   // GlitchTip does not accept sourcemap uploads — omit org/project/authToken
   // so the Sentry CLI does not try to upload during build.
-  // Strip Sentry's debug logging to keep the client bundle small (matches
-  // apps/historia's webpack treeshake config; addresses prior bundle-size
-  // concern that motivated removing Sentry from the frontend in #743).
+  // Strip Sentry's debug logging to keep the client bundle small (#743).
   webpack: {
     treeshake: { removeDebugLogging: true },
   },

@@ -140,9 +140,6 @@ importers:
       '@xstate/react':
         specifier: ^6.1.0
         version: 6.1.0(@types/react@19.3.4)(react@19.3.1)(xstate@5.33.5)
-      '@xstate/store':
-        specifier: 4.3.0
-        version: 4.3.0(xstate@5.33.5)
       next:
         specifier: 16.5.3
         version: 16.5.3(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
@@ -2988,14 +2985,6 @@ packages:
     peerDependencies:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
       xstate: ^5.28.0
-    peerDependenciesMeta:
-      xstate:
-        optional: true
-
-  '@xstate/store@4.3.0':
-    resolution: {integrity: sha512-Zoe4h8aqsSZLV8KRmwdpfYbfkmHrfZZunKLAB09xz5LwfPQRKyZhDBnQiTaXV3nKe0defaDg+L2N0XHcsa60AQ==}
-    peerDependencies:
-      xstate: ^5.0.0
     peerDependenciesMeta:
       xstate:
         optional: true
@@ -7562,10 +7551,6 @@ snapshots:
       xstate: 5.33.5
     transitivePeerDependencies:
       - '@types/react'
-
-  '@xstate/store@4.3.0(xstate@5.33.5)':
-    optionalDependencies:
-      xstate: 5.33.5
 
   '@xtuc/ieee754@1.2.0':
     optional: true
