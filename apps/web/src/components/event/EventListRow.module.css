@@ -1,0 +1,5 @@
+/* Block spacing adds to the line-clamp height and reveals part of the next line. */
+.excerpt * {
+  margin-block: 0;
+  padding-block: 0;
+}
