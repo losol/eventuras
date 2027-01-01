@@ -1,5 +1,3 @@
-/* eslint no-process-env: 0 */
-
 import { Logger } from '@eventuras/logger';
 import { test as setup } from '@playwright/test';
 

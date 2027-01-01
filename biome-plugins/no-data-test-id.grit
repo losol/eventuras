@@ -1,0 +1,6 @@
+language js
+
+JsxAttribute(name=$name) as $attribute where {
+  $name <: r"data-test-id",
+  register_diagnostic(span=$attribute, message="Use data-testid instead of data-test-id.", severity="error")
+}

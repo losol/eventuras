@@ -1,5 +1,3 @@
-/* eslint no-process-env: 0 */
-
 import { defineConfig, devices } from '@playwright/test';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

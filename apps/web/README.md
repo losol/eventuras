@@ -33,7 +33,7 @@ npm run storybook
 ## Logging
 
 Use `import { Logger } from '@eventuras/logger'` for Logging - it internally uses debugger and you can assign namespaces to filter out unwanted logs.
-Using console.log will throw an eslint error - which means for commits no console.log(or any use of console) will be allowed.
+Don't use `console.log`.
 
 ## API swagger documentation
 
@@ -50,7 +50,7 @@ Unfortunately tsc ignores tsconfig (see why section of <https://github.com/gusta
 
 ## Code style
 
-We are open to most standards, as long as there is one. We were inspired by [joshchus setup](https://dev.to/joshchu/how-to-setup-prettier-eslint-husky-and-lint-staged-with-a-nextjs-and-typescript-project-i7b)
+[Biome](https://biomejs.dev) lints and formats the code. The rules are in `biome.json` at the repository root; run `pnpm lint:fix` to apply them.
 
 ## Translations
 

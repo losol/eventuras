@@ -117,7 +117,8 @@
       ]
     },
     "lint": {
-      "dependsOn": ["^lint"]
+      "dependsOn": ["^lint"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/biome.json", "$TURBO_ROOT$/biome-plugins/**"]
     },
     "lint:fix": {
       "dependsOn": ["^lint:fix"]

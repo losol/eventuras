@@ -1,5 +1,3 @@
-/* eslint no-process-env: 0 */
-
 import { test as setup, expect } from '@playwright/test';
 
 setup('web app is reachable', async ({ request }) => {

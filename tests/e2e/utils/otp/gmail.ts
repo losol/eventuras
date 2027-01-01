@@ -1,5 +1,3 @@
-/* eslint no-process-env: 0 */
-
 import {
   createGmailClient,
   createOAuthClient,

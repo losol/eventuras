@@ -1,5 +1,3 @@
-/* eslint no-process-env: 0 */
-
 import { test } from '@playwright/test';
 
 import { addProductToEvent, writeCreatedEvent } from '../helpers/event';

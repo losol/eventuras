@@ -49,8 +49,7 @@ updates:
         versions: ["0.16.1", "0.16.2"]
     groups:
       # Order matters: a dependency joins the FIRST group it matches.
-      # Keep the specific groups above the catch-all minor/patch group, and
-      # typescript-eslint above the broad eslint group.
+      # Keep the specific groups above the catch-all minor/patch group.
       react:
         patterns:
           - "react"
@@ -71,13 +70,6 @@ updates:
         patterns:
           - "storybook"
           - "@storybook/*"
-      typescript-eslint:
-        patterns:
-          - "typescript-eslint"
-          - "@typescript-eslint/*"
-      eslint:
-        patterns:
-          - "*eslint*"
       vite:
         patterns:
           - "vite"

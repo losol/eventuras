@@ -47,7 +47,6 @@ function ensureConfigured() {
   if (isConfigured) return;
 
   // Synchronous import - config.server is a regular module
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { appConfig } = require('@/config.server');
 
   const baseUrl = appConfig.env.BACKEND_URL as string;
@@ -207,4 +206,5 @@ function ensureConfigured() {
 // (admin pages are server-rendered, not statically generated)
 
 export { client } from '@eventuras/event-sdk';
+
 export { ensureConfigured };

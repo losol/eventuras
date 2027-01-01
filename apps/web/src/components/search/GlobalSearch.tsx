@@ -37,8 +37,8 @@ import {
   withItemOffsets,
 } from '@/lib/search-results';
 
-import { searchSite } from './searchActions';
 import { SearchResultItem } from './SearchResultItem';
+import { searchSite } from './searchActions';
 
 const SHORTCUT = 'mod+k';
 const DEBOUNCE_MS = 250;
@@ -136,12 +136,11 @@ function SearchPanel({ onClose }: Readonly<{ onClose: () => void }>) {
     return () => clearTimeout(timer);
   }, [query]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: optionId only depends on baseId, which is stable
   useEffect(() => {
     if (activeIndex >= 0) {
       document.getElementById(optionId(activeIndex))?.scrollIntoView({ block: 'nearest' });
     }
-    // optionId only depends on baseId, which is stable.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeIndex]);
 
   const handleChange = (value: string) => {
