@@ -1468,7 +1468,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -1476,7 +1476,7 @@ headers?: {
  * 
  */
 export const getV3UsersById = (options: Options<GetV3UsersByIdData>) =>
-  request<UserDto, unknown>('GET', '/v3/users/{id}', options);
+  request<UserDto, unknown>('GET', "/v3/users/{id}", options);
 
 export type PutV3UsersByIdData = {
 path: {
@@ -1486,7 +1486,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: UserFormDto;
 };
@@ -1495,7 +1495,7 @@ body: UserFormDto;
  * 
  */
 export const putV3UsersById = (options: Options<PutV3UsersByIdData>) =>
-  request<UserDto, unknown>('PUT', '/v3/users/{id}', options);
+  request<UserDto, unknown>('PUT', "/v3/users/{id}", options);
 
 export type GetV3UsersData = {
 query?: {
@@ -1514,7 +1514,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -1522,14 +1522,14 @@ headers?: {
  * 
  */
 export const getV3Users = (options?: Options<GetV3UsersData>) =>
-  request<PageResponseDtoOfUserDto, unknown>('GET', '/v3/users', options);
+  request<PageResponseDtoOfUserDto, unknown>('GET', "/v3/users", options);
 
 export type PostV3UsersData = {
 headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: UserFormDto;
 };
@@ -1538,14 +1538,14 @@ body: UserFormDto;
  * 
  */
 export const postV3Users = (options: Options<PostV3UsersData>) =>
-  request<UserDto, unknown>('POST', '/v3/users', options);
+  request<UserDto, unknown>('POST', "/v3/users", options);
 
 export type GetV3UserprofileData = {
 headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -1553,14 +1553,14 @@ headers?: {
  * Gets information about the current user. Creates a new user if no user with the email exists.
  */
 export const getV3Userprofile = (options?: Options<GetV3UserprofileData>) =>
-  request<UserDto, unknown>('GET', '/v3/userprofile', options);
+  request<UserDto, unknown>('GET', "/v3/userprofile", options);
 
 export type PutV3UserprofileData = {
 headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: UserFormDto;
 };
@@ -1569,14 +1569,14 @@ body: UserFormDto;
  * 
  */
 export const putV3Userprofile = (options: Options<PutV3UserprofileData>) =>
-  request<UserDto, unknown>('PUT', '/v3/userprofile', options);
+  request<UserDto, unknown>('PUT', "/v3/userprofile", options);
 
 export type GetV3SystemDatabaseData = {
 headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -1584,7 +1584,7 @@ headers?: {
  * 
  */
 export const getV3SystemDatabase = (options?: Options<GetV3SystemDatabaseData>) =>
-  request<unknown, unknown>('GET', '/v3/system/database', options);
+  request<unknown, unknown>('GET', "/v3/system/database", options);
 
 export type GetV3SearchData = {
 query?: {
@@ -1605,7 +1605,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -1615,7 +1615,7 @@ headers?: {
  * Matches q (trimmed, 2 to 100 characters, case-insensitive) and returns results grouped by type, up to limit items per group. A shorter query returns 400. Groups depend on the caller: anyone gets Event (titles of events that are not drafts or archived, upcoming first, then past) and Collection (names of collections that are not archived), limited to the site's organization when one is resolved. Signed-in users also get MyRegistration (their own registrations, by event title). Admins of the current organization (Eventuras-Org-Id header, else orgId query parameter, else hostname) and system admins with an organization selected get that organization's events including drafts, its members (User: name, email, phone), and its Registration and Order matches (id, names, emails, event title). Admin results never include other organizations. URLs are relative web paths. Types limits the groups; types the caller may not see are ignored.
  */
 export const getV3Search = (options?: Options<GetV3SearchData>) =>
-  request<SearchResultDto, ProblemDetails>('GET', '/v3/search', options);
+  request<SearchResultDto, ProblemDetails>('GET', "/v3/search", options);
 
 export type PostV3RegistrationsByIdCertificateSendData = {
 path: {
@@ -1625,7 +1625,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -1633,7 +1633,7 @@ headers?: {
  * 
  */
 export const postV3RegistrationsByIdCertificateSend = (options: Options<PostV3RegistrationsByIdCertificateSendData>) =>
-  request<unknown, unknown>('POST', '/v3/registrations/{id}/certificate/send', options);
+  request<unknown, unknown>('POST', "/v3/registrations/{id}/certificate/send", options);
 
 export type GetV3RegistrationsByIdOrdersData = {
 path: {
@@ -1643,7 +1643,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -1651,7 +1651,7 @@ headers?: {
  * 
  */
 export const getV3RegistrationsByIdOrders = (options: Options<GetV3RegistrationsByIdOrdersData>) =>
-  request<Array<OrderDto>, unknown>('GET', '/v3/registrations/{id}/orders', options);
+  request<Array<OrderDto>, unknown>('GET', "/v3/registrations/{id}/orders", options);
 
 export type PostV3RegistrationsByIdOrdersData = {
 path: {
@@ -1661,7 +1661,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: NewRegistrationOrderDto;
 };
@@ -1670,7 +1670,7 @@ body: NewRegistrationOrderDto;
  * 
  */
 export const postV3RegistrationsByIdOrders = (options: Options<PostV3RegistrationsByIdOrdersData>) =>
-  request<unknown, unknown>('POST', '/v3/registrations/{id}/orders', options);
+  request<unknown, unknown>('POST', "/v3/registrations/{id}/orders", options);
 
 export type PostV3RegistrationsByIdProductsData = {
 path: {
@@ -1680,7 +1680,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: OrderUpdateRequestDto;
 };
@@ -1689,7 +1689,7 @@ body: OrderUpdateRequestDto;
  * 
  */
 export const postV3RegistrationsByIdProducts = (options: Options<PostV3RegistrationsByIdProductsData>) =>
-  request<unknown, unknown>('POST', '/v3/registrations/{id}/products', options);
+  request<unknown, unknown>('POST', "/v3/registrations/{id}/products", options);
 
 export type GetV3RegistrationsData = {
 query?: {
@@ -1721,7 +1721,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -1731,14 +1731,14 @@ headers?: {
  * Retrieves registrations with optional export to Excel based on the Accept header.
  */
 export const getV3Registrations = (options?: Options<GetV3RegistrationsData>) =>
-  request<PageResponseDtoOfRegistrationDto, ProblemDetails>('GET', '/v3/registrations', options);
+  request<PageResponseDtoOfRegistrationDto, ProblemDetails>('GET', "/v3/registrations", options);
 
 export type PostV3RegistrationsData = {
 headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: NewRegistrationDto;
 };
@@ -1747,7 +1747,7 @@ body: NewRegistrationDto;
  * 
  */
 export const postV3Registrations = (options: Options<PostV3RegistrationsData>) =>
-  request<RegistrationDto, unknown>('POST', '/v3/registrations', options);
+  request<RegistrationDto, unknown>('POST', "/v3/registrations", options);
 
 export type GetV3RegistrationsByIdData = {
 path: {
@@ -1782,7 +1782,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -1790,7 +1790,7 @@ headers?: {
  * 
  */
 export const getV3RegistrationsById = (options: Options<GetV3RegistrationsByIdData>) =>
-  request<RegistrationDto, unknown>('GET', '/v3/registrations/{id}', options);
+  request<RegistrationDto, unknown>('GET', "/v3/registrations/{id}", options);
 
 export type PutV3RegistrationsByIdData = {
 path: {
@@ -1800,7 +1800,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: RegistrationUpdateDto;
 };
@@ -1809,7 +1809,7 @@ body: RegistrationUpdateDto;
  * 
  */
 export const putV3RegistrationsById = (options: Options<PutV3RegistrationsByIdData>) =>
-  request<RegistrationDto, unknown>('PUT', '/v3/registrations/{id}', options);
+  request<RegistrationDto, unknown>('PUT', "/v3/registrations/{id}", options);
 
 export type PatchV3RegistrationsByIdData = {
 path: {
@@ -1819,7 +1819,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: RegistrationPatchDto;
 };
@@ -1830,7 +1830,7 @@ body: RegistrationPatchDto;
  * Updates specific fields of a registration using JSON Merge Patch semantics. Settable fields: Status, Type, Notes, PaymentMethod, CertificateComment, CustomerVatNumber, CustomerInvoiceReference. Fields omitted from the body are untouched; string fields set to null clear the corresponding value.
  */
 export const patchV3RegistrationsById = (options: Options<PatchV3RegistrationsByIdData>) =>
-  request<RegistrationDto, ProblemDetails>('PATCH', '/v3/registrations/{id}', options);
+  request<RegistrationDto, ProblemDetails>('PATCH', "/v3/registrations/{id}", options);
 
 export type DeleteV3RegistrationsByIdData = {
 path: {
@@ -1840,7 +1840,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -1848,7 +1848,7 @@ headers?: {
  * 
  */
 export const deleteV3RegistrationsById = (options: Options<DeleteV3RegistrationsByIdData>) =>
-  request<unknown, unknown>('DELETE', '/v3/registrations/{id}', options);
+  request<unknown, unknown>('DELETE', "/v3/registrations/{id}", options);
 
 export type PostV3RegistrationsMeByEventIdData = {
 path: {
@@ -1861,7 +1861,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -1869,7 +1869,7 @@ headers?: {
  * Alias for POST /v3/registrations
  */
 export const postV3RegistrationsMeByEventId = (options: Options<PostV3RegistrationsMeByEventIdData>) =>
-  request<RegistrationDto, unknown>('POST', '/v3/registrations/me/{eventId}', options);
+  request<RegistrationDto, unknown>('POST', "/v3/registrations/me/{eventId}", options);
 
 export type GetV3ProductsByProductIdSummaryData = {
 path: {
@@ -1879,7 +1879,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -1887,14 +1887,14 @@ headers?: {
  * 
  */
 export const getV3ProductsByProductIdSummary = (options: Options<GetV3ProductsByProductIdSummaryData>) =>
-  request<ProductDeliverySummaryDto, unknown>('GET', '/v3/products/{productId}/summary', options);
+  request<ProductDeliverySummaryDto, unknown>('GET', "/v3/products/{productId}/summary", options);
 
 export type GetV3UserprofilePurposesData = {
 headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -1904,7 +1904,7 @@ headers?: {
  * Returns each current organization-scoped processing purpose in the current organization (purposes decided per registration are left out) (resolved from the Eventuras-Org-Id header, else the orgId query parameter, else the request hostname) with the signed-in user's organization-wide decision and what it amounts to: mayProcess is the value to enforce, mustAsk says the user should be asked. Ordered by code.
  */
 export const getV3UserprofilePurposes = (options?: Options<GetV3UserprofilePurposesData>) =>
-  request<Array<MyPurposeDto>, ProblemDetails>('GET', '/v3/userprofile/purposes', options);
+  request<Array<MyPurposeDto>, ProblemDetails>('GET', "/v3/userprofile/purposes", options);
 
 export type PutV3UserprofilePurposesByCodeData = {
 path: {
@@ -1914,7 +1914,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: PurposeDecisionFormDto;
 };
@@ -1925,14 +1925,14 @@ body: PurposeDecisionFormDto;
  * Records the signed-in user's organization-wide decision on the current version of a purpose in the current organization: Denied reserves against a reservation or declines a consent, Allowed accepts. Every change is logged as a business event on the user. 404 when the organization has no current purpose with the code; 400 when the purpose is decided per registration.
  */
 export const putV3UserprofilePurposesByCode = (options: Options<PutV3UserprofilePurposesByCodeData>) =>
-  request<MyPurposeDto, ProblemDetails>('PUT', '/v3/userprofile/purposes/{code}', options);
+  request<MyPurposeDto, ProblemDetails>('PUT', "/v3/userprofile/purposes/{code}", options);
 
 export type GetV3ProcessingPurposesData = {
 headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -1942,14 +1942,14 @@ headers?: {
  * Returns the current version of each processing purpose in the current organization (resolved from the Eventuras-Org-Id header, else the orgId query parameter, else the request hostname), ordered by code. Retired purposes and superseded versions are left out. Requires the caller to be SystemAdmin or an Admin member of the resolved organization.
  */
 export const getV3ProcessingPurposes = (options?: Options<GetV3ProcessingPurposesData>) =>
-  request<Array<ProcessingPurposeDto>, ProblemDetails>('GET', '/v3/processing-purposes', options);
+  request<Array<ProcessingPurposeDto>, ProblemDetails>('GET', "/v3/processing-purposes", options);
 
 export type PostV3ProcessingPurposesData = {
 headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: ProcessingPurposeFormDto;
 };
@@ -1960,14 +1960,14 @@ body: ProcessingPurposeFormDto;
  * Creates version 1 of a new processing purpose in the current organization (resolved like the list endpoint). SystemAdmin only. A code the organization already uses, in any version, is a conflict; a purpose covering special category data must be a Consent.
  */
 export const postV3ProcessingPurposes = (options: Options<PostV3ProcessingPurposesData>) =>
-  request<ProcessingPurposeDto, ProblemDetails>('POST', '/v3/processing-purposes', options);
+  request<ProcessingPurposeDto, ProblemDetails>('POST', "/v3/processing-purposes", options);
 
 export type GetV3OrganizationPaymentMethodsData = {
 headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -1977,7 +1977,7 @@ headers?: {
  * Returns every payment method the current organization (resolved from the Eventuras-Org-Id header, else the orgId query parameter, else the request hostname) has, active or not, ordered by provider. Requires the caller to be SystemAdmin or an Admin member of the organization.
  */
 export const getV3OrganizationPaymentMethods = (options?: Options<GetV3OrganizationPaymentMethodsData>) =>
-  request<Array<OrganizationPaymentMethodDto>, ProblemDetails>('GET', '/v3/organization-payment-methods', options);
+  request<Array<OrganizationPaymentMethodDto>, ProblemDetails>('GET', "/v3/organization-payment-methods", options);
 
 export type PutV3OrganizationPaymentMethodsByProviderData = {
 path: {
@@ -1987,7 +1987,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: OrganizationPaymentMethodFormDto;
 };
@@ -1998,7 +1998,7 @@ body: OrganizationPaymentMethodFormDto;
  * Sets whether the method is active, admin-only and the default. Making it the default unsets the previous one; the default must be active. Requires the caller to be SystemAdmin or an Admin member of the organization.
  */
 export const putV3OrganizationPaymentMethodsByProvider = (options: Options<PutV3OrganizationPaymentMethodsByProviderData>) =>
-  request<OrganizationPaymentMethodDto, ProblemDetails>('PUT', '/v3/organization-payment-methods/{provider}', options);
+  request<OrganizationPaymentMethodDto, ProblemDetails>('PUT', "/v3/organization-payment-methods/{provider}", options);
 
 export type GetV3OrganizationsByOrganizationIdMembersByUserIdRolesData = {
 path: {
@@ -2009,7 +2009,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2017,7 +2017,7 @@ headers?: {
  * 
  */
 export const getV3OrganizationsByOrganizationIdMembersByUserIdRoles = (options: Options<GetV3OrganizationsByOrganizationIdMembersByUserIdRolesData>) =>
-  request<Array<string>, unknown>('GET', '/v3/organizations/{organizationId}/members/{userId}/roles', options);
+  request<Array<string>, unknown>('GET', "/v3/organizations/{organizationId}/members/{userId}/roles", options);
 
 export type PostV3OrganizationsByOrganizationIdMembersByUserIdRolesData = {
 path: {
@@ -2028,7 +2028,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: RoleRequestDto;
 };
@@ -2037,7 +2037,7 @@ body: RoleRequestDto;
  * 
  */
 export const postV3OrganizationsByOrganizationIdMembersByUserIdRoles = (options: Options<PostV3OrganizationsByOrganizationIdMembersByUserIdRolesData>) =>
-  request<Array<string>, unknown>('POST', '/v3/organizations/{organizationId}/members/{userId}/roles', options);
+  request<Array<string>, unknown>('POST', "/v3/organizations/{organizationId}/members/{userId}/roles", options);
 
 export type DeleteV3OrganizationsByOrganizationIdMembersByUserIdRolesData = {
 path: {
@@ -2048,7 +2048,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: RoleRequestDto;
 };
@@ -2057,7 +2057,7 @@ body: RoleRequestDto;
  * 
  */
 export const deleteV3OrganizationsByOrganizationIdMembersByUserIdRoles = (options: Options<DeleteV3OrganizationsByOrganizationIdMembersByUserIdRolesData>) =>
-  request<Array<string>, unknown>('DELETE', '/v3/organizations/{organizationId}/members/{userId}/roles', options);
+  request<Array<string>, unknown>('DELETE', "/v3/organizations/{organizationId}/members/{userId}/roles", options);
 
 export type PutV3OrganizationsByOrganizationIdMembersByUserIdData = {
 path: {
@@ -2068,7 +2068,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2076,7 +2076,7 @@ headers?: {
  * 
  */
 export const putV3OrganizationsByOrganizationIdMembersByUserId = (options: Options<PutV3OrganizationsByOrganizationIdMembersByUserIdData>) =>
-  request<unknown, unknown>('PUT', '/v3/organizations/{organizationId}/members/{userId}', options);
+  request<unknown, unknown>('PUT', "/v3/organizations/{organizationId}/members/{userId}", options);
 
 export type DeleteV3OrganizationsByOrganizationIdMembersByUserIdData = {
 path: {
@@ -2087,7 +2087,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2095,14 +2095,14 @@ headers?: {
  * 
  */
 export const deleteV3OrganizationsByOrganizationIdMembersByUserId = (options: Options<DeleteV3OrganizationsByOrganizationIdMembersByUserIdData>) =>
-  request<unknown, unknown>('DELETE', '/v3/organizations/{organizationId}/members/{userId}', options);
+  request<unknown, unknown>('DELETE', "/v3/organizations/{organizationId}/members/{userId}", options);
 
 export type GetV3OrganizationsData = {
 headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2110,14 +2110,14 @@ headers?: {
  * 
  */
 export const getV3Organizations = (options?: Options<GetV3OrganizationsData>) =>
-  request<Array<OrganizationDto>, unknown>('GET', '/v3/organizations', options);
+  request<Array<OrganizationDto>, unknown>('GET', "/v3/organizations", options);
 
 export type PostV3OrganizationsData = {
 headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: OrganizationFormDto;
 };
@@ -2126,7 +2126,7 @@ body: OrganizationFormDto;
  * 
  */
 export const postV3Organizations = (options: Options<PostV3OrganizationsData>) =>
-  request<OrganizationDto, unknown>('POST', '/v3/organizations', options);
+  request<OrganizationDto, unknown>('POST', "/v3/organizations", options);
 
 export type GetV3OrganizationsByOrganizationIdData = {
 path: {
@@ -2136,7 +2136,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2144,7 +2144,7 @@ headers?: {
  * 
  */
 export const getV3OrganizationsByOrganizationId = (options: Options<GetV3OrganizationsByOrganizationIdData>) =>
-  request<OrganizationDto, unknown>('GET', '/v3/organizations/{organizationId}', options);
+  request<OrganizationDto, unknown>('GET', "/v3/organizations/{organizationId}", options);
 
 export type PutV3OrganizationsByOrganizationIdData = {
 path: {
@@ -2154,7 +2154,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: OrganizationFormDto;
 };
@@ -2163,7 +2163,7 @@ body: OrganizationFormDto;
  * 
  */
 export const putV3OrganizationsByOrganizationId = (options: Options<PutV3OrganizationsByOrganizationIdData>) =>
-  request<OrganizationDto, unknown>('PUT', '/v3/organizations/{organizationId}', options);
+  request<OrganizationDto, unknown>('PUT', "/v3/organizations/{organizationId}", options);
 
 export type DeleteV3OrganizationsByOrganizationIdData = {
 path: {
@@ -2173,7 +2173,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2181,7 +2181,7 @@ headers?: {
  * 
  */
 export const deleteV3OrganizationsByOrganizationId = (options: Options<DeleteV3OrganizationsByOrganizationIdData>) =>
-  request<unknown, unknown>('DELETE', '/v3/organizations/{organizationId}', options);
+  request<unknown, unknown>('DELETE', "/v3/organizations/{organizationId}", options);
 
 export type GetV3OrganizationsByOrganizationIdSettingsData = {
 path: {
@@ -2191,7 +2191,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2199,7 +2199,7 @@ headers?: {
  * 
  */
 export const getV3OrganizationsByOrganizationIdSettings = (options: Options<GetV3OrganizationsByOrganizationIdSettingsData>) =>
-  request<Array<OrganizationSettingDto>, unknown>('GET', '/v3/organizations/{organizationId}/settings', options);
+  request<Array<OrganizationSettingDto>, unknown>('GET', "/v3/organizations/{organizationId}/settings", options);
 
 export type PutV3OrganizationsByOrganizationIdSettingsData = {
 path: {
@@ -2209,7 +2209,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: OrganizationSettingValueDto;
 };
@@ -2218,7 +2218,7 @@ body: OrganizationSettingValueDto;
  * 
  */
 export const putV3OrganizationsByOrganizationIdSettings = (options: Options<PutV3OrganizationsByOrganizationIdSettingsData>) =>
-  request<unknown, unknown>('PUT', '/v3/organizations/{organizationId}/settings', options);
+  request<unknown, unknown>('PUT', "/v3/organizations/{organizationId}/settings", options);
 
 export type PostV3OrganizationsByOrganizationIdSettingsData = {
 path: {
@@ -2228,7 +2228,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: Array<OrganizationSettingValueDto>;
 };
@@ -2237,7 +2237,7 @@ body: Array<OrganizationSettingValueDto>;
  * 
  */
 export const postV3OrganizationsByOrganizationIdSettings = (options: Options<PostV3OrganizationsByOrganizationIdSettingsData>) =>
-  request<unknown, unknown>('POST', '/v3/organizations/{organizationId}/settings', options);
+  request<unknown, unknown>('POST', "/v3/organizations/{organizationId}/settings", options);
 
 export type GetV3OrdersByIdData = {
 path: {
@@ -2251,7 +2251,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2259,7 +2259,7 @@ headers?: {
  * 
  */
 export const getV3OrdersById = (options: Options<GetV3OrdersByIdData>) =>
-  request<OrderDto, unknown>('GET', '/v3/orders/{id}', options);
+  request<OrderDto, unknown>('GET', "/v3/orders/{id}", options);
 
 export type PatchV3OrdersByIdData = {
 path: {
@@ -2269,7 +2269,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: OrderPatchDto;
 };
@@ -2280,7 +2280,7 @@ body: OrderPatchDto;
  * Updates specific fields of an order. Only Status, Comments, and PaymentMethod can be modified.
  */
 export const patchV3OrdersById = (options: Options<PatchV3OrdersByIdData>) =>
-  request<OrderDto, ProblemDetails>('PATCH', '/v3/orders/{id}', options);
+  request<OrderDto, ProblemDetails>('PATCH', "/v3/orders/{id}", options);
 
 export type PutV3OrdersByIdData = {
 path: {
@@ -2290,7 +2290,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: OrderUpdateRequestDto;
 };
@@ -2299,7 +2299,7 @@ body: OrderUpdateRequestDto;
  * 
  */
 export const putV3OrdersById = (options: Options<PutV3OrdersByIdData>) =>
-  request<unknown, unknown>('PUT', '/v3/orders/{id}', options);
+  request<unknown, unknown>('PUT', "/v3/orders/{id}", options);
 
 export type DeleteV3OrdersByIdData = {
 path: {
@@ -2309,7 +2309,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2317,7 +2317,7 @@ headers?: {
  * 
  */
 export const deleteV3OrdersById = (options: Options<DeleteV3OrdersByIdData>) =>
-  request<unknown, unknown>('DELETE', '/v3/orders/{id}', options);
+  request<unknown, unknown>('DELETE', "/v3/orders/{id}", options);
 
 export type GetV3OrdersData = {
 query?: {
@@ -2350,7 +2350,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2358,14 +2358,14 @@ headers?: {
  * 
  */
 export const getV3Orders = (options?: Options<GetV3OrdersData>) =>
-  request<unknown, unknown>('GET', '/v3/orders', options);
+  request<unknown, unknown>('GET', "/v3/orders", options);
 
 export type PostV3OrdersData = {
 headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: NewOrderRequestDto;
 };
@@ -2374,7 +2374,7 @@ body: NewOrderRequestDto;
  * 
  */
 export const postV3Orders = (options: Options<PostV3OrdersData>) =>
-  request<unknown, unknown>('POST', '/v3/orders', options);
+  request<unknown, unknown>('POST', "/v3/orders", options);
 
 export type GetV3NotificationsByIdRecipientsData = {
 path: {
@@ -2396,7 +2396,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2404,14 +2404,14 @@ headers?: {
  * 
  */
 export const getV3NotificationsByIdRecipients = (options: Options<GetV3NotificationsByIdRecipientsData>) =>
-  request<unknown, unknown>('GET', '/v3/notifications/{id}/recipients', options);
+  request<unknown, unknown>('GET', "/v3/notifications/{id}/recipients", options);
 
 export type GetV3NotificationsCapabilitiesData = {
 headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2421,7 +2421,7 @@ headers?: {
  * Whether e-mail and SMS senders are enabled in the selected organization's settings.
  */
 export const getV3NotificationsCapabilities = (options?: Options<GetV3NotificationsCapabilitiesData>) =>
-  request<NotificationCapabilitiesDto, ProblemDetails>('GET', '/v3/notifications/capabilities', options);
+  request<NotificationCapabilitiesDto, ProblemDetails>('GET', "/v3/notifications/capabilities", options);
 
 export type GetV3NotificationsByIdData = {
 path: {
@@ -2434,7 +2434,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2442,7 +2442,7 @@ headers?: {
  * 
  */
 export const getV3NotificationsById = (options: Options<GetV3NotificationsByIdData>) =>
-  request<unknown, unknown>('GET', '/v3/notifications/{id}', options);
+  request<unknown, unknown>('GET', "/v3/notifications/{id}", options);
 
 export type GetV3NotificationsData = {
 query?: {
@@ -2467,7 +2467,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2475,14 +2475,14 @@ headers?: {
  * 
  */
 export const getV3Notifications = (options?: Options<GetV3NotificationsData>) =>
-  request<unknown, unknown>('GET', '/v3/notifications', options);
+  request<unknown, unknown>('GET', "/v3/notifications", options);
 
 export type PostV3NotificationsEmailData = {
 headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: EmailNotificationDto;
 };
@@ -2493,14 +2493,14 @@ body: EmailNotificationDto;
  * Sends an e-mail to exactly one of: a recipient list, event participants, a registration or a user. For userId the address is taken from the user, who must belong to the selected organization.
  */
 export const postV3NotificationsEmail = (options: Options<PostV3NotificationsEmailData>) =>
-  request<NotificationDto, ProblemDetails>('POST', '/v3/notifications/email', options);
+  request<NotificationDto, ProblemDetails>('POST', "/v3/notifications/email", options);
 
 export type PostV3NotificationsSmsData = {
 headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: SmsNotificationDto;
 };
@@ -2511,7 +2511,7 @@ body: SmsNotificationDto;
  * Sends an SMS to exactly one of: a recipient list, event participants, a registration or a user. For userId the phone number is taken from the user, who must belong to the selected organization.
  */
 export const postV3NotificationsSms = (options: Options<PostV3NotificationsSmsData>) =>
-  request<NotificationDto, ProblemDetails>('POST', '/v3/notifications/sms', options);
+  request<NotificationDto, ProblemDetails>('POST', "/v3/notifications/sms", options);
 
 export type GetV3UsersByIdNotificationsData = {
 path: {
@@ -2528,7 +2528,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2538,7 +2538,7 @@ headers?: {
  * Lists e-mails and SMS sent to the user in the selected organization, newest first. The user must be a member of the organization or have a registration on one of its events.
  */
 export const getV3UsersByIdNotifications = (options: Options<GetV3UsersByIdNotificationsData>) =>
-  request<PageResponseDtoOfUserNotificationDto, ProblemDetails>('GET', '/v3/users/{id}/notifications', options);
+  request<PageResponseDtoOfUserNotificationDto, ProblemDetails>('GET', "/v3/users/{id}/notifications", options);
 
 export type GetV3InvoicesByIdData = {
 path: {
@@ -2548,7 +2548,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2556,7 +2556,7 @@ headers?: {
  * 
  */
 export const getV3InvoicesById = (options: Options<GetV3InvoicesByIdData>) =>
-  request<InvoiceDto, unknown>('GET', '/v3/invoices/{id}', options);
+  request<InvoiceDto, unknown>('GET', "/v3/invoices/{id}", options);
 
 export type PostV3InvoicesByIdPaymentStatusRefreshData = {
 path: {
@@ -2566,7 +2566,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2576,14 +2576,14 @@ headers?: {
  * Asks the accounting system whether the invoice is sent and paid, and updates the invoice's paid flag to match. NotSent: the draft is not invoiced yet. Unpaid: sent with an outstanding balance. Paid: settled by a payment. Credited, WrittenOff, Reversed: settled without a payment, so not paid. Unknown: see message. For admins of the invoice's organization, with that organization selected, and system admins.
  */
 export const postV3InvoicesByIdPaymentStatusRefresh = (options: Options<PostV3InvoicesByIdPaymentStatusRefreshData>) =>
-  request<InvoicePaymentStatusDto, ProblemDetails>('POST', '/v3/invoices/{id}/payment-status/refresh', options);
+  request<InvoicePaymentStatusDto, ProblemDetails>('POST', "/v3/invoices/{id}/payment-status/refresh", options);
 
 export type PostV3InvoicesPreviewData = {
 headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: InvoiceRequestDto;
 };
@@ -2594,14 +2594,14 @@ body: InvoiceRequestDto;
  * Shows whether the payer's customer exists in the accounting system, which fields differ from the payer in Eventuras, and whether the invoice is sent to the customer directly (sendsDirectly, with delivery Email or Ehf) or created as a draft to approve. Writes nothing.
  */
 export const postV3InvoicesPreview = (options: Options<PostV3InvoicesPreviewData>) =>
-  request<InvoicePreviewDto, ProblemDetails>('POST', '/v3/invoices/preview', options);
+  request<InvoicePreviewDto, ProblemDetails>('POST', "/v3/invoices/preview", options);
 
 export type PostV3InvoicesData = {
 headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: InvoiceRequestDto;
 };
@@ -2610,7 +2610,7 @@ body: InvoiceRequestDto;
  * 
  */
 export const postV3Invoices = (options: Options<PostV3InvoicesData>) =>
-  request<InvoiceDto, unknown>('POST', '/v3/invoices', options);
+  request<InvoiceDto, unknown>('POST', "/v3/invoices", options);
 
 export type PostV3EventsByIdInvoicesPaymentStatusRefreshData = {
 path: {
@@ -2620,7 +2620,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2630,7 +2630,7 @@ headers?: {
  * Asks the accounting system for the payment status of every invoice of the event that was sent to it, one at a time, and updates each invoice's paid flag to match. Invoices that fail are counted and reported with an error; they do not stop the rest. States as for a single invoice's refresh. For admins of the event's organization, with that organization selected, and system admins.
  */
 export const postV3EventsByIdInvoicesPaymentStatusRefresh = (options: Options<PostV3EventsByIdInvoicesPaymentStatusRefreshData>) =>
-  request<EventInvoicePaymentStatusDto, ProblemDetails>('POST', '/v3/events/{id}/invoices/payment-status/refresh', options);
+  request<EventInvoicePaymentStatusDto, ProblemDetails>('POST', "/v3/events/{id}/invoices/payment-status/refresh", options);
 
 export type GetV3EventsByIdInvoicingSetupData = {
 path: {
@@ -2640,7 +2640,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2650,7 +2650,7 @@ headers?: {
  * Looks up the event's project and products in the organization's accounting system, as the event's invoices would use them, and says what is missing. Writes nothing. Products are the event's products, one per variant, with the codes invoice lines use. The project is Disabled when the organization doesn't create projects, and Unavailable when the accounting system could not be asked (see message). Ready is true when nothing is missing. Without an accounting system, configured is false. For admins of the event's organization, with that organization selected, and system admins.
  */
 export const getV3EventsByIdInvoicingSetup = (options: Options<GetV3EventsByIdInvoicingSetupData>) =>
-  request<EventInvoicingSetupDto, ProblemDetails>('GET', '/v3/events/{id}/invoicing/setup', options);
+  request<EventInvoicingSetupDto, ProblemDetails>('GET', "/v3/events/{id}/invoicing/setup", options);
 
 export type PostV3EventsByIdInvoicingSetupData = {
 path: {
@@ -2660,7 +2660,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2670,7 +2670,7 @@ headers?: {
  * Creates the event's missing project (when the organization creates projects) and missing products in the accounting system, saves the project code on the event, and returns the setup as GET does. Existing products and projects are left as they are, so the call is safe to repeat. For admins of the event's organization, with that organization selected, and system admins.
  */
 export const postV3EventsByIdInvoicingSetup = (options: Options<PostV3EventsByIdInvoicingSetupData>) =>
-  request<EventInvoicingSetupDto, ProblemDetails>('POST', '/v3/events/{id}/invoicing/setup', options);
+  request<EventInvoicingSetupDto, ProblemDetails>('POST', "/v3/events/{id}/invoicing/setup", options);
 
 export type GetV3EventsByEventIdPaymentMethodsData = {
 path: {
@@ -2680,7 +2680,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2690,7 +2690,7 @@ headers?: {
  * Returns the active payment methods of the event's organization, ordered by provider. Admin-only methods are included only for a SystemAdmin or an Admin member of that organization. An organization without methods of its own falls back to the global ones.
  */
 export const getV3EventsByEventIdPaymentMethods = (options: Options<GetV3EventsByEventIdPaymentMethodsData>) =>
-  request<Array<PaymentMethodOptionDto>, ProblemDetails>('GET', '/v3/events/{eventId}/payment-methods', options);
+  request<Array<PaymentMethodOptionDto>, ProblemDetails>('GET', "/v3/events/{eventId}/payment-methods", options);
 
 export type GetV3EventsData = {
 query?: {
@@ -2717,7 +2717,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2725,14 +2725,14 @@ headers?: {
  * Retrieves a list of events based on the given query.
  */
 export const getV3Events = (options?: Options<GetV3EventsData>) =>
-  request<PageResponseDtoOfEventDto, unknown>('GET', '/v3/events', options);
+  request<PageResponseDtoOfEventDto, unknown>('GET', "/v3/events", options);
 
 export type PostV3EventsData = {
 headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: EventFormDto;
 };
@@ -2741,7 +2741,7 @@ body: EventFormDto;
  * Creates a new event.
  */
 export const postV3Events = (options: Options<PostV3EventsData>) =>
-  request<EventDto, unknown>('POST', '/v3/events', options);
+  request<EventDto, unknown>('POST', "/v3/events", options);
 
 export type GetV3EventsByIdData = {
 path: {
@@ -2754,7 +2754,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2762,7 +2762,7 @@ headers?: {
  * Retrieves event details by ID.
  */
 export const getV3EventsById = (options: Options<GetV3EventsByIdData>) =>
-  request<EventDto, unknown>('GET', '/v3/events/{id}', options);
+  request<EventDto, unknown>('GET', "/v3/events/{id}", options);
 
 export type PutV3EventsByIdData = {
 path: {
@@ -2775,7 +2775,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: EventFormDto;
 };
@@ -2784,7 +2784,7 @@ body: EventFormDto;
  * Updates an existing event by ID.
  */
 export const putV3EventsById = (options: Options<PutV3EventsByIdData>) =>
-  request<EventDto, unknown>('PUT', '/v3/events/{id}', options);
+  request<EventDto, unknown>('PUT', "/v3/events/{id}", options);
 
 export type PatchV3EventsByIdData = {
 path: {
@@ -2797,7 +2797,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: EventPatchDto;
 };
@@ -2808,7 +2808,7 @@ body: EventPatchDto;
  * Updates specific fields of an event. For comprehensive updates with all fields, use PUT endpoint with EventFormDto instead.
  */
 export const patchV3EventsById = (options: Options<PatchV3EventsByIdData>) =>
-  request<EventDto, ProblemDetails>('PATCH', '/v3/events/{id}', options);
+  request<EventDto, ProblemDetails>('PATCH', "/v3/events/{id}", options);
 
 export type DeleteV3EventsByIdData = {
 path: {
@@ -2821,7 +2821,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2829,7 +2829,7 @@ headers?: {
  * Deletes an event by ID.
  */
 export const deleteV3EventsById = (options: Options<DeleteV3EventsByIdData>) =>
-  request<unknown, unknown>('DELETE', '/v3/events/{id}', options);
+  request<unknown, unknown>('DELETE', "/v3/events/{id}", options);
 
 export type GetV3EventsByUuidData = {
 path: {
@@ -2842,7 +2842,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2850,7 +2850,7 @@ headers?: {
  * Retrieves event details by UUID.
  */
 export const getV3EventsByUuid = (options: Options<GetV3EventsByUuidData>) =>
-  request<EventDto, ProblemDetails>('GET', '/v3/events/{uuid}', options);
+  request<EventDto, ProblemDetails>('GET', "/v3/events/{uuid}", options);
 
 export type PutV3EventsByUuidData = {
 path: {
@@ -2863,7 +2863,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: EventFormDto;
 };
@@ -2872,7 +2872,7 @@ body: EventFormDto;
  * Updates an existing event by UUID.
  */
 export const putV3EventsByUuid = (options: Options<PutV3EventsByUuidData>) =>
-  request<EventDto, ProblemDetails>('PUT', '/v3/events/{uuid}', options);
+  request<EventDto, ProblemDetails>('PUT', "/v3/events/{uuid}", options);
 
 export type PatchV3EventsByUuidData = {
 path: {
@@ -2885,7 +2885,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: EventPatchDto;
 };
@@ -2896,7 +2896,7 @@ body: EventPatchDto;
  * Updates specific fields of an event. For comprehensive updates with all fields, use PUT endpoint with EventFormDto instead.
  */
 export const patchV3EventsByUuid = (options: Options<PatchV3EventsByUuidData>) =>
-  request<EventDto, ProblemDetails>('PATCH', '/v3/events/{uuid}', options);
+  request<EventDto, ProblemDetails>('PATCH', "/v3/events/{uuid}", options);
 
 export type DeleteV3EventsByUuidData = {
 path: {
@@ -2909,7 +2909,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2917,14 +2917,14 @@ headers?: {
  * Deletes (archives) an event by UUID.
  */
 export const deleteV3EventsByUuid = (options: Options<DeleteV3EventsByUuidData>) =>
-  request<unknown, ProblemDetails>('DELETE', '/v3/events/{uuid}', options);
+  request<unknown, ProblemDetails>('DELETE', "/v3/events/{uuid}", options);
 
 export type GetV3OnlinecoursesData = {
 headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2932,7 +2932,7 @@ headers?: {
  * 
  */
 export const getV3Onlinecourses = (options?: Options<GetV3OnlinecoursesData>) =>
-  request<Array<OnlineCourseDto>, unknown>('GET', '/v3/onlinecourses', options);
+  request<Array<OnlineCourseDto>, unknown>('GET', "/v3/onlinecourses", options);
 
 export type GetV3OnlinecoursesByIdData = {
 path: {
@@ -2942,7 +2942,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2950,7 +2950,7 @@ headers?: {
  * 
  */
 export const getV3OnlinecoursesById = (options: Options<GetV3OnlinecoursesByIdData>) =>
-  request<OnlineCourseDto, unknown>('GET', '/v3/onlinecourses/{id}', options);
+  request<OnlineCourseDto, unknown>('GET', "/v3/onlinecourses/{id}", options);
 
 export type GetV3EventsByEventIdStatisticsData = {
 path: {
@@ -2960,7 +2960,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2970,7 +2970,7 @@ headers?: {
  * Returns a summary of the registrations for the event.
  */
 export const getV3EventsByEventIdStatistics = (options: Options<GetV3EventsByEventIdStatisticsData>) =>
-  request<EventStatisticsDto, unknown>('GET', '/v3/events/{eventId}/statistics', options);
+  request<EventStatisticsDto, unknown>('GET', "/v3/events/{eventId}/statistics", options);
 
 export type GetV3EventsByEventIdProductsData = {
 path: {
@@ -2983,7 +2983,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -2991,7 +2991,7 @@ headers?: {
  * 
  */
 export const getV3EventsByEventIdProducts = (options: Options<GetV3EventsByEventIdProductsData>) =>
-  request<Array<ProductDto>, unknown>('GET', '/v3/events/{eventId}/products', options);
+  request<Array<ProductDto>, unknown>('GET', "/v3/events/{eventId}/products", options);
 
 export type PostV3EventsByEventIdProductsData = {
 path: {
@@ -3001,7 +3001,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: NewProductDto;
 };
@@ -3010,7 +3010,7 @@ body: NewProductDto;
  * 
  */
 export const postV3EventsByEventIdProducts = (options: Options<PostV3EventsByEventIdProductsData>) =>
-  request<unknown, unknown>('POST', '/v3/events/{eventId}/products', options);
+  request<unknown, unknown>('POST', "/v3/events/{eventId}/products", options);
 
 export type PutV3EventsByEventIdProductsByProductIdData = {
 path: {
@@ -3021,7 +3021,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: ProductFormDto;
 };
@@ -3030,7 +3030,7 @@ body: ProductFormDto;
  * 
  */
 export const putV3EventsByEventIdProductsByProductId = (options: Options<PutV3EventsByEventIdProductsByProductIdData>) =>
-  request<unknown, unknown>('PUT', '/v3/events/{eventId}/products/{productId}', options);
+  request<unknown, unknown>('PUT', "/v3/events/{eventId}/products/{productId}", options);
 
 export type DeleteV3EventsByEventIdProductsByProductIdData = {
 path: {
@@ -3041,7 +3041,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -3049,7 +3049,7 @@ headers?: {
  * 
  */
 export const deleteV3EventsByEventIdProductsByProductId = (options: Options<DeleteV3EventsByEventIdProductsByProductIdData>) =>
-  request<unknown, unknown>('DELETE', '/v3/events/{eventId}/products/{productId}', options);
+  request<unknown, unknown>('DELETE', "/v3/events/{eventId}/products/{productId}", options);
 
 export type GetV3EventsByEventIdProductsByProductIdVariantsData = {
 path: {
@@ -3060,7 +3060,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -3068,7 +3068,7 @@ headers?: {
  * 
  */
 export const getV3EventsByEventIdProductsByProductIdVariants = (options: Options<GetV3EventsByEventIdProductsByProductIdVariantsData>) =>
-  request<Array<ProductVariantDto>, unknown>('GET', '/v3/events/{eventId}/products/{productId}/variants', options);
+  request<Array<ProductVariantDto>, unknown>('GET', "/v3/events/{eventId}/products/{productId}/variants", options);
 
 export type PostV3EventsByEventIdProductsByProductIdVariantsData = {
 path: {
@@ -3079,7 +3079,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: NewProductVariantDto;
 };
@@ -3088,7 +3088,7 @@ body: NewProductVariantDto;
  * 
  */
 export const postV3EventsByEventIdProductsByProductIdVariants = (options: Options<PostV3EventsByEventIdProductsByProductIdVariantsData>) =>
-  request<unknown, unknown>('POST', '/v3/events/{eventId}/products/{productId}/variants', options);
+  request<unknown, unknown>('POST', "/v3/events/{eventId}/products/{productId}/variants", options);
 
 export type DeleteV3EventsByEventIdProductsByProductIdVariantsByIdData = {
 path: {
@@ -3100,7 +3100,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -3108,7 +3108,7 @@ headers?: {
  * 
  */
 export const deleteV3EventsByEventIdProductsByProductIdVariantsById = (options: Options<DeleteV3EventsByEventIdProductsByProductIdVariantsByIdData>) =>
-  request<unknown, unknown>('DELETE', '/v3/events/{eventId}/products/{productId}/variants/{id}', options);
+  request<unknown, unknown>('DELETE', "/v3/events/{eventId}/products/{productId}/variants/{id}", options);
 
 export type GetV3EventByIdCertificatesData = {
 path: {
@@ -3125,7 +3125,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -3133,7 +3133,7 @@ headers?: {
  * 
  */
 export const getV3EventByIdCertificates = (options: Options<GetV3EventByIdCertificatesData>) =>
-  request<unknown, unknown>('GET', '/v3/event/{id}/certificates', options);
+  request<unknown, unknown>('GET', "/v3/event/{id}/certificates", options);
 
 export type GetV3EventByIdCertificatesPreviewData = {
 path: {
@@ -3143,7 +3143,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -3151,7 +3151,7 @@ headers?: {
  * 
  */
 export const getV3EventByIdCertificatesPreview = (options: Options<GetV3EventByIdCertificatesPreviewData>) =>
-  request<unknown, unknown>('GET', '/v3/event/{id}/certificates/preview', options);
+  request<unknown, unknown>('GET', "/v3/event/{id}/certificates/preview", options);
 
 export type PostV3EventByIdCertificatesIssueData = {
 path: {
@@ -3164,7 +3164,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -3172,7 +3172,7 @@ headers?: {
  * 
  */
 export const postV3EventByIdCertificatesIssue = (options: Options<PostV3EventByIdCertificatesIssueData>) =>
-  request<unknown, unknown>('POST', '/v3/event/{id}/certificates/issue', options);
+  request<unknown, unknown>('POST', "/v3/event/{id}/certificates/issue", options);
 
 export type PostV3EventByIdCertificatesUpdateData = {
 path: {
@@ -3182,7 +3182,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -3190,7 +3190,7 @@ headers?: {
  * 
  */
 export const postV3EventByIdCertificatesUpdate = (options: Options<PostV3EventByIdCertificatesUpdateData>) =>
-  request<unknown, unknown>('POST', '/v3/event/{id}/certificates/update', options);
+  request<unknown, unknown>('POST', "/v3/event/{id}/certificates/update", options);
 
 export type GetV3EventcollectionsData = {
 query?: {
@@ -3206,7 +3206,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -3214,14 +3214,14 @@ headers?: {
  * 
  */
 export const getV3Eventcollections = (options?: Options<GetV3EventcollectionsData>) =>
-  request<PageResponseDtoOfEventCollectionDto, unknown>('GET', '/v3/eventcollections', options);
+  request<PageResponseDtoOfEventCollectionDto, unknown>('GET', "/v3/eventcollections", options);
 
 export type PostV3EventcollectionsData = {
 headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: EventCollectionCreateDto;
 };
@@ -3230,7 +3230,7 @@ body: EventCollectionCreateDto;
  * 
  */
 export const postV3Eventcollections = (options: Options<PostV3EventcollectionsData>) =>
-  request<EventCollectionDto, unknown>('POST', '/v3/eventcollections', options);
+  request<EventCollectionDto, unknown>('POST', "/v3/eventcollections", options);
 
 export type GetV3EventcollectionsByIdData = {
 path: {
@@ -3240,7 +3240,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -3248,7 +3248,7 @@ headers?: {
  * 
  */
 export const getV3EventcollectionsById = (options: Options<GetV3EventcollectionsByIdData>) =>
-  request<EventCollectionDto, unknown>('GET', '/v3/eventcollections/{id}', options);
+  request<EventCollectionDto, unknown>('GET', "/v3/eventcollections/{id}", options);
 
 export type PutV3EventcollectionsByIdData = {
 path: {
@@ -3258,7 +3258,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 body: EventCollectionDto;
 };
@@ -3267,7 +3267,7 @@ body: EventCollectionDto;
  * 
  */
 export const putV3EventcollectionsById = (options: Options<PutV3EventcollectionsByIdData>) =>
-  request<EventCollectionDto, unknown>('PUT', '/v3/eventcollections/{id}', options);
+  request<EventCollectionDto, unknown>('PUT', "/v3/eventcollections/{id}", options);
 
 export type DeleteV3EventcollectionsByIdData = {
 path: {
@@ -3277,7 +3277,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -3285,7 +3285,7 @@ headers?: {
  * 
  */
 export const deleteV3EventcollectionsById = (options: Options<DeleteV3EventcollectionsByIdData>) =>
-  request<unknown, unknown>('DELETE', '/v3/eventcollections/{id}', options);
+  request<unknown, unknown>('DELETE', "/v3/eventcollections/{id}", options);
 
 export type PutV3EventsByEventIdCollectionsByCollectionIdData = {
 path: {
@@ -3296,7 +3296,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -3304,7 +3304,7 @@ headers?: {
  * 
  */
 export const putV3EventsByEventIdCollectionsByCollectionId = (options: Options<PutV3EventsByEventIdCollectionsByCollectionIdData>) =>
-  request<unknown, unknown>('PUT', '/v3/events/{eventId}/collections/{collectionId}', options);
+  request<unknown, unknown>('PUT', "/v3/events/{eventId}/collections/{collectionId}", options);
 
 export type DeleteV3EventsByEventIdCollectionsByCollectionIdData = {
 path: {
@@ -3315,7 +3315,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -3323,7 +3323,7 @@ headers?: {
  * 
  */
 export const deleteV3EventsByEventIdCollectionsByCollectionId = (options: Options<DeleteV3EventsByEventIdCollectionsByCollectionIdData>) =>
-  request<unknown, unknown>('DELETE', '/v3/events/{eventId}/collections/{collectionId}', options);
+  request<unknown, unknown>('DELETE', "/v3/events/{eventId}/collections/{collectionId}", options);
 
 export type GetV3CertificatesByIdData = {
 path: {
@@ -3336,7 +3336,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -3344,7 +3344,7 @@ headers?: {
  * 
  */
 export const getV3CertificatesById = (options: Options<GetV3CertificatesByIdData>) =>
-  request<CertificateDto, unknown>('GET', '/v3/certificates/{id}', options);
+  request<CertificateDto, unknown>('GET', "/v3/certificates/{id}", options);
 
 export type GetV3BusinessEventsData = {
 query?: {
@@ -3373,7 +3373,7 @@ headers?: {
 /**
  * Optional organization Id. Will be required in API version 4.
  */
-'Eventuras-Org-Id'?: number;
+"Eventuras-Org-Id"?: number;
 };
 };
 
@@ -3383,4 +3383,4 @@ headers?: {
  * Returns audit/business events scoped to the current organization (resolved from the Eventuras-Org-Id header, else the orgId query parameter, else the request hostname), filtered by subjectType + subjectUuid (e.g. order + OrderUuid), or by eventInfoUuid for everything recorded on one event (the event itself, its registrations and their orders). Newest first. Requires the caller to be SystemAdmin or an Admin member of the resolved organization.
  */
 export const getV3BusinessEvents = (options?: Options<GetV3BusinessEventsData>) =>
-  request<PageResponseDtoOfBusinessEventDto, ProblemDetails>('GET', '/v3/business-events', options);
+  request<PageResponseDtoOfBusinessEventDto, ProblemDetails>('GET', "/v3/business-events", options);
